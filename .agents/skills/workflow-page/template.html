@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{REPO}} pr review</title>
+<meta name="claude:search" content="A workflow page for one code repository. Work management cross-references tickets, specs and pull requests, shows what blocks what, and opens the spec of a picked ticket in a side panel. PR review shows each review round in six fixed tabs: issues, context, learnings, screenshots, history and other. Like a small project board plus a code review reader.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#5b636b,#9aa8ad);--rule:light-dark(#dfe3e6,#24323a);--teal:light-dark(#0b5d63,#5fc4c9);--band:#0b5d63;--panel:light-dark(#f4f7f7,#131e21);--warn:light-dark(#9a3b12,#ffb08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+header h1{font:700 clamp(32px,5vw,52px)/1.05 "Libre Caslon Text",Georgia,serif;margin:0 0 6px}
+header p{margin:0;color:#cfe7e8}
+nav{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+nav button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #6fb0b4;background:transparent;color:#fff;cursor:pointer}
+nav button[aria-current=page]{background:#fff;color:var(--band);border-color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+h2{font:700 clamp(24px,3vw,32px)/1.1 "Libre Caslon Text",Georgia,serif;margin:0 0 14px}
+h3{font-size:18px;margin:26px 0 10px}
+a{color:var(--teal)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:30px}
+.fig{padding:14px 12px 16px;border-right:1px solid var(--rule)}
+.fig:last-child{border-right:0}
+.fig b{display:block;font:700 40px/1 "Libre Caslon Text",Georgia,serif}
+.fig span{color:var(--mute);font-size:14px}
+.fig.hot b{color:var(--teal)}
+.wm{display:grid;grid-template-columns:minmax(260px,0.62fr) minmax(0,1.6fr);gap:28px;align-items:start}
+.wm .row{grid-template-columns:64px minmax(0,1fr);gap:4px 10px;padding:12px 8px}
+.wm .row .side{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;text-align:left;gap:6px 10px}
+.wm .row .after{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.wm .chain{grid-column:2}
+.pick{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.tree ul{list-style:none;margin:0;padding-left:26px;border-left:2px solid var(--rule)}
+.tree>ul{padding-left:0;border-left:0}
+.tree li{margin:8px 0}
+.node{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
+.node:hover{border-color:var(--teal)}
+.node.ref{border-style:dashed;color:var(--mute)}
+.node b{font-weight:600}
+.node .opt{flex-basis:100%}
+.tree li li>.node{position:relative}
+.tree li li>.node::before{content:"";position:absolute;left:-28px;top:50%;width:26px;border-top:2px solid var(--rule)}
+.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border-radius:10px;padding:20px 22px}
+.panel h1{font:700 26px/1.15 "Libre Caslon Text",Georgia,serif;margin:0 0 10px}
+button.row,button.ph{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--rule);color:var(--ink);font:inherit;cursor:pointer}
+button.row[aria-current=true],button.ph[aria-current=true]{box-shadow:inset 4px 0 0 var(--teal);background:var(--panel)}
+button.row{padding-left:10px;padding-right:10px}
+button.ph{padding:12px 10px;border-top:0}
+button.ph h3{margin:0}
+.plan{margin-bottom:34px}
+.plan .meta{color:var(--mute);margin:-6px 0 14px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:6px 16px;padding:14px 0;border-top:1px solid var(--rule);align-items:start}
+.row .id{font-weight:600;color:var(--mute)}
+.row .t{font-weight:600}
+.row .after{color:var(--mute);font-size:15px}
+.row .side{text-align:right;font-size:14px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.chain{grid-column:2/4;font-size:14px;color:var(--mute)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--rule);font-size:13px;white-space:nowrap}
+.pill.ready{background:var(--teal);color:var(--bg);border-color:var(--teal);font-weight:600}
+.pill.merged{border-color:var(--teal);color:var(--teal)}
+.pill.wait{color:var(--warn);border-color:currentColor}
+.opt{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+.empty{background:var(--panel);padding:28px;border-radius:10px;max-width:720px}
+.empty p{margin:6px 0 0;color:var(--mute)}
+.rv{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px}
+.rv-list button{display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;margin-bottom:6px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
+.rv-list button[aria-current=true]{border-color:var(--teal);box-shadow:inset 4px 0 0 var(--teal)}
+.rv-side{display:flex;flex-direction:column;gap:10px}
+.rv-tabs{display:flex;gap:4px}
+.rv-tabs button{flex:1;min-height:40px;border:1px solid var(--rule);background:var(--bg);color:var(--mute);border-radius:8px;font:500 14px Inter,sans-serif;cursor:pointer}
+.rv-tabs button[aria-selected=true]{color:var(--ink);border-color:var(--teal);font-weight:600}
+.rv-side input,.pick input{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif}
+.rv-list button .rt{display:block;font-weight:600}
+.rv-list button .rs{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-size:13px;color:var(--mute)}
+.rv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.rv-head h3{font:700 26px/1.15 "Libre Caslon Text",Georgia,serif;margin:0}
+.st{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.st.you{color:var(--warn)}.st.work{color:var(--teal)}.st.done{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{padding:2px 10px;border-radius:6px;background:var(--panel);font-size:13px}
+.chip b{font-weight:600;margin-right:4px;color:var(--mute)}
+.chip.sev.blocker{background:var(--warn);color:var(--bg)}.chip.sev.blocker b{color:inherit}
+.chip.p1{background:var(--warn);color:var(--bg)}.chip.p1 b{color:inherit}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);margin-bottom:18px}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);font:500 15px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+.md{max-width:none}
+.md img{max-width:100%;border:1px solid var(--rule);border-radius:6px}
+.md pre{background:var(--panel);padding:12px;border-radius:6px;overflow-x:auto}
+.tw{overflow-x:auto}
+.md th:first-child{white-space:nowrap}
+.facts{display:grid;grid-template-columns:1.5fr 1.1fr .6fr .5fr 2.3fr;gap:10px 16px;margin:12px 0 14px;padding:12px 14px;background:var(--panel);border-radius:8px}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:2px 0 0;font-size:15px;font-weight:500;overflow-wrap:anywhere}
+.parts{table-layout:fixed;border-top:1px solid var(--rule)}
+.md .tw+h2{margin-top:40px}
+.md .parts>tbody>tr>th{width:170px;color:var(--ink);font-weight:600;font-size:15px;white-space:normal}
+.topic{margin:0 0 36px;scroll-margin-top:16px}
+.topic:focus{outline:none}
+.topic h4{font-size:20px;line-height:1.3;margin:0 0 10px}
+.topic td{overflow-wrap:anywhere}
+.rv-list .micro{margin-left:18px;width:calc(100% - 18px)}
+.rv-list .macro .rt{font-size:16px}
+.rv-list .micro .rt{font-weight:500}
+#planning .md h4{font-size:16px;margin:24px 0 8px}
+#planning .md svg{display:block;max-width:100%;height:auto;margin:12px 0}
+#planning .dec-g{font-size:16px;margin:24px 0 8px;color:var(--mute)}
+.dec{border-top:1px solid var(--rule)}
+.dec:last-child{border-bottom:1px solid var(--rule)}
+.dec summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:44px;padding:12px 4px 12px 24px;position:relative;cursor:pointer;list-style:none}
+.dec summary::-webkit-details-marker{display:none}
+.dec summary::before{content:"";position:absolute;left:6px;top:21px;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg)}
+.dec[open] summary::before{transform:rotate(45deg)}
+.dec summary:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.dec .dt{flex:1 1 220px;margin:0;font-weight:600;font-size:17px}
+.da{flex-basis:100%;color:var(--mute)}
+.dec-b{padding:0 4px 20px 24px}
+.ck-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.ck{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.ck input{width:18px;height:18px;margin:0;accent-color:var(--teal)}
+#ck-note{margin:0 0 6px}
+#ck-note:empty{display:none}
+.lnk{padding:0;border:0;background:none;color:var(--teal);font:inherit;text-align:left;text-decoration:underline;cursor:pointer}
+.parts>tbody>tr>td>:first-child{margin-top:0}
+.parts>tbody>tr>td>:last-child{margin-bottom:0}
+.parts blockquote{margin:0;padding:2px 14px;background:var(--panel);border-radius:6px}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:900px){.wm{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}}
+@media(max-width:700px){.facts{grid-template-columns:1fr 1fr}.facts div:last-child{grid-column:1/-1}.parts,.parts>tbody,.parts>tbody>tr,.parts>tbody>tr>th,.parts>tbody>tr>td{display:block;width:auto}.md .parts>tbody>tr>th{border:0;padding-bottom:0;width:auto}.rv{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:70px minmax(0,1fr)}.row .side{grid-column:2;align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap}.chain{grid-column:2}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>{{REPO}}</h1>
+<p id="sub">Planning, work management and PR review</p>
+<nav aria-label="Views"><button id="nav-planning" data-v="planning">Planning</button><button id="nav-work" data-v="work">Work management</button><button id="nav-reviews" data-v="reviews">PR review</button><button id="nav-tree" data-v="tree">Ticket tree</button></nav>
+</div></header>
+<main class="band"><div class="wrap">
+<section id="planning" hidden></section>
+<section id="work" hidden></section>
+<section id="reviews" hidden></section>
+<section id="tree" hidden></section>
+</div></main>
+<footer class="band foot"><div class="wrap" id="foot"></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+{
+const D=/*DATA*/null;
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const META=/^\*\*(Severity|Impact|Effort|Risk[^*:]*|Priority|Area|Confidence|Who)[^*]*:\*\*.*$/gm;
+const chips=s=>String(s||'').replace(META,l=>'<div class="chips">'+l.split(/\s+·\s+/).map(c=>{const m=c.match(/^\*\*([^*]+?):\*\*\s*(.*)$/);if(!m)return '';const v=m[2].replace(/`/g,'');return '<span class="chip'+(/^p1/i.test(v)&&/priority/i.test(m[1])?' p1':'')+'"><b>'+e(m[1])+'</b>'+e(v)+'</span>'}).join('')+'</div>\n');
+const SEV=/^### ([FNQ]\d+): (Blocker|Non-blocker|Nit)([^:\n]*): (.+)$/gm;
+const sevChips=s=>String(s||'').replace(SEV,(l,id,sev,why,title)=>'### '+id+': '+title+'\n<div class="chips"><span class="chip sev '+sev.toLowerCase()+'"><b>Severity</b>'+e(sev+(why.trim()?' '+why.trim():''))+'</span></div>');
+const md=s=>{try{return DOMPurify.sanitize(marked.parse(s||'')).replace(/<table>/g,'<div class="tw"><table>').replace(/<\/table>/g,'</table></div>')}catch(x){return '<pre>'+e(s)+'</pre>'}};
+const $=i=>document.getElementById(i);
+const T=D.tickets;
+const by=s=>T.filter(t=>t.status===s).length;
+const ready=T.filter(t=>t.ready).length;
+$('sub').textContent='Planning, work management, PR review and ticket tree · built '+D.built;
+$('foot').textContent='Built from the workflow folder (specs, plan action lists, reviews) and the repo\u2019s pull requests on GitHub, '+D.built+'. Rebuild to refresh.';
+
+const pill=t=>{
+  if(t.ready)return '<span class="pill ready">'+e(t.ready)+'</span>';
+  if(t.status==='Merged')return '<span class="pill merged">Merged</span>';
+  return '<span class="pill">'+e(t.status)+'</span>';
+};
+const prLink=p=>p?'<a href="'+e(p.url)+'">PR #'+e(p.number)+'</a> · '+e(p.state):'No PR';
+const row=t=>{
+  const w=t.waits_on||[];
+  const chain=w.length?'<span class="pill wait">Waits on '+w.map(e).join(', ')+'</span>':(t.blocked_by.length?'Blockers merged: '+t.blocked_by.map(e).join(', '):'');
+  return '<button class="row" data-k="'+e(t.id)+'" aria-current="'+(sel===t.id)+'"><div class="id">'+e(t.id)+'</div><div><div class="t">'+e(t.title)+(t.optional?' <span class="opt">optional</span>':'')+'</div>'+(t.after?'<div class="after">'+e(t.after.replace(/`/g,''))+'</div>':'')+'</div><div class="side">'+pill(t)+'<span>'+prLink(t.pr)+'</span><span class="opt">'+(t.spec?'Spec '+e(t.spec.version):'No spec yet')+(t.size?' · size '+e(t.size):'')+'</span></div>'+(chain?'<div class="chain">'+chain+'</div>':'')+'</button>';
+};
+const figs=[['Tickets',T.length],['Ready to build',ready,1],['Building',by('Building')],['In review',by('In review')],['Merged',by('Merged')]];
+let sel=(D.plans[0]||{}).id||(T[0]||{}).id||'',wtab='open',wq='';
+const isClosed=t=>t.status==='Merged'||t.status==='Closed'||!!(t.spec&&t.spec.closed);
+const wMatch=t=>(wtab==='closed')===isClosed(t)&&(!wq||(t.id+' '+t.title+' '+t.status).toLowerCase().includes(wq.toLowerCase()));
+const panel=()=>{
+  const p=D.plans.find(x=>x.id===sel);
+  if(p)return '<p class="opt">'+e(p.file)+'</p><div class="md">'+md(p.md)+'</div>';
+  const t=T.find(x=>x.id===sel);
+  if(!t)return '<p class="opt">Pick a ticket to see its spec.</p>';
+  const pr=t.pr?'<p><a href="'+e(t.pr.url)+'">PR #'+e(t.pr.number)+'</a> · '+e(t.pr.state)+'</p>':'';
+  if(t.spec)return '<p class="opt">'+e(t.spec.file)+(t.spec.closed?' (closed)':'')+'</p>'+pr+'<div class="md">'+md(t.spec.md)+'</div>';
+  return '<h1>'+e(t.id)+' · '+e(t.title)+'</h1>'+pr+'<p><b>No spec yet.</b> The planner writes it once the action list is approved.</p>'+(t.after?'<p><b>What a person can do after it:</b> '+e(t.after.replace(/`/g,''))+'</p>':'')+'<p>Blocked by: '+(t.blocked_by.length?t.blocked_by.map(e).join(', '):'None')+(t.size?' · Size '+e(t.size):'')+'</p>';
+};
+const listW=()=>{
+  let w='';
+  for(const p of D.plans){
+    const ts=T.filter(t=>t.parent===p.id&&wMatch(t));
+    const showPlan=wtab==='open'&&(!wq||(p.id+' '+p.title).toLowerCase().includes(wq.toLowerCase()));
+    if(!ts.length&&!showPlan)continue;
+    w+='<div class="plan">'+(wtab==='open'?'<button class="ph" data-k="'+e(p.id)+'" aria-current="'+(sel===p.id)+'"><h3>'+e(p.id)+' · '+e(p.title)+'</h3><span class="opt">Plan: '+e(p.status)+'</span></button>':'<h3>'+e(p.id)+' · '+e(p.title)+'</h3>')+(ts.map(row).join('')||'<p class="meta">No '+wtab+' tickets.</p>')+'</div>';
+  }
+  const loose=T.filter(t=>!D.plans.some(p=>p.id===t.parent)&&wMatch(t));
+  if(loose.length)w+='<div class="plan"><h3>Other tickets</h3>'+loose.map(row).join('')+'</div>';
+  if(!w)w='<p class="opt">'+(T.length?'No '+wtab+' tickets'+(wq?' match':'')+'.':'No tickets yet. Tickets show here from the plan\u2019s action list, the specs and Linear.')+'</p>';
+  return w};
+const drawW=()=>{
+const nOpen=T.filter(t=>!isClosed(t)).length;
+let w='<h2>Work management</h2><div class="figs">'+figs.map(f=>'<div class="fig'+(f[2]?' hot':'')+'"><b>'+f[1]+'</b><span>'+f[0]+'</span></div>').join('')+'</div><div class="wm"><div><div class="pick"><div class="rv-tabs" role="tablist"><button role="tab" data-wt="open" aria-selected="'+(wtab==='open')+'">Open ('+nOpen+')</button><button role="tab" data-wt="closed" aria-selected="'+(wtab==='closed')+'">Closed ('+(T.length-nOpen)+')</button></div><input type="search" id="wq" placeholder="Search tickets" aria-label="Search tickets" value="'+e(wq)+'"></div><div id="wml">'+listW()+'</div>';
+w+='</div><aside class="panel" aria-live="polite">'+panel()+'</aside></div>';
+$('work').innerHTML=w;
+};
+const drawT=()=>{
+  const O=T.filter(t=>!isClosed(t)),ids=new Set(O.map(t=>t.id));
+  const openBl=t=>t.blocked_by.filter(b=>ids.has(b));
+  const kids=id=>O.filter(t=>openBl(t).includes(id));
+  const node=(t,from,path)=>{
+    const ob=openBl(t),also=ob.filter(b=>b!==from),done=t.blocked_by.filter(b=>!ids.has(b));
+    if(seen.has(t.id))return '<li><button class="node ref" data-go="'+e(t.id)+'"><b>'+e(t.id)+'</b><span>'+e(t.title)+'</span><span class="opt">Also waits on '+e(from)+'. Its own tree is shown above.</span></button></li>';
+    seen.add(t.id);
+    const ks=path.includes(t.id)?[]:kids(t.id);
+    return '<li><button class="node" data-go="'+e(t.id)+'"><b>'+e(t.id)+'</b><span>'+e(t.title)+'</span>'+pill(t)+'<span class="opt">'+prLink(t.pr)+(also.length?' · also waits on '+also.map(e).join(', '):'')+(done.length?' · merged blockers: '+done.map(e).join(', '):'')+'</span></button>'+(ks.length?'<ul>'+ks.map(k=>node(k,t.id,path.concat(t.id))).join('')+'</ul>':'')+'</li>'};
+  const seen=new Set();const roots=O.filter(t=>!openBl(t).length);
+  $('tree').innerHTML='<h2>Ticket tree</h2><p class="opt">Open tickets only. A ticket under another waits on it; the top level has no open blocker, so it can be built or is in progress. A ticket with two open blockers shows in full under the first, and as a dashed link under the others. Pick one to open its spec.</p>'+(O.length?'<div class="tree"><ul>'+roots.map(t=>node(t,null,[])).join('')+'</ul></div>':'<div class="empty"><b>No open tickets.</b></div>')};
+
+
+const TABS=['Issues','Draft comments','Context','Learnings','Screenshots','History','Other'];
+const tabOf=h=>{h=h.toLowerCase();
+  if(/^draft/.test(h))return 'Draft comments';
+  if(/^(issues|findings|[fnq]\d+)/.test(h))return 'Issues';
+  if(/^context/.test(h))return 'Context';
+  if(/^learning/.test(h))return 'Learnings';
+  if(/^screenshot/.test(h))return 'Screenshots';
+  if(/^(history|your feedback|what changed)/.test(h))return 'History';
+  return 'Other'};
+const mdi=s=>{try{return DOMPurify.sanitize(marked.parseInline(s||''))}catch(x){return e(s)}};
+const stIssue=s=>/^(wait|ready)/i.test(s)?'you':/^closed/i.test(s)?'done':'work';
+// The issues table as {F1: {decision, state}}.
+const rowsOf=s=>{const L=String(s||'').split('\n').filter(l=>l.startsWith('|')).map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));const h=(L[0]||[]).map(c=>c.toLowerCase()),o={};for(const c of L.slice(2))o[c[0]]={decision:c[h.indexOf('decision')]||'',state:c[h.indexOf('state')]||''};return o};
+const oldMd=s=>md(chips(sevChips(s)).replace(/<\/div>\n<div class="chips">/g,''));
+// The lines the person opened (decisions and issues), so that they stay open when the page draws again.
+const openLines=new Set();
+const lineHtml=(id,head,body)=>'<details class="dec" data-id="'+e(id)+'"'+(openLines.has(id)?' open':'')+'><summary data-focus="line '+e(id)+'">'+head+'</summary>'+body+'</details>';
+const issueHtml=(b,info)=>{
+  if(!/^#### Description$/m.test(b))return oldMd(b); // a review from before kit 0.1.23
+  const [,id,name]=b.match(/^### ([FNQ]\d+): (.+)/),[top,...parts]=b.split(/^(?=#### )/m),f={},i=info[id]||{};
+  for(const c of top.split('\n').slice(1).join(' ').split(/\s+·\s+(?=\*\*)/)){const m=c.trim().match(/^\*\*([^*:]+):\*\*\s*(.*)$/);if(m)f[m[1].toLowerCase()]=m[2]}
+  const facts=[['Status',i.state],['Decision',i.decision],['Blocker',f.blocker],['Effort',f.effort],['File',f.file]];
+  return lineHtml(curId+'/'+id,'<h3 class="dt">'+e(id)+': '+mdi(name)+'</h3>'+(i.state?'<span class="st '+stIssue(i.state)+'">'+e(i.state)+'</span>':''),'<div class="dec-b"><dl class="facts">'+facts.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+(mdi(x[1])||'Not set')+'</dd></div>').join('')+'</dl><table class="parts"><tbody>'+parts.map(p=>{const m=p.match(/^#### (.+)\n([\s\S]*)$/);return m?'<tr><th scope="row">'+e(m[1])+'</th><td>'+md(m[2])+'</td></tr>':''}).join('')+'</tbody></table></div>')};
+// The parts of a topic: one row per "- **Label:**" line, with everything below it until the next one.
+const topicHtml=b=>{
+  const [,n,name]=b.match(/^#### (\d+)\. (.+)/),[intro,...parts]=b.replace(/^.+\n?/,'').split(/^- (?=\*\*[^*\n]+:\*\*)/m);
+  const rows=parts.map(p=>{const m=p.match(/^\*\*([^*\n]+):\*\*\s*([\s\S]*)$/);return '<tr><th scope="row">'+e(m[1])+'</th><td>'+md(m[2].replace(/^ {2}/gm,''))+'</td></tr>'}).join('');
+  return '<section class="topic" id="topic-'+n+'" tabindex="-1"><h4>'+n+'. '+mdi(name)+'</h4>'+md(intro)+(rows?'<table class="parts"><tbody>'+rows+'</tbody></table>':'')+'</section>'};
+// The checks of the topics table: one saved document per topic, private to the person who looks at the page.
+// The key is the topic's name, not its number, so a check stays in the next round and in the reviews of other PRs.
+const topicKey=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,150)||'topic';
+const NOTE={loading:'Loading your checks…',slow:'Your checks are taking longer than usual to load.',none:'Checks can be saved only on the published page, when you are signed in.',failed:'Your checks cannot be saved now. Reload the page to try again.'};
+let studied=new Set(),hideStudied=false,checksOn=false,checksNote=NOTE.loading,studiedDocs=null;
+const lastSave=new Map(); // topic key -> its last save still running
+const paintChecks=()=>{
+  const table=$('topics');if(!table)return;
+  const boxes=[...table.querySelectorAll('input[data-key]')];
+  for(const b of boxes){b.disabled=!checksOn;b.checked=studied.has(b.dataset.key);b.closest('tr').hidden=hideStudied&&b.checked}
+  const done=boxes.filter(b=>b.checked).length;
+  $('hide-studied').checked=hideStudied;
+  $('ck-count').textContent=done+' of '+boxes.length+' checked';
+  $('ck-note').textContent=checksNote||(hideStudied&&boxes.length&&done===boxes.length?'You checked all the topics.':'')};
+const setChecks=(on,note)=>{checksOn=on;checksNote=note;paintChecks()};
+const loadChecks=async()=>{
+  const slow=setTimeout(()=>setChecks(checksOn,NOTE.slow),10000);
+  try{
+    const [db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);
+    const id=db&&user?await user.id():null;
+    if(!id){clearTimeout(slow);setChecks(false,NOTE.none);return}
+    studiedDocs=db.collection('data/users/'+id+'/learnings/topics');
+    studiedDocs.onSnapshot(snap=>{
+      // A topic still being saved keeps what the person clicked, not the older saved value.
+      const running=[...studied].filter(k=>lastSave.has(k));
+      studied=new Set([...snap.docs.map(d=>d.id).filter(k=>!lastSave.has(k)),...running]);
+      if(snap.metadata.fromCache){paintChecks();return}
+      clearTimeout(slow);setChecks(true,'')},
+      ()=>{clearTimeout(slow);setChecks(false,NOTE.failed)});
+  }catch(x){clearTimeout(slow);setChecks(false,NOTE.failed)}};
+const saveCheck=(key,on)=>{
+  if(on)studied.add(key);else studied.delete(key);
+  // Saves of one topic run one after the other, so two fast clicks end in the right state.
+  const save=(lastSave.get(key)||Promise.resolve()).then(()=>on?studiedDocs.doc(key).set({studied:true}):studiedDocs.doc(key).delete())
+    .catch(()=>{if(on)studied.delete(key);else studied.add(key);setChecks(checksOn,NOTE.failed)})
+    .finally(()=>{if(lastSave.get(key)===save)lastSave.delete(key)});
+  lastSave.set(key,save)};
+// The topics table is built here, so it also shows when the review forgot its header row.
+const topicsTable=s=>{
+  const rows=s.split('\n').filter(l=>/^\| *\d+ *\|/.test(l)).map(l=>l.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>c.trim()));
+  return '<div class="ck-bar"><label class="ck"><input type="checkbox" id="hide-studied"> Hide the topics I checked</label><span class="opt" id="ck-count"></span></div><p class="opt" id="ck-note" role="status"></p><div class="tw"><table id="topics"><thead><tr>'+['Studied','#','Topic','Kind','Where','Learn first'].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([n,name,...rest])=>'<tr><td><label class="ck"><input type="checkbox" data-key="'+e(topicKey(name))+'" aria-label="Studied: '+e(name)+'" disabled></label></td><td>'+e(n)+'</td><td><button class="lnk" data-topic="'+e(n)+'">'+mdi(name)+'</button></td>'+rest.map(c=>'<td>'+mdi(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'};
+const learnHtml=s=>{
+  if(!/^### Topics explained$/m.test(s))return oldMd(s); // a review from before kit 0.3.0
+  return s.split(/^(?=### )/m).map(p=>{
+    if(/^### Topics in this PR/.test(p))return '<h3>Topics in this PR</h3>'+md(p.replace(/^### .+\n/,'').replace(/^\|.*(?:\n|$)/gm,''))+topicsTable(p);
+    if(/^### Topics explained/.test(p)){const [top,...topics]=p.split(/^(?=#### \d+\. )/m);return md(top)+topics.map(topicHtml).join('')}
+    return md(p)}).join('')};
+const split=r=>{
+  const out={};TABS.forEach(t=>out[t]='');
+  const parts=r.latest.split(/^(?=## )/m);
+  let head='';
+  let table='',intro='',other='',drafts='';const issues=[];
+  for(let p of parts){const m=p.match(/^## (.+)/);if(!m){head=p;continue}const t=tabOf(m[1]);
+    if(t==='Issues'){
+      // issues.md is the live issue table: it replaces the round's own copy of it
+      const tm=p.match(/^(?:\|.*(?:\n|$))+/m);
+      if(tm&&!table){table=r.issues||tm[0];p=p.replace(tm[0],'')}
+      for(const b of p.replace(/^## .+\n/,'').split(/^(?=### )/m)){
+        if(/^### Draft comments/.test(b))out['Draft comments']+=b.replace(/^### .+\n/,'## Draft comments\n')+'\n';
+        else if(/^### [FNQ]\d+: /.test(b)){issues.push(b);const d=b.match(/^#### Draft comment\n([\s\S]*)/m);if(d)drafts+=b.match(/^### .+\n/)[0]+d[1]+'\n'}
+        else if(/^### /.test(b))other+=b+'\n';
+        else if(b.trim())intro+=b+'\n'}
+      continue}
+    out[t]+=p+'\n'}
+  out.Other+=other;out['Draft comments']+=drafts;
+  const info=rowsOf(table||r.issues);
+  const html=md(table||r.issues)+md(intro)+(issues.length?'<h2>Issues</h2>'+issues.map(b=>issueHtml(b,info)).join(''):'');
+  if(r.log)out.History+='\n## Log\n'+r.log;
+  if(r.earlier.length)out.History+='\n\nEarlier rounds: '+r.earlier.join(', ');
+  return {head,out,html}};
+let curId='',tab='Issues',rq='',rtab='open';
+const stCls=s=>/you|approve|ready to merge/i.test(s)?'you':/merged|closed/i.test(s)?'done':'work';
+const visible=()=>D.reviews.filter(x=>(rtab==='closed')===x.closed&&(!rq||(x.id+' '+x.title+' '+x.state).toLowerCase().includes(rq.toLowerCase())));
+const listHtml=()=>{const V=visible();return V.length?V.map(x=>'<button data-r="'+e(x.id)+'" aria-current="'+(x.id===curId)+'"><span class="rt">'+e(x.id)+' · '+e(x.title)+'</span><span class="rs"><span class="st '+stCls(x.state)+'">'+e(x.state)+'</span><span>'+(x.round?'round '+x.round:'no round yet')+'</span></span></button>').join(''):'<p class="opt">No '+rtab+' tasks'+(rq?' match':'')+'.</p>'};
+const drawR=()=>{
+  const R=D.reviews,el=$('reviews');
+  if(!R.length){el.innerHTML='<h2>PR review</h2><div class="empty"><b>No reviews yet.</b><p>A task shows here once its builder writes reviews/&lt;ticket&gt;/&lt;ticket&gt; - PR review spec.md.</p></div>';return}
+  const nOpen=R.filter(x=>!x.closed).length;
+  if(!R.some(x=>x.id===curId)){const f=R.find(x=>(rtab==='closed')===x.closed)||R[0];curId=f.id;rtab=f.closed?'closed':'open'}
+  const r=R.find(x=>x.id===curId);
+  let main;
+  const prl=r.pr?'<a href="'+e(r.pr.url)+'">PR #'+e(r.pr.number)+'</a> · '+e(r.pr.state):'No PR yet';
+  const top='<div class="rv-head"><h3>'+e(r.id)+' · '+e(r.title)+'</h3><span class="st '+stCls(r.state)+'">'+e(r.state)+'</span></div><p class="opt">'+prl+(r.round?' · round '+r.round:'')+'</p>';
+  if(!r.latest){main=top+'<p>No review round yet. The PR review spec:</p><div class="md">'+md(r.spec)+'</div>'}
+  else{const {head,out,html}=split(r);out.Issues=html;const T2=TABS.filter(t=>t!=='Screenshots'||out[t].trim());if(!T2.includes(tab))tab='Issues';
+    main=top+'<div class="md">'+md(head.replace(/^# .+\n/,''))+'</div><div class="tabs" role="tablist">'+T2.map(t=>'<button role="tab" data-t="'+t+'" aria-selected="'+(t===tab)+'">'+t+'</button>').join('')+'</div><div class="md">'+(tab==='Issues'?html:tab==='Learnings'?learnHtml(out[tab]):oldMd(out[tab]))+(out[tab].trim()?'':'<p class="opt">Nothing in this tab for this round.</p>')+'</div>'}
+  el.innerHTML='<h2>PR review</h2><div class="rv"><div class="rv-side"><div class="rv-tabs" role="tablist"><button role="tab" data-rt="open" aria-selected="'+(rtab==='open')+'">Open ('+nOpen+')</button><button role="tab" data-rt="closed" aria-selected="'+(rtab==='closed')+'">Closed ('+(R.length-nOpen)+')</button></div><input type="search" id="rq" placeholder="Search tasks" aria-label="Search tasks" value="'+e(rq)+'"><div class="rv-list" id="rvl">'+listHtml()+'</div></div><div>'+main+'</div></div>';
+  paintChecks();
+};
+// Planning: the decisions (decisions/<number>) and how each group works (overviews/<name>), documents in the page's database. They show without a new build.
+const DECIDED='decided',NOW='deciding now';
+const PLAN_NOTE={loading:'Loading the decisions…',slow:'The decisions are taking longer than usual to load.',none:'The decisions show only on the published page, when you are signed in.',failed:'The decisions cannot be loaded now. Reload the page to try again.',empty:'No decisions yet.'};
+let decisions=[],planNote=PLAN_NOTE.loading,pick=null,hideDecided=false,overviews=[],planTab='Decisions';
+const PLAN_TABS=['Decisions','Overview'];
+const groupBy=(list,key)=>{const m=new Map();for(const d of list){const k=d[key]||'';m.set(k,[...(m.get(k)||[]),d])}return [...m]};
+const inPick=d=>d.macro===pick.macro&&(!pick.micro||d.micro===pick.micro);
+const statusCls=s=>s===NOW?'you':s===DECIDED?'done':'work';
+const pickHtml=(macro,micro,list)=>'<button class="'+(micro?'micro':'macro')+'" data-focus="group '+e(macro+'/'+micro)+'" data-macro="'+e(macro)+'" data-micro="'+e(micro)+'" aria-current="'+(pick.macro===macro&&pick.micro===micro)+'"><span class="rt">'+e(micro||macro)+'</span><span class="opt">'+list.filter(d=>d.status===DECIDED).length+' of '+list.length+' decided</span></button>';
+const decisionHtml=d=>lineHtml(d.id,'<span class="dt">'+e(d.number)+' · '+e(d.title)+'</span><span class="st '+statusCls(d.status)+'">'+e(d.status)+'</span>'+(d.decision?'<span class="da">'+mdi(d.decision)+'</span>':''),'<div class="md dec-b">'+(d.detail?md(d.detail):'<p class="opt">No detail yet.</p>')+'</div>');
+const decisionsHtml=()=>{
+  const groups=groupBy(decisions.filter(d=>inPick(d)&&!(hideDecided&&d.status===DECIDED)),'micro');
+  const lines=groups.map(([m,l])=>(m&&!pick.micro?'<h4 class="dec-g">'+e(m)+'</h4>':'')+l.map(decisionHtml).join('')).join('');
+  return '<label class="ck"><input type="checkbox" id="hide-decided" data-focus="filter"'+(hideDecided?' checked':'')+'> Hide the decided ones</label>'+(lines||'<p class="opt">Everything in this group is decided.</p>')};
+// "What is decided" comes from the decisions themselves, so the two tabs never disagree.
+const overviewHtml=()=>{
+  const done=decisions.filter(d=>inPick(d)&&d.status===DECIDED),o=overviews.find(x=>x.macro===pick.macro);
+  return '<h3>What is decided</h3>'+(done.length?'<table class="parts"><tbody>'+done.map(d=>'<tr><th scope="row">'+e(d.number)+' · '+e(d.title)+'</th><td>'+mdi(d.decision)+'</td></tr>').join('')+'</tbody></table>':'<p class="opt">Nothing yet.</p>')+'<h3>How it works</h3>'+(o?.body?md(o.body):'<p class="opt">Not written yet.</p>')};
+const drawP=()=>{
+  const el=$('planning');
+  if(!decisions.length){el.innerHTML='<h2>Planning</h2><p role="status">'+planNote+'</p>';return}
+  const macros=groupBy(decisions,'macro');
+  if(!pick||!decisions.some(inPick))pick={macro:(decisions.find(d=>d.status===NOW)||decisions[0]).macro,micro:''};
+  const side=macros.map(([macro,list])=>pickHtml(macro,'',list)+groupBy(list,'micro').filter(([m])=>m).map(([m,l])=>pickHtml(macro,m,l)).join('')).join('');
+  const tabs='<div class="tabs" role="tablist">'+PLAN_TABS.map(t=>'<button role="tab" data-focus="tab '+t+'" data-pt="'+t+'" aria-selected="'+(t===planTab)+'">'+t+'</button>').join('')+'</div>';
+  const main=planTab==='Overview'?'<div class="md">'+overviewHtml()+'</div>':decisionsHtml();
+  el.innerHTML='<h2>Planning</h2>'+(planNote?'<p class="opt" role="status">'+planNote+'</p>':'')+'<div class="rv"><div class="rv-list" role="group" aria-label="Groups of decisions">'+side+'</div><div><div class="rv-head"><h3>'+e(pick.micro||pick.macro)+'</h3></div>'+tabs+main+'</div></div>'};
+// Redraws after new data, and gives the keyboard focus back to the same control.
+const refreshP=()=>{
+  const f=document.activeElement?.closest('#planning [data-focus]')?.dataset.focus;
+  drawP();
+  if(f)[...document.querySelectorAll('#planning [data-focus]')].find(x=>x.dataset.focus===f)?.focus({preventScroll:true})};
+const loadDecisions=async()=>{
+  const note=n=>{planNote=n;refreshP()},slow=setTimeout(()=>note(PLAN_NOTE.slow),10000);
+  const fail=n=>{clearTimeout(slow);note(n);if(!decisions.length)leaveEmpty()};
+  try{
+    const db=await window.claude?.use('db');
+    if(!db){fail(PLAN_NOTE.none);return}
+    db.collection('decisions').onSnapshot(snap=>{
+      const first=!decisions.length;
+      decisions=snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.order??0)-(b.order??0)||String(a.number).localeCompare(String(b.number),undefined,{numeric:true}));
+      if(first)decisions.filter(d=>d.status===NOW).forEach(d=>openLines.add(d.id));
+      if(snap.metadata.fromCache){refreshP();return}
+      clearTimeout(slow);note(decisions.length?'':PLAN_NOTE.empty);if(!decisions.length)leaveEmpty()},
+      ()=>fail(PLAN_NOTE.failed));
+    db.collection('overviews').onSnapshot(snap=>{overviews=snap.docs.map(d=>d.data());refreshP()},()=>note(PLAN_NOTE.failed));
+  }catch(x){fail(PLAN_NOTE.failed)}};
+$('planning').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.pt)planTab=b.dataset.pt;else pick={macro:b.dataset.macro,micro:b.dataset.micro};refreshP()});
+$('planning').addEventListener('change',ev=>{if(ev.target.id!=='hide-decided')return;hideDecided=ev.target.checked;refreshP()});
+// "toggle" does not bubble, so it is caught on the way down.
+document.querySelector('main').addEventListener('toggle',ev=>{const id=ev.target.dataset?.id;if(!id)return;if(ev.target.open)openLines.add(id);else openLines.delete(id)},true);
+drawW();
+$('work').addEventListener('click',ev=>{const t=ev.target.closest('button[data-wt]');if(t){wtab=t.dataset.wt;drawW();return}const b=ev.target.closest('button[data-k]');if(!b)return;sel=b.dataset.k;drawW()});
+$('work').addEventListener('input',ev=>{if(ev.target.id!=='wq')return;wq=ev.target.value;$('wml').innerHTML=listW()});
+$('tree').addEventListener('click',ev=>{const b=ev.target.closest('button[data-go]');if(!b)return;sel=b.dataset.go;const t=T.find(x=>x.id===sel);wtab=t&&isClosed(t)?'closed':'open';location.hash='#work';show()});
+$('reviews').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.topic){const s=$('topic-'+b.dataset.topic);if(s){s.scrollIntoView();s.focus({preventScroll:true})}return}if(b.dataset.r){curId=b.dataset.r;tab='Issues'}if(b.dataset.t)tab=b.dataset.t;if(b.dataset.rt){rtab=b.dataset.rt;const f=visible()[0];if(f)curId=f.id}drawR()});
+$('reviews').addEventListener('input',ev=>{if(ev.target.id!=='rq')return;rq=ev.target.value;$('rvl').innerHTML=listHtml()});
+$('reviews').addEventListener('change',ev=>{
+  const b=ev.target;
+  if(b.id==='hide-studied'){hideStudied=b.checked;paintChecks();return}
+  if(!b.dataset.key)return;
+  const boxes=[...document.querySelectorAll('#topics input[data-key]')],after=boxes.slice(boxes.indexOf(b)+1);
+  saveCheck(b.dataset.key,b.checked);paintChecks();
+  // The row just hidden had the keyboard focus: move it to the next row that shows.
+  if(b.closest('tr').hidden)(after.find(x=>!x.closest('tr').hidden)||$('hide-studied')).focus()});
+const VIEWS=['planning','work','reviews','tree'];
+let home='planning';
+const show=()=>{const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:home;VIEWS.forEach(x=>{$(x).hidden=x!==v;$('nav-'+x).setAttribute('aria-current',x===v?'page':'false')});if(v==='planning')drawP();if(v==='work')drawW();if(v==='reviews')drawR();if(v==='tree')drawT()};
+// A page with no decisions opens on Work management, unless the person picked a tab.
+const leaveEmpty=()=>{if(!location.hash){home='work';show()}};
+document.querySelector('nav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){location.hash=b.dataset.v;show()}});
+addEventListener('hashchange',show);show();loadChecks();loadDecisions();
+}
+</script>
+</body>
+</html>
