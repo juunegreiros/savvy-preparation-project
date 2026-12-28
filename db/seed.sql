@@ -1,0 +1,2 @@
+-- Sample data for local work. It is loaded after `schema.sql`, when the database is created.
+-- After a change here, run `npm run db:reset`. It deletes all local data.
