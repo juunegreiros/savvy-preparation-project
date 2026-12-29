@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import { useShowSavedState } from "@/components/onboarding/use-onboarding";
+import { useShowSavedDocument } from "@/components/onboarding/use-onboarding";
 import { API_ERROR } from "@/lib/api/constants";
 import type { FormType } from "@/lib/documents/constants";
 import { fetchForm, signForm } from "@/lib/forms/client";
@@ -38,11 +38,11 @@ type SignFormOptions = {
 
 /** Signs one form. */
 export function useSignForm(type: FormType, { onSigned, onFormChanged }: SignFormOptions) {
-  const showSavedState = useShowSavedState();
+  const showSavedDocument = useShowSavedDocument(type);
   const { mutate, error, isPending } = useMutation({
     mutationFn: (input: SignatureInput) => signForm(type, input),
-    onSuccess: (state) => {
-      showSavedState(state);
+    onSuccess: async (state) => {
+      await showSavedDocument(state);
       onSigned();
     },
     onError: (refusal) => {
