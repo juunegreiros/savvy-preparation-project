@@ -1,2 +1,0 @@
--- The tables of the app. It is loaded once, when the database is created.
--- After a change here, run `npm run db:reset`. It deletes all local data.

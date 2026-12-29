@@ -21,22 +21,25 @@ A Next.js app for the documents of an onboarding process. It has one page with a
 | `ui_library` | `@toraline.tech/ui` and `@toraline.tech/tokens` | Components and token classes to use first |
 
 ## Stack
-Next.js 16 with the App Router in `app/`, React 19, TypeScript 5 in strict mode. Styles: Tailwind CSS 4 with `@toraline.tech/ui` and `@toraline.tech/tokens`, light theme only. Data: Postgres 17 in Docker, read with `pg` and plain SQL (no ORM). `zod` and `@tanstack/react-query` are installed and not used yet. Tests: Vitest 5 and Testing Library. npm. Node 24.
+Next.js 16 with the App Router in `app/`, React 19, TypeScript 5 in strict mode. Styles: Tailwind CSS 4 with `@toraline.tech/ui` and `@toraline.tech/tokens`, light theme only. Data: Postgres 17 in Docker, read and written with Drizzle ORM (`getDatabase()` in `lib/db/client.ts`) on a `pg` pool. Installed and not used yet: `zod`, `drizzle-zod`, `@tanstack/react-query`, `react-pdf`, `pdf-lib`. Tests: Vitest 5 and Testing Library. npm. Node 24.
 
 ## Commands
 | What | Command |
 |---|---|
 | Install | `npm ci` |
 | Start the database | `npm run db:up` |
-| Create the database again, with the seed data | `npm run db:reset` (deletes all local data) |
+| Update the tables after a change in `lib/db/schema.ts` | `npm run db:push` (keeps the data, asks before it deletes any) |
+| Create the database again, with the tables and the seed data | `npm run db:reset` (deletes all local data) |
 | Run | `npm run dev` (http://localhost:3000) |
 | Test | `npm test` |
 | Check | `npm run lint && npm run typecheck && npm test && npm run build` |
 
 ## Gotchas
 - A new worktree has no `.env.local`, because git ignores it. Copy it from the main checkout, or `npm run db:up` and every query fail.
-- All worktrees share one database: the name in `compose.yaml` is fixed, and it uses port 5434. `npm run db:reset` loads the SQL files of the worktree it runs in.
-- There are no migrations. `db/schema.sql` and `db/seed.sql` run only when the database is new, so a change in them needs `npm run db:reset`. Both files have only comments today.
+- All worktrees share one database: the name in `compose.yaml` is fixed, and it uses port 5434. `npm run db:push` and `npm run db:reset` use the schema and the seed of the worktree they run in.
+- There are no migration files. The tables are in `lib/db/schema.ts`, and `npm run db:push` changes the local database to match. There are no tables yet.
+- The Drizzle documentation site shows version 1.0. This repo has 0.45, the stable one: import `drizzle` from `drizzle-orm/node-postgres`, and the zod helpers from `drizzle-zod` (not `drizzle-orm/zod`).
+- Node runs `lib/db/seed.ts` without Next.js, so its imports use a relative path with `.ts`, not `@/`.
 - `cacheComponents` is on (`next.config.ts`). A page that reads the database at request time does it in a component inside `<Suspense>`, after `await connection()` from `next/server`.
 - All 3 imports in `app/globals.css` must stay. Without the third, the components have no style.
 - Tests are found only in `app/`, `components/` and `lib/` (`vitest.config.mts`). `*.test.ts` runs in Node, `*.test.tsx` in a simulated browser page.
