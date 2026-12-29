@@ -1,7 +1,6 @@
 import type { DocumentRecord, DocumentRepository, NewDocument } from "@/lib/documents/repository";
 
-type SavedDocument = NewDocument &
-  Pick<DocumentRecord, keyof DocumentRecord>;
+type SavedDocument = NewDocument & DocumentRecord;
 
 /** The saved documents of a test, oldest first. */
 export const savedDocuments: SavedDocument[] = [];
@@ -19,6 +18,7 @@ export const documentRepository: DocumentRepository = {
       ...document,
       id,
       issueCode: null,
+      sizeInBytes: document.file.length,
       createdAt,
       statusChangedAt: createdAt,
     });

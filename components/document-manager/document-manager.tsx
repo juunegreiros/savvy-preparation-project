@@ -2,7 +2,7 @@
 
 import { Button, Skeleton, SkeletonGroup, StateMessage } from "@toraline.tech/ui";
 
-import { OpenDocument } from "@/components/document-detail/open-document";
+import { OpenDocument } from "./open-document";
 import { useOnboardingQuery } from "@/components/onboarding/use-onboarding";
 import { DOCUMENT_LIST, EMPTY_FILTER_TEXTS } from "@/lib/documents/constants";
 import { getDocumentLine } from "@/lib/documents/table";

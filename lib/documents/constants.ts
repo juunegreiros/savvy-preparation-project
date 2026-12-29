@@ -174,19 +174,32 @@ export const STATUS_HINTS: Record<DocumentStatus, string> = {
 export const SLOW_VALIDATION_HINT =
   "This is taking longer than usual. Open the details to start again.";
 
-/** The texts of the drawer of one document. */
-export const DOCUMENT_DRAWER = {
-  details: "Your details",
+/** The texts of the details of one document. */
+export const DOCUMENT_DETAILS = {
+  yourDetails: "Your details",
   edit: "Edit",
-  uploadNewFile: "Upload a new file",
-  checkedAgain: "We validate it again after you upload a file.",
-  signature: "Signature",
-  signedBy: "Signed by",
-  signedAt: "Signed at",
+  uploadNewFile: "Upload new file",
+  earlierFiles: "Earlier files",
+  newerFile: "A newer file was sent.",
 } as const;
 
-/** The texts of the history of a document. */
-export const DOCUMENT_HISTORY = { title: "History", rejected: "Rejected" } as const;
+/** What a person reads about a file that is not the current one any more. */
+export const EARLIER_FILE_LABELS = {
+  notValidated: "Not validated",
+  outdated: "Outdated",
+  rejected: "Rejected",
+} as const;
+
+export type EarlierFileResult = keyof typeof EARLIER_FILE_LABELS;
+
+/** What happened to an earlier file, from its last status. */
+export const EARLIER_FILE_RESULTS: Record<SavedDocumentStatus, EarlierFileResult> = {
+  uploaded: "notValidated",
+  checking: "notValidated",
+  verified: "outdated",
+  signed: "outdated",
+  needs_fix: "rejected",
+};
 
 /** The texts of the small form that corrects a detail after the submit. */
 export const EDIT_DETAILS = {
@@ -197,17 +210,19 @@ export const EDIT_DETAILS = {
   save: "Save",
 } as const;
 
-/** What happened to a document, before the day and the time. */
-export const DOCUMENT_EVENTS = {
-  uploaded: "Uploaded",
-  signed: "Signed",
-} as const;
-
 /** What the advisor reads about a needed document with nothing saved. */
 export const NOTHING_SAVED = "We don’t have this document yet.";
+
+/** Why the current file can't be removed. */
+export const REMOVE_REFUSALS = {
+  validating: "You can’t remove a file while we validate it.",
+  rejected: "You can’t remove a file we already checked. Upload a new one.",
+  verified: "You can’t remove a verified document.",
+  signed: "You can’t remove a signed form.",
+} as const;
 
 /** Keeps the height of a line until the browser writes its text. */
 export const EMPTY_LINE = "\u00a0";
 
 /** The texts of the links of a saved file. */
-export const FILE_LINKS = { view: "View", download: "Download" } as const;
+export const FILE_LINKS = { view: "View", download: "Download", remove: "Remove" } as const;

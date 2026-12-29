@@ -16,6 +16,7 @@ const fileSchema = z.object({
   createdAt: z.iso.datetime(),
   /** Who signed it. Empty for an uploaded file. */
   signedName: z.string().nullable(),
+  sizeInBytes: z.number(),
 });
 
 /** One file in the history of a document, with what happened to it. */

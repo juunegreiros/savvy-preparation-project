@@ -18,7 +18,7 @@ export function formatMoment(date: Date): string {
   return `${isToday(date) ? "Today" : formatDay(date)} at ${formatTime(date)}`;
 }
 
-/** Writes what happened and when: "Uploaded today at 9:30 PM" or "Uploaded Dec 28 at 9:30 PM". */
-export function formatEvent(event: string, date: Date): string {
-  return `${event} ${formatMoment(date).replace("Today", "today")}`;
+/** Writes a day and a time inside a sentence: "today at 9:30 PM" or "Dec 28 at 9:30 PM". */
+export function formatMomentInSentence(date: Date): string {
+  return formatMoment(date).replace("Today", "today");
 }

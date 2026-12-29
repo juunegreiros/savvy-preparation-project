@@ -10,6 +10,11 @@ function toMegabytes(bytes: number): number {
   return Math.ceil((bytes / BYTES_IN_A_MEGABYTE) * 10) / 10;
 }
 
+/** Writes the size of a file: "2.4 MB". */
+export function formatSize(bytes: number): string {
+  return `${toMegabytes(bytes)} MB`;
+}
+
 function getExtension(fileName: string): string | undefined {
   return /\.([a-z0-9]{1,5})$/i.exec(fileName)?.[1].toUpperCase();
 }
@@ -25,7 +30,7 @@ export async function findFileProblem(file: File): Promise<string | null> {
   if (extension !== "PDF") return describeWrongType(extension);
 
   if (file.size > MAX_FILE_MEGABYTES * BYTES_IN_A_MEGABYTE) {
-    return `This file has ${toMegabytes(file.size)} MB. The limit is ${MAX_FILE_MEGABYTES} MB.`;
+    return `This file has ${formatSize(file.size)}. The limit is ${MAX_FILE_MEGABYTES} MB.`;
   }
 
   // A photo that was renamed to ".pdf" has a PDF name and no PDF content.

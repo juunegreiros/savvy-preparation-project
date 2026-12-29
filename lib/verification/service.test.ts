@@ -19,6 +19,7 @@ const DOCUMENT = {
   fileName: "id.pdf",
   issueCode: null,
   signedName: null,
+    sizeInBytes: 8,
   createdAt: new Date(),
   statusChangedAt: new Date(),
 } as const;

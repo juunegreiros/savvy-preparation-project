@@ -1,6 +1,6 @@
 "use client";
 
-import { Td, Tooltip, Tr } from "@toraline.tech/ui";
+import { Td, Tr } from "@toraline.tech/ui";
 import Link from "next/link";
 
 import { DownloadIcon } from "@/components/icons";
@@ -14,6 +14,7 @@ import type { OnboardingDetails } from "@/lib/onboarding/types";
 
 import { DocumentActions } from "./document-actions";
 import { DocumentStatusWithHint } from "./document-status";
+import { Hint } from "./hint";
 
 const LINK_CLASS =
   "text-primary focus-visible:outline-focus rounded-md underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -73,7 +74,7 @@ function CurrentFile({ line: { document, file } }: { line: DocumentLine }) {
         <span className="wrap-anywhere">{file.fileName}</span>
       </a>
       {earlierCount > 0 && (
-        <Tooltip side="top" label={DOCUMENT_TABLE.getEarlierFilesLabel(earlierCount)}>
+        <Hint label={DOCUMENT_TABLE.getEarlierFilesLabel(earlierCount)}>
           <Link
             href={getDocumentUrl(document.key)}
             scroll={false}
@@ -81,7 +82,7 @@ function CurrentFile({ line: { document, file } }: { line: DocumentLine }) {
           >
             +{earlierCount}
           </Link>
-        </Tooltip>
+        </Hint>
       )}
     </div>
   );

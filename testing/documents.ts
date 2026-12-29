@@ -8,6 +8,7 @@ export function createSentFile(change: Partial<SentFile> = {}): SentFile {
     fileName: "id.pdf",
     createdAt: "2026-12-28T21:10:00.000Z",
     signedName: null,
+    sizeInBytes: 1_200_000,
     status: "uploaded",
     issueCode: null,
     ...change,

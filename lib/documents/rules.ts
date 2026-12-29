@@ -55,8 +55,8 @@ export function getDocumentStates(
     if (!current || issueCode === DETAILS_CHANGED) {
       return { ...shared, status: "needed", file: null };
     }
-    const { id, fileName, status, createdAt, signedName } = current;
-    const file = { id, fileName, createdAt: createdAt.toISOString(), signedName };
+    const { id, fileName, status, createdAt, signedName, sizeInBytes } = current;
+    const file = { id, fileName, createdAt: createdAt.toISOString(), signedName, sizeInBytes };
     return { ...shared, status, file };
   });
 }

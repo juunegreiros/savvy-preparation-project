@@ -1,9 +1,11 @@
 "use client";
 
-import { StatusBadge, Tooltip, type StatusBadgeProps } from "@toraline.tech/ui";
+import { StatusBadge, type StatusBadgeProps } from "@toraline.tech/ui";
 
 import type { DocumentStatus } from "@/lib/documents/constants";
 import type { DocumentLine } from "@/lib/documents/table";
+
+import { Hint } from "./hint";
 
 const STATUS_LOOKS: Record<DocumentStatus, StatusBadgeProps["variant"]> = {
   needed: "neutral",
@@ -24,11 +26,7 @@ export function DocumentStatusBadge({ line: { status, label } }: DocumentStatusB
 /** The status of a document, with what to do about it on hover and on keyboard focus. */
 export function DocumentStatusWithHint({ line }: { line: DocumentLine }) {
   return (
-    <Tooltip
-      side="top"
-      label={line.hint}
-      className="[&_[role=tooltip]]:w-max [&_[role=tooltip]]:max-w-100 [&_[role=tooltip]]:whitespace-normal"
-    >
+    <Hint label={line.hint}>
       {/* A tooltip opens with the keyboard only on something that can get the focus. */}
       <span
         tabIndex={0}
@@ -36,6 +34,6 @@ export function DocumentStatusWithHint({ line }: { line: DocumentLine }) {
       >
         <DocumentStatusBadge line={line} />
       </span>
-    </Tooltip>
+    </Hint>
   );
 }

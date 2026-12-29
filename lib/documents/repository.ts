@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, lte } from "drizzle-orm";
+import { and, eq, lte, sql } from "drizzle-orm";
 
 import { getDatabase } from "@/lib/db/client";
 import { documents } from "@/lib/db/schema";
@@ -17,9 +17,14 @@ export const LIST_COLUMNS = {
   signedName: documents.signedName,
   createdAt: documents.createdAt,
   statusChangedAt: documents.statusChangedAt,
+  // The database measures the file, so it never has to be read.
+  sizeInBytes: sql<number>`octet_length(${documents.file})`.mapWith(Number),
 };
 
-export type DocumentRecord = Pick<typeof documents.$inferSelect, keyof typeof LIST_COLUMNS>;
+export type DocumentRecord = Pick<
+  typeof documents.$inferSelect,
+  Exclude<keyof typeof LIST_COLUMNS, "sizeInBytes">
+> & { sizeInBytes: number };
 
 export type NewDocument = Pick<
   typeof documents.$inferInsert,

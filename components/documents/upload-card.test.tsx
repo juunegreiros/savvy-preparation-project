@@ -22,6 +22,7 @@ const UPLOADED: DocumentState = {
     fileName: "old.pdf",
     createdAt: "2026-12-28T21:14:00.000Z",
     signedName: null,
+    sizeInBytes: 1_200_000,
   },
   issueCode: null,
   missingStep: null,
