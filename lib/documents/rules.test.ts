@@ -12,10 +12,12 @@ function createRecord(status: DocumentRecord["status"], day: number): DocumentRe
   return {
     id: crypto.randomUUID(),
     type: "photo_id",
+    addedDocumentId: null,
     status,
     fileName: "id.pdf",
     issueCode: null,
     signedName: null,
+    sizeInBytes: 1_200_000,
     createdAt: new Date(2026, 11, day),
     statusChangedAt: new Date(2026, 11, day),
   };

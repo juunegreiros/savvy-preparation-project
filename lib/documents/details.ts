@@ -17,6 +17,7 @@ export function getDocumentDetails(type: DocumentType, details: OnboardingDetail
 
   switch (type) {
     case "photo_id":
+    case "other":
       return getIdentityRows(details);
     case "outside_activities_form":
       return [activities];

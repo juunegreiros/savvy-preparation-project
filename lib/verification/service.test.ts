@@ -14,11 +14,13 @@ const DOCUMENT = {
   id: "document-1",
   advisorId: "advisor-1",
   type: "photo_id",
+  addedDocumentId: null,
   status: "checking",
   file: Buffer.from("%PDF"),
   fileName: "id.pdf",
   issueCode: null,
   signedName: null,
+    sizeInBytes: 8,
   createdAt: new Date(),
   statusChangedAt: new Date(),
 } as const;

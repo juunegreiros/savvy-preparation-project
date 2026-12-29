@@ -6,7 +6,8 @@ import Link from "next/link";
 import { Moment } from "@/components/moment";
 import { DOCUMENT_STATUS_LABELS, DOCUMENTS } from "@/lib/documents/constants";
 import { getDocumentProblem } from "@/lib/documents/problem";
-import type { DocumentState } from "@/lib/documents/types";
+import { isRequiredDocument } from "@/lib/documents/rules";
+import type { RequiredDocument } from "@/lib/documents/types";
 import {
   DOCUMENT_UPDATES,
   getDocumentUrl,
@@ -27,7 +28,7 @@ export function StatusCard({
   state: { status, documents, lastUpdate },
   submittedAt,
 }: StatusCardProps) {
-  const problems = documents.filter(needsAction);
+  const problems = documents.filter(isRequiredDocument).filter(needsAction);
 
   return (
     <Card variant="strong" className="flex flex-col gap-4 p-6">
@@ -41,7 +42,7 @@ export function StatusCard({
       {problems.length > 0 && (
         <ul className="flex flex-col gap-3">
           {problems.map((document) => (
-            <li key={document.type}>
+            <li key={document.key}>
               <Problem document={document} />
             </li>
           ))}
@@ -59,9 +60,9 @@ export function StatusCard({
   );
 }
 
-function Problem({ document: { type, status, issueCode } }: { document: DocumentState }) {
-  const { name } = DOCUMENTS[type];
-  const { message, fix } = getDocumentProblem(type, issueCode);
+function Problem({ document }: { document: RequiredDocument }) {
+  const { key, name, status } = document;
+  const { message, fix } = getDocumentProblem(document);
 
   return (
     <StateMessage
@@ -77,7 +78,7 @@ function Problem({ document: { type, status, issueCode } }: { document: Document
       action={
         <ButtonLink
           linkComponent={Link}
-          href={getDocumentUrl(type)}
+          href={getDocumentUrl(key)}
           aria-label={`${HOME.fix} ${name}`}
         >
           {HOME.fix}

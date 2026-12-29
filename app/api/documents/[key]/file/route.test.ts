@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import { API_ERROR } from "@/lib/api/constants";
 import { browser } from "@/testing/fake-cookies";
-import { savedDocuments } from "@/testing/fake-document-repository";
+import { addDocumentOfAdvisor, savedDocuments } from "@/testing/fake-document-repository";
 import { addOnboarding, savedOnboardings } from "@/testing/fake-onboarding-repository";
 
 import { POST } from "./route";
@@ -23,11 +23,11 @@ beforeEach(() => {
   browser.advisorId = addOnboarding();
 });
 
-function upload(file: File | string, type = "photo_id"): Promise<Response> {
+function upload(file: File | string, key = "photo_id"): Promise<Response> {
   const body = new FormData();
   body.set("file", file);
   const request = new Request("http://localhost/api/documents", { method: "POST", body });
-  return POST(request, { params: Promise.resolve({ type }) });
+  return POST(request, { params: Promise.resolve({ key }) });
 }
 
 it("answers 201 for a PDF, and the document is Uploaded", async () => {
@@ -36,13 +36,17 @@ it("answers 201 for a PDF, and the document is Uploaded", async () => {
   expect(response.status).toBe(201);
   const { documents } = await response.json();
   expect(documents).toContainEqual({
+    key: "photo_id",
+    name: "Photo ID",
     type: "photo_id",
+    isRequired: true,
     status: "uploaded",
     file: {
       id: savedDocuments[0].id,
       fileName: "id.pdf",
       createdAt: savedDocuments[0].createdAt.toISOString(),
       signedName: null,
+      sizeInBytes: PDF_CONTENT.length,
     },
     issueCode: null,
     missingStep: null,
@@ -54,6 +58,7 @@ it("answers 201 for a PDF, and the document is Uploaded", async () => {
         fileName: "id.pdf",
         createdAt: savedDocuments[0].createdAt.toISOString(),
         signedName: null,
+        sizeInBytes: PDF_CONTENT.length,
         status: "uploaded",
         issueCode: null,
       },
@@ -128,27 +133,31 @@ async function submitWithPhotoId(status: "checking" | "needs_fix" | "verified"):
   savedOnboardings.get(browser.advisorId!)!.submittedAt = new Date();
 }
 
-it("accepts a new file for a document that needs a fix after the submit, and checks only that file", async () => {
-  await submitWithPhotoId("needs_fix");
-  const response = await upload(new File([PDF_CONTENT], "second.pdf"));
-
-  expect(response.status).toBe(201);
-  expect(await response.json()).toMatchObject({
-    documents: [{ status: "checking", file: { fileName: "second.pdf" } }, { type: "form_u4" }],
-  });
-  expect(after).toHaveBeenCalledTimes(1);
-  expect(savedDocuments[0]).toMatchObject({ fileName: "first.pdf", status: "needs_fix" });
-});
-
-it.each(["checking", "verified"] as const)(
-  "answers 422 for a new file after the submit when the document is %s",
+it.each(["checking", "needs_fix", "verified"] as const)(
+  "saves a new file as Uploaded after the submit when the document is %s, and validates nothing",
   async (status) => {
     await submitWithPhotoId(status);
     const response = await upload(new File([PDF_CONTENT], "second.pdf"));
 
-    expect(response.status).toBe(422);
-    expect(await response.json()).toMatchObject({ error: { code: API_ERROR.documentNotOpen } });
-    expect(savedDocuments).toHaveLength(1);
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({
+      status: "action_needed",
+      documents: [{ status: "uploaded", file: { fileName: "second.pdf" } }, { type: "form_u4" }],
+    });
     expect(after).not.toHaveBeenCalled();
+    expect(savedDocuments[0]).toMatchObject({ fileName: "first.pdf", status });
   },
 );
+
+it("saves a file in the document that the advisor added", async () => {
+  savedOnboardings.get(browser.advisorId!)!.submittedAt = new Date();
+  const key = addDocumentOfAdvisor(browser.advisorId!, "Proof of address");
+  const response = await upload(new File([PDF_CONTENT], "bill.pdf"), key);
+
+  expect(response.status).toBe(201);
+  expect((await response.json()).documents).toMatchObject([
+    { key: "photo_id", status: "needed" },
+    { key: "form_u4" },
+    { key, name: "Proof of address", status: "uploaded", file: { fileName: "bill.pdf" } },
+  ]);
+});

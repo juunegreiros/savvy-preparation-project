@@ -13,13 +13,17 @@ import { UploadCard } from "./upload-card";
 
 const OLD_ID = "6f1f3a4e-6c0e-4b43-9d53-2f0d3c1b7a10";
 const UPLOADED: DocumentState = {
+  key: "photo_id",
+  name: "Photo ID",
   type: "photo_id",
+  isRequired: true,
   status: "uploaded",
   file: {
     id: OLD_ID,
     fileName: "old.pdf",
     createdAt: "2026-12-28T21:14:00.000Z",
     signedName: null,
+    sizeInBytes: 1_200_000,
   },
   issueCode: null,
   missingStep: null,

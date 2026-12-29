@@ -62,10 +62,11 @@ function isCorrectable(name: string): boolean {
 }
 
 async function readState(record: OnboardingRecord): Promise<OnboardingState> {
-  const documents = getDocumentStates(
-    record.details,
-    await documentRepository.list(record.advisorId),
-  );
+  const [saved, added] = await Promise.all([
+    documentRepository.list(record.advisorId),
+    documentRepository.listAdded(record.advisorId),
+  ]);
+  const documents = getDocumentStates(record.details, saved, added);
   const missing = getMissing(record.details, documents);
   return {
     details: record.details,

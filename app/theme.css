@@ -58,7 +58,11 @@
   --icon-default: var(--palette-gray-1);
   --icon-strong: var(--palette-ink);
   --icon-brand: var(--palette-ink);
+  --data-1: var(--palette-gold);
+  --data-neutral: var(--palette-gray-1);
   --data-success: var(--palette-green);
+  --data-danger: var(--palette-red);
+  --data-track: var(--palette-ecru-30);
 
   --font-heading: var(--font-stack-sans);
 

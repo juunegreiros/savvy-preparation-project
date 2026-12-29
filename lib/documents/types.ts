@@ -7,6 +7,7 @@ import {
   DOCUMENT_TYPES,
   ISSUE_CODES,
   SAVED_DOCUMENT_STATUSES,
+  type RequiredType,
 } from "./constants";
 
 const fileSchema = z.object({
@@ -16,6 +17,7 @@ const fileSchema = z.object({
   createdAt: z.iso.datetime(),
   /** Who signed it. Empty for an uploaded file. */
   signedName: z.string().nullable(),
+  sizeInBytes: z.number(),
 });
 
 /** One file in the history of a document, with what happened to it. */
@@ -26,9 +28,15 @@ const sentFileSchema = fileSchema.extend({
 
 export type SentFile = z.infer<typeof sentFileSchema>;
 
-/** A document the advisor needs, as the API answers it and the browser shows it. */
+/** A document of the advisor, as the API answers it and the browser shows it. */
 export const documentStateSchema = z.object({
+  /** What finds this document among the others. */
+  key: z.string(),
+  /** What a person reads as its name. */
+  name: z.string(),
   type: z.enum(DOCUMENT_TYPES),
+  /** The onboarding asks for it. If not, the advisor added it. */
+  isRequired: z.boolean(),
   status: z.enum(DOCUMENT_STATUSES),
   /** The current file. Empty when the document is needed. */
   file: fileSchema.nullable(),
@@ -45,3 +53,6 @@ export const documentStateSchema = z.object({
 });
 
 export type DocumentState = z.infer<typeof documentStateSchema>;
+
+/** A document that the onboarding asks for. */
+export type RequiredDocument = DocumentState & { type: RequiredType };

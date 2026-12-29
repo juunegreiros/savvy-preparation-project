@@ -67,7 +67,23 @@ export const onboardings = pgTable(
   (table) => [index().on(table.advisorId)],
 );
 
-/** Every file and signed form. The newest row of a type is the current one. The older rows never change. */
+/** The documents that an advisor added, on top of the ones that the onboarding asks for. */
+export const addedDocuments = pgTable(
+  "added_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    advisorId: uuid("advisor_id")
+      .notNull()
+      .references(() => advisors.id),
+    type: documentType("type").notNull(),
+    /** What the advisor called it. Empty for a type that has its own name. */
+    name: text("name"),
+    createdAt: timestampWithZone("created_at").notNull().defaultNow(),
+  },
+  (table) => [index().on(table.advisorId)],
+);
+
+/** Every file and signed form. The newest row of a document is the current one. The older rows never change. */
 export const documents = pgTable(
   "documents",
   {
@@ -76,6 +92,10 @@ export const documents = pgTable(
       .notNull()
       .references(() => advisors.id),
     type: documentType("type").notNull(),
+    /** The added document that this file belongs to. Empty for a document that the onboarding asks for. */
+    addedDocumentId: uuid("added_document_id").references(() => addedDocuments.id, {
+      onDelete: "cascade",
+    }),
     status: documentStatus("status").notNull(),
     file: bytea("file").notNull(),
     fileName: text("file_name").notNull(),
@@ -84,5 +104,5 @@ export const documents = pgTable(
     createdAt: timestampWithZone("created_at").notNull().defaultNow(),
     statusChangedAt: timestampWithZone("status_changed_at").notNull().defaultNow(),
   },
-  (table) => [index().on(table.advisorId, table.type)],
+  (table) => [index().on(table.advisorId, table.type), index().on(table.addedDocumentId)],
 );

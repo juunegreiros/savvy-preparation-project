@@ -11,7 +11,9 @@ import { ONBOARDING_KEYS } from "@/lib/onboarding/constants";
 const OLD_STATE_ERRORS: ApiErrorCode[] = [
   API_ERROR.alreadySubmitted,
   API_ERROR.alreadySigned,
-  API_ERROR.documentNotOpen,
+  API_ERROR.fileNotRemovable,
+  API_ERROR.nothingToSend,
+  API_ERROR.documentNotDeletable,
   API_ERROR.checkRunning,
 ];
 

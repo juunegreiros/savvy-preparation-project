@@ -9,11 +9,12 @@ export function getCompleteSteps(missing: MissingItem[]): StepId[] {
   return STEP_IDS.filter((id) => id !== "review" && !missing.some(({ step }) => step === id));
 }
 
-/** Returns the state with a new version of one document. Everything else stays, except what is missing and the complete steps, which depend on it. */
-export function replaceDocument(state: OnboardingState, saved: DocumentState): OnboardingState {
-  const documents = state.documents.map((document) =>
-    document.type === saved.type ? saved : document,
-  );
+/** Returns the state with a saved document: in the place of its old version, or at the end when it is new. Everything else stays, except what is missing and the complete steps, which depend on it. */
+export function putDocument(state: OnboardingState, saved: DocumentState): OnboardingState {
+  const isNew = !state.documents.some(({ key }) => key === saved.key);
+  const documents = isNew
+    ? [...state.documents, saved]
+    : state.documents.map((document) => (document.key === saved.key ? saved : document));
   const missing = getMissing(state.details, documents);
   return { ...state, documents, missing, completeSteps: getCompleteSteps(missing) };
 }

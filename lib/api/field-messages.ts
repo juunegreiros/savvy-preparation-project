@@ -12,3 +12,8 @@ export function getFieldMessages(error: z.ZodError): FieldMessages {
   }
   return messages;
 }
+
+/** Returns the messages without the one of this field. */
+export function omitField(messages: FieldMessages, name: string): FieldMessages {
+  return Object.fromEntries(Object.entries(messages).filter(([field]) => field !== name));
+}

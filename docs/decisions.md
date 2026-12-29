@@ -2,9 +2,33 @@
 
 Newest first: the date, the choice, the reason, and what was not chosen.
 
-## 2026-12-29 - After the submit, four details can change, and only a rejected document takes a new file
+## 2026-12-29 - The browser makes the id of an added document
 
-- **Choice:** after the submit, `PATCH /api/onboarding` accepts only the legal name, the date of birth, the address and the CRD number, and a required one can't become empty. A new file is accepted only for a document that needs a fix, and only that document is checked.
+- **Choice:** the form sends an `id` with the type, the name and the file (`lib/documents/add-document.ts`). It is optional: without it, the server makes one. The document and its first file are saved in one transaction.
+- **Reason:** the line shows in the table before the upload ends, and it keeps the same key after the save, so open details stay open. When the answer is lost on the way, Try again never adds a second document.
+- **Not chosen:** a temporary key in the browser. It must be replaced after the save, and a second try adds the document twice.
+
+## 2026-12-29 - A document that the advisor added has its own table
+
+- **Choice:** the table `added_documents` says which documents an advisor added, and `documents.added_document_id` links each file to one of them. It is empty for a document that the onboarding asks for. The API finds a document by its `key`: the type for a required document, the id for an added one. Home and the submit ignore added documents.
+- **Reason:** two added documents can have the same type, so the type can't find them. An old file of a document that is no longer needed would also look like an added document.
+- **Not chosen:** a row for every document, also the required ones. The answers of the advisor already say which ones are required, and a second copy of that could be wrong.
+
+## 2026-12-29 - A new file is saved first, and validated only when the advisor sends it
+
+- **Choice:** after the submit, every document that the advisor uploads takes a new file, in any status. The file is saved as Uploaded, and nothing is validated. The advisor can check it, and remove it while it was not sent. The newest file gives the document its status, so a verified document with a new file needs action again.
+- **Reason:** a file that was chosen by mistake went straight to the validation, and nobody could take it back. A verified document can also become old, for example an ID that expires.
+- **Not chosen:** to validate each file at once, as before. To keep the old status until the new file is sent would hide that something is left to do.
+
+## 2026-12-29 - The upload in Document Manager uses XMLHttpRequest
+
+- **Choice:** Document Manager sends a file with `XMLHttpRequest`, and the onboarding keeps `fetch` (`lib/documents/client.ts`). Both use the same rules, time limit and errors.
+- **Reason:** the page shows how much of the file was sent, and `fetch` can't say that.
+- **Not chosen:** to change the onboarding too. It shows no progress, and its uploads work.
+
+## 2026-12-29 - After the submit, four details can change
+
+- **Choice:** after the submit, `PATCH /api/onboarding` accepts only the legal name, the date of birth, the address and the CRD number, and a required one can't become empty.
 - **Reason:** a document can show something different from what the advisor typed, so they need a way to correct it. The other answers decide which documents are needed, and the package was already sent with them.
 - **Not chosen:** to open the whole onboarding again. A document that is already verified could then change with no new check.
 

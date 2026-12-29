@@ -1,3 +1,4 @@
+import { isRequiredDocument } from "@/lib/documents/rules";
 import type { DocumentState } from "@/lib/documents/types";
 
 import { MISSING_TEXTS } from "./constants";
@@ -41,6 +42,7 @@ export function getMissing(details: OnboardingDetails, documents: DocumentState[
     names.filter((name) => details[name] === null).map((name) => ({ step, name })),
   );
   const missingDocuments = documents
+    .filter(isRequiredDocument)
     .filter(({ status }) => status === "needed")
     .map(({ type }): MissingItem => ({ step: "documents", name: type }));
   return [...missingDetails, ...missingDocuments];

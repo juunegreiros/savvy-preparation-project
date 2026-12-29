@@ -7,9 +7,11 @@ import { openPage } from "@/lib/onboarding/gate";
 /** Home: where the onboarding is after the submit. */
 export default function HomePage() {
   return (
-    <Suspense fallback={<HomeSkeleton />}>
-      <SavedHome />
-    </Suspense>
+    <div className="mx-auto flex max-w-225 flex-col gap-6">
+      <Suspense fallback={<HomeSkeleton />}>
+        <SavedHome />
+      </Suspense>
+    </div>
   );
 }
 
