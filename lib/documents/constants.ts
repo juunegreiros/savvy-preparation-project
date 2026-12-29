@@ -118,5 +118,24 @@ export const UPLOAD_CARD = {
   failed: "Upload failed. Check your connection.",
 } as const;
 
+/** The texts of the Documents page, after the submit. */
+export const DOCUMENT_LIST = {
+  loading: "Loading your documents",
+  open: "Open",
+  loadFailed: "We couldn’t load your documents",
+  filesAreSafe: "Your files are safe.",
+  tryAgain: "Try again",
+} as const;
+
+/** What happened to a document, before the day and the time. */
+export const DOCUMENT_EVENTS = {
+  uploaded: "Uploaded",
+  verified: "Verified",
+  signed: "Signed",
+} as const;
+
+/** What the advisor reads about a needed document with nothing saved. */
+export const NOTHING_SAVED = "We don’t have this document yet.";
+
 /** The texts of the links of a saved file. */
 export const FILE_LINKS = { view: "View", download: "Download" } as const;

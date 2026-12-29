@@ -4,19 +4,19 @@ import { ButtonLink, Card, StateMessage, StatusBadge } from "@toraline.tech/ui";
 import Link from "next/link";
 
 import { useBrowserText } from "@/components/use-browser-text";
-import { DOCUMENT_STATUS_LABELS, DOCUMENTS } from "@/lib/documents/constants";
+import { DOCUMENT_STATUS_LABELS, DOCUMENTS, NOTHING_SAVED } from "@/lib/documents/constants";
 import type { DocumentState } from "@/lib/documents/types";
 import {
   DOCUMENT_UPDATES,
+  getDocumentUrl,
   getStatusText,
   HOME,
   MISSING_TEXTS,
   ONBOARDING_STATUS_LABELS,
-  PAGES,
 } from "@/lib/onboarding/constants";
 import { needsAction } from "@/lib/onboarding/status";
 import type { LastUpdate, OnboardingState } from "@/lib/onboarding/types";
-import { formatDay, formatTime, isToday } from "@/lib/time";
+import { formatMoment } from "@/lib/time";
 import { ISSUES } from "@/lib/verification/issues";
 
 type StatusCardProps = {
@@ -65,7 +65,7 @@ function Problem({ document: { type, status, issueCode } }: { document: Document
   const { name } = DOCUMENTS[type];
   const { message, fix } = issueCode
     ? ISSUES[issueCode]
-    : { message: HOME.documentMissing, fix: `${MISSING_TEXTS[type]}.` };
+    : { message: NOTHING_SAVED, fix: `${MISSING_TEXTS[type]}.` };
 
   return (
     <StateMessage
@@ -81,7 +81,7 @@ function Problem({ document: { type, status, issueCode } }: { document: Document
       action={
         <ButtonLink
           linkComponent={Link}
-          href={`${PAGES.documents}?open=${type}`}
+          href={getDocumentUrl(type)}
           aria-label={`${HOME.fix} ${name}`}
         >
           {HOME.fix}
@@ -105,9 +105,6 @@ function LastUpdateText({ lastUpdate: { at, document } }: { lastUpdate: LastUpda
 }
 
 function Moment({ at }: { at: string }) {
-  const text = useBrowserText(() => {
-    const date = new Date(at);
-    return `${isToday(date) ? "Today" : formatDay(date)} at ${formatTime(date)}`;
-  });
+  const text = useBrowserText(() => formatMoment(new Date(at)));
   return <time dateTime={at}>{text}</time>;
 }

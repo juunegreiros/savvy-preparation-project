@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { DocumentList, DocumentListSkeleton } from "@/components/documents/document-list";
 import { NAVIGATION, PAGES } from "@/lib/onboarding/constants";
 import { openPage } from "@/lib/onboarding/gate";
 
@@ -8,14 +9,13 @@ export default function DocumentsPage() {
   return (
     <>
       <h1 className="page-title">{NAVIGATION.documents}</h1>
-      <Suspense>
-        <Gate />
+      <Suspense fallback={<DocumentListSkeleton />}>
+        <SavedDocuments />
       </Suspense>
     </>
   );
 }
 
-async function Gate() {
-  await openPage(PAGES.documents);
-  return null;
+async function SavedDocuments() {
+  return <DocumentList initialState={await openPage(PAGES.documents)} />;
 }

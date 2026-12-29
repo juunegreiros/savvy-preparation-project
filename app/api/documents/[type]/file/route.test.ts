@@ -35,7 +35,11 @@ it("answers 201 for a PDF, and the document is Uploaded", async () => {
   expect(documents).toContainEqual({
     type: "photo_id",
     status: "uploaded",
-    file: { id: savedDocuments[0].id, fileName: "id.pdf" },
+    file: {
+      id: savedDocuments[0].id,
+      fileName: "id.pdf",
+      createdAt: savedDocuments[0].createdAt.toISOString(),
+    },
     issueCode: null,
     missingStep: null,
     statusChangedAt: savedDocuments[0].statusChangedAt.toISOString(),
