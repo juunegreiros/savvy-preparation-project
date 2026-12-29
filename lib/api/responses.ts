@@ -26,6 +26,7 @@ const ERRORS: Record<ApiErrorCode, { status: number; message: string }> = {
   [API_ERROR.incomplete]: { status: 422, message: "Something is missing before the submit." },
   [API_ERROR.documentNotNeeded]: { status: 422, message: "This document is not needed." },
   [API_ERROR.notSubmitted]: { status: 422, message: "The onboarding was not submitted yet." },
+  [API_ERROR.nothingToSend]: { status: 422, message: "There is no new file to send." },
   [API_ERROR.fileNotRemovable]: { status: 422, message: "This file can’t be removed." },
   [API_ERROR.checkRunning]: { status: 422, message: "The validation of this document is running." },
   [API_ERROR.detailMissing]: { status: 422, message: "A detail of this form is missing." },

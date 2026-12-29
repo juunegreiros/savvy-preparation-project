@@ -227,6 +227,13 @@ export const NOT_SENT = { message: "Not sent yet.", fix: "Send it for validation
 /** What the advisor reads about a needed document with nothing saved. */
 export const NOTHING_SAVED = "We don’t have this document yet.";
 
+/** The texts of sending a file for validation. */
+export const SEND = {
+  label: "Send for validation",
+  nothingToSend: "There is no new file to send.",
+  failed: "We couldn’t send the file. Check your connection and try again.",
+} as const;
+
 /** The texts of an upload in Document Manager. */
 export const UPLOAD = {
   drop: "Drop your PDF here",

@@ -8,6 +8,7 @@ export const API_ERROR = {
   incomplete: "INCOMPLETE",
   documentNotNeeded: "DOCUMENT_NOT_NEEDED",
   notSubmitted: "NOT_SUBMITTED",
+  nothingToSend: "NOTHING_TO_SEND",
   fileNotRemovable: "FILE_NOT_REMOVABLE",
   checkRunning: "CHECK_RUNNING",
   detailMissing: "DETAIL_MISSING",

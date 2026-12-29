@@ -16,6 +16,11 @@ type RemoveFileError =
   | typeof API_ERROR.notSubmitted
   | typeof API_ERROR.fileNotRemovable;
 
+type SendError =
+  | typeof API_ERROR.notFound
+  | typeof API_ERROR.notSubmitted
+  | typeof API_ERROR.nothingToSend;
+
 type CheckAgainError = typeof API_ERROR.notFound | typeof API_ERROR.checkRunning;
 
 /** The new state of the onboarding, or why the change was refused. */
@@ -73,6 +78,28 @@ export async function removeFile(
   const isCurrent = onboarding.documents.some(({ file }) => file?.id === fileId);
   const isRemoved = isCurrent && (await documentRepository.removeUnsent(advisorId, fileId));
   return isRemoved ? readNewState(advisorId) : { ok: false, error: API_ERROR.fileNotRemovable };
+}
+
+/** Sends the current file of a document for validation. Only that file is validated: a check of an earlier file that still runs changes nothing. */
+export async function sendForValidation(
+  advisorId: string,
+  documentKey: string,
+): Promise<ChangeResult<SendError>> {
+  const onboarding = await getOnboarding(advisorId);
+  const document = onboarding?.documents.find(({ key }) => key === documentKey);
+  if (!onboarding || !document) return { ok: false, error: API_ERROR.notFound };
+  if (!onboarding.submittedAt) return { ok: false, error: API_ERROR.notSubmitted };
+  if (!document.file) return { ok: false, error: API_ERROR.nothingToSend };
+
+  const [current, ...earlier] = document.history;
+  const toCheck = await documentRepository.startCheck({
+    advisorId,
+    documentId: current.id,
+    earlierIds: earlier.map(({ id }) => id),
+  });
+  if (!toCheck) return { ok: false, error: API_ERROR.nothingToSend };
+  startChecks([toCheck]);
+  return readNewState(advisorId);
 }
 
 /** Starts the check of a document again, when it takes too long. */

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, lte, sql } from "drizzle-orm";
+import { and, eq, inArray, lte, sql } from "drizzle-orm";
 
 import { getDatabase } from "@/lib/db/client";
 import { documents } from "@/lib/db/schema";
@@ -34,6 +34,13 @@ export type NewDocument = Pick<
 /** What a check needs to know about a document. */
 export type DocumentToCheck = Pick<DocumentRecord, "id" | "fileName">;
 
+type SendInput = {
+  advisorId: string;
+  documentId: string;
+  /** The other files of the same document. */
+  earlierIds: string[];
+};
+
 type RestartInput = {
   advisorId: string;
   documentId: string;
@@ -53,6 +60,8 @@ export type DocumentRepository = {
   findFile: (advisorId: string, documentId: string) => Promise<DocumentFile | null>;
   /** Deletes a file that was not sent for validation. Returns false when there is none: it can be sent a moment before. */
   removeUnsent: (advisorId: string, documentId: string) => Promise<boolean>;
+  /** Marks a file as Checking, and stops the check of the earlier files, or changes nothing. Returns the file to check. With two calls at the same time, the second one gets null. */
+  startCheck: (input: SendInput) => Promise<DocumentToCheck | null>;
   /** Saves the answer of a check. It changes nothing when the document is no longer Checking. */
   finishCheck: (documentId: string, issueCode: FileIssueCode | null) => Promise<void>;
   /** Marks a check as started now, and returns its document. With two calls at the same time, the second one gets null. */
@@ -93,6 +102,34 @@ export const documentRepository: DocumentRepository = {
       .returning({ id: documents.id });
     return removed.length > 0;
   },
+
+  startCheck: ({ advisorId, documentId, earlierIds }) =>
+    getDatabase().transaction(async (transaction) => {
+      const [row] = await transaction
+        .update(documents)
+        .set({ status: "checking", statusChangedAt: new Date() })
+        .where(
+          and(
+            eq(documents.id, documentId),
+            eq(documents.advisorId, advisorId),
+            eq(documents.status, "uploaded"),
+          ),
+        )
+        .returning({ id: documents.id, fileName: documents.fileName });
+      if (!row) return null;
+
+      await transaction
+        .update(documents)
+        .set({ status: "uploaded" })
+        .where(
+          and(
+            inArray(documents.id, earlierIds),
+            eq(documents.advisorId, advisorId),
+            eq(documents.status, "checking"),
+          ),
+        );
+      return row;
+    }),
 
   async finishCheck(documentId, issueCode) {
     await getDatabase()

@@ -70,6 +70,15 @@ export async function removeFile(fileId: string): Promise<OnboardingState> {
   return readSavedState(response);
 }
 
+/** Sends the current file of a document for validation, and returns the new state of the onboarding. */
+export async function sendForValidation(documentKey: string): Promise<OnboardingState> {
+  const response = await fetch(`/api/documents/${documentKey}/validation`, {
+    method: "POST",
+    signal: AbortSignal.timeout(SAVE_TIMEOUT_IN_MILLISECONDS),
+  });
+  return readSavedState(response);
+}
+
 /** Starts the check of a document again, and returns the new state of the onboarding. */
 export async function restartCheck(documentId: string): Promise<OnboardingState> {
   const response = await fetch(`/api/documents/check/${documentId}`, {

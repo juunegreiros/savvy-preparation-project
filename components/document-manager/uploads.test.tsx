@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { API_ERROR } from "@/lib/api/constants";
-import { DOCUMENT_TABLE, REMOVE_REFUSALS, UPLOAD } from "@/lib/documents/constants";
+import { DOCUMENT_TABLE, REMOVE_REFUSALS, SEND, UPLOAD } from "@/lib/documents/constants";
 import type { DocumentState } from "@/lib/documents/types";
 import type { OnboardingState } from "@/lib/onboarding/types";
 import { createDocument } from "@/testing/documents";
@@ -70,6 +70,7 @@ it("shows how much was sent in the card and in the table, and then that the file
   expect(
     getCard().getByRole("button", { name: "Remove passport.pdf" }),
   ).toHaveAccessibleDescription(REMOVE_REFUSALS.uploading);
+  expect(getCard().getByRole("button", { name: SEND.label })).toBeDisabled();
   expect(getRow().getByText("Uploading 65%")).toBeVisible();
   expect(getRow().getByText(DOCUMENT_TABLE.now)).toBeVisible();
   expect(getRow().queryByRole("link", { name: /passport/ })).not.toBeInTheDocument();
@@ -171,4 +172,48 @@ it("says that a form is signed in the app, and takes no file for it", async () =
 
   expect(upload).toHaveAttribute("aria-disabled", "true");
   expect(upload).toHaveAttribute("title", DOCUMENT_TABLE.signInTheApp);
+});
+
+const UPLOADED = createDocument({ status: "uploaded" });
+
+it("keeps the file when it can't be sent for validation, and sends it with a second press", async () => {
+  const user = openPage(UPLOADED);
+  fetchMock.mockRejectedValueOnce(new Error("No connection"));
+  await user.click(getCard().getByRole("button", { name: SEND.label }));
+
+  expect(await getCard().findByRole("alert")).toHaveTextContent(SEND.failed);
+  expect(getRow().getByText("Uploaded")).toBeVisible();
+
+  const sent = createState({ ...UPLOADED, status: "checking" });
+  fetchMock.mockImplementation(async () => Response.json(sent));
+  await user.click(getCard().getByRole("button", { name: SEND.label }));
+
+  expect(await getRow().findByText("Validating")).toBeVisible();
+  expect(getCard().queryByRole("alert")).not.toBeInTheDocument();
+  expect(fetchMock.mock.calls[1]).toMatchObject([
+    "/api/documents/photo_id/validation",
+    { method: "POST" },
+  ]);
+});
+
+it("sends from the three dots, and opens the document when that fails", async () => {
+  address.query = "";
+  const user = openPage(UPLOADED);
+  fetchMock.mockRejectedValueOnce(new Error("No connection"));
+  await user.click(getRow().getByRole("button", { name: "Actions of Photo ID" }));
+  await user.click(screen.getByRole("menuitem", { name: SEND.label }));
+
+  await waitFor(() =>
+    expect(address.push).toHaveBeenCalledWith("/documents?open=photo_id", { scroll: false }),
+  );
+});
+
+it("says in the three dots that there is nothing to send", async () => {
+  address.query = "";
+  const user = openPage(VERIFIED);
+  await user.click(getRow().getByRole("button", { name: "Actions of Photo ID" }));
+  const send = screen.getByRole("menuitem", { name: new RegExp(`^${SEND.label}`) });
+
+  expect(send).toHaveAttribute("aria-disabled", "true");
+  expect(send).toHaveAttribute("title", SEND.nothingToSend);
 });

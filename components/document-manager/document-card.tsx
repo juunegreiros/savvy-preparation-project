@@ -13,6 +13,7 @@ import type { OnboardingState } from "@/lib/onboarding/types";
 import { DropArea } from "./drop-area";
 import { EarlierFiles } from "./earlier-files";
 import { CurrentFileLine } from "./file-line";
+import { SendButton } from "./send-button";
 import { StatusMessage } from "./status-message";
 import { UploadProgress } from "./upload-progress";
 import type { Uploads } from "./use-uploads";
@@ -62,7 +63,7 @@ function MainAction({ line, uploads, onReadForm }: Omit<DocumentCardProps, "stat
       </Button>
     );
   }
-  if (status === "uploading" || status === "uploaded") return null;
+  if (status === "uploading" || status === "uploaded") return <SendButton line={line} />;
   if (status === "needed") return <DropArea documentName={name} onChoose={upload} />;
   if (status === "upload_failed") {
     return (

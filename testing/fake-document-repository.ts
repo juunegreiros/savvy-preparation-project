@@ -38,6 +38,18 @@ export const documentRepository: DocumentRepository = {
     return index >= 0;
   },
 
+  startCheck: async ({ advisorId, documentId, earlierIds }) => {
+    const document = savedDocuments.find(({ id }) => id === documentId);
+    if (document?.advisorId !== advisorId || document.status !== "uploaded") return null;
+    Object.assign(document, { status: "checking", statusChangedAt: new Date() });
+    for (const earlier of savedDocuments) {
+      if (earlierIds.includes(earlier.id) && earlier.status === "checking") {
+        earlier.status = "uploaded";
+      }
+    }
+    return document;
+  },
+
   finishCheck: async (documentId, issueCode) => {
     const document = savedDocuments.find(({ id }) => id === documentId);
     if (document?.status !== "checking") return;

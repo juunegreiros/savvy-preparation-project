@@ -12,6 +12,7 @@ const OLD_STATE_ERRORS: ApiErrorCode[] = [
   API_ERROR.alreadySubmitted,
   API_ERROR.alreadySigned,
   API_ERROR.fileNotRemovable,
+  API_ERROR.nothingToSend,
   API_ERROR.checkRunning,
 ];
 

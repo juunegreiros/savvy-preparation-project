@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { useRef } from "react";
 
 import { FileInput } from "@/components/documents/file-input";
-import { EyeIcon, UploadIcon } from "@/components/icons";
-import { DOCUMENT_DETAILS, DOCUMENT_TABLE, STATUS_HINTS } from "@/lib/documents/constants";
+import { EyeIcon, SendIcon, UploadIcon } from "@/components/icons";
+import { DOCUMENT_DETAILS, DOCUMENT_TABLE, SEND, STATUS_HINTS } from "@/lib/documents/constants";
 import type { DocumentLine } from "@/lib/documents/table";
 import { isForm } from "@/lib/forms/fields";
 import { getDocumentUrl } from "@/lib/onboarding/constants";
 
+import { useSendForValidation } from "./use-send-for-validation";
 import type { Uploads } from "./use-uploads";
 
 type DocumentActionsProps = {
@@ -29,7 +30,9 @@ export function DocumentActions({ line, uploads }: DocumentActionsProps) {
   const { push } = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const { key, name } = line.document;
+  const { send } = useSendForValidation(key, line.file?.id);
   const uploadRefusal = getUploadRefusal(line);
+  const canSend = line.status === "uploaded";
 
   const openDetails = () => push(getDocumentUrl(key), { scroll: false });
 
@@ -57,6 +60,15 @@ export function DocumentActions({ line, uploads }: DocumentActionsProps) {
             disabled: uploadRefusal !== undefined,
             hint: uploadRefusal,
             onSelect: () => inputRef.current?.click(),
+          },
+          {
+            key: "send",
+            label: SEND.label,
+            icon: SendIcon,
+            disabled: !canSend,
+            hint: canSend ? undefined : SEND.nothingToSend,
+            // The details say that it failed.
+            onSelect: () => send(openDetails),
           },
         ]}
       />
