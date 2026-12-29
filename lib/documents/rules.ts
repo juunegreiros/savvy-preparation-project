@@ -44,8 +44,3 @@ export function getDocumentStates(
     return { type, status, file: { id, fileName }, issueCode, missingStep };
   });
 }
-
-/** Documents is complete when every needed file is uploaded and every needed form is signed. */
-export function areDocumentsComplete(documents: DocumentState[]): boolean {
-  return documents.every((document) => document.status !== "needed");
-}

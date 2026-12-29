@@ -1,3 +1,5 @@
+import { DOCUMENT_TYPES } from "../documents/constants";
+
 /** The texts of the initial screen. */
 export const INITIAL_SCREEN = {
   title: "Join Savvy as an advisor",
@@ -91,6 +93,53 @@ export const LOAD_FAILED = {
 
 /** What a screen reader says while a step loads. */
 export const LOADING_STEP = "Loading your answers";
+
+/** Everything that can be missing: the details that are required, and the documents. */
+export const MISSING_NAMES = [
+  "legalName",
+  "dateOfBirth",
+  "street",
+  "city",
+  "state",
+  "zipCode",
+  "hasOutsideActivities",
+  "outsideActivities",
+  "isMoving",
+  "previousFirm",
+  "lastDay",
+  "custodian",
+  ...DOCUMENT_TYPES,
+] as const;
+
+/** What the advisor has to do for each thing that is missing. */
+export const MISSING_TEXTS: Record<(typeof MISSING_NAMES)[number], string> = {
+  legalName: "Add your legal name",
+  dateOfBirth: "Add your date of birth",
+  street: "Add your street address",
+  city: "Add your city",
+  state: "Add your state",
+  zipCode: "Add your ZIP code",
+  hasOutsideActivities: "Say if you have business activities outside Savvy",
+  outsideActivities: "Describe your activity outside Savvy",
+  isMoving: "Say if you are moving from another firm",
+  previousFirm: "Add your previous firm",
+  lastDay: "Add your last day at your previous firm",
+  custodian: "Choose your custodian",
+  photo_id: "Upload your photo ID",
+  outside_activities_form: "Upload your outside business activities form",
+  form_u4: "Sign Form U4",
+  previous_firm_agreement: "Upload the agreement with your previous firm",
+  custodian_package: "Sign the custodian package",
+};
+
+/** The texts of the Review step. */
+export const REVIEW = {
+  complete: "Complete",
+  submit: "Submit",
+  getMissingTitle: (count: number) =>
+    count === 1 ? "1 thing is missing" : `${count} things are missing`,
+  getMissingCount: (count: number) => `${count} missing`,
+} as const;
 
 /** The texts of the Identity form. */
 export const IDENTITY_FORM = {

@@ -7,6 +7,7 @@ import { getDocumentStates } from "@/lib/documents/rules";
 import { getFormsToSignAgain } from "@/lib/forms/fields";
 
 import { EmailUsedError, onboardingRepository, type OnboardingRecord } from "./repository";
+import { getMissing } from "./missing";
 import { getCompleteSteps } from "./rules";
 import type { OnboardingDetails, OnboardingState } from "./types";
 import type { CreateOnboardingInput, UpdateOnboardingInput } from "./validation";
@@ -39,10 +40,12 @@ async function readState(record: OnboardingRecord): Promise<OnboardingState> {
     record.details,
     await documentRepository.list(record.advisorId),
   );
+  const missing = getMissing(record.details, documents);
   return {
     details: record.details,
     currentStep: record.currentStep,
-    completeSteps: getCompleteSteps(record.details, documents),
+    completeSteps: getCompleteSteps(missing),
+    missing,
     documents,
     savedAt: record.savedAt.toISOString(),
     submittedAt: record.submittedAt?.toISOString() ?? null,

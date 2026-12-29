@@ -1,48 +1,7 @@
-import { areDocumentsComplete } from "@/lib/documents/rules";
-import type { DocumentState } from "@/lib/documents/types";
+import { STEP_IDS, type StepId } from "./steps";
+import type { MissingItem } from "./types";
 
-import type { StepId } from "./steps";
-import type { OnboardingDetails } from "./types";
-
-/** Says if every one of these details is filled in. A saved detail is always valid. */
-function areFilledIn(details: OnboardingDetails, names: (keyof OnboardingDetails)[]): boolean {
-  return names.every((name) => details[name] !== null);
-}
-
-/** Identity is complete when every detail in it is filled in. */
-export function isIdentityComplete(details: OnboardingDetails): boolean {
-  return areFilledIn(details, [
-    "email",
-    "legalName",
-    "dateOfBirth",
-    "street",
-    "city",
-    "state",
-    "zipCode",
-  ]);
-}
-
-/** Registration is complete when the question is answered, and described after Yes. The CRD number never blocks it. */
-export function isRegistrationComplete(details: OnboardingDetails): boolean {
-  if (details.hasOutsideActivities) return areFilledIn(details, ["outsideActivities"]);
-  return details.hasOutsideActivities === false;
-}
-
-/** Transition is complete with No, or with Yes and the three details of the move. */
-export function isTransitionComplete(details: OnboardingDetails): boolean {
-  if (details.isMoving) return areFilledIn(details, ["previousFirm", "lastDay", "custodian"]);
-  return details.isMoving === false;
-}
-
-/** Returns the steps with nothing missing. */
-export function getCompleteSteps(
-  details: OnboardingDetails,
-  documents: DocumentState[],
-): StepId[] {
-  const completeSteps: StepId[] = [];
-  if (isIdentityComplete(details)) completeSteps.push("identity");
-  if (isRegistrationComplete(details)) completeSteps.push("registration");
-  if (isTransitionComplete(details)) completeSteps.push("transition");
-  if (areDocumentsComplete(documents)) completeSteps.push("documents");
-  return completeSteps;
+/** Returns the steps with nothing missing. Review has nothing to fill in, so it is never one of them. */
+export function getCompleteSteps(missing: MissingItem[]): StepId[] {
+  return STEP_IDS.filter((id) => id !== "review" && !missing.some(({ step }) => step === id));
 }

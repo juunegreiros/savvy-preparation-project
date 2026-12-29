@@ -30,7 +30,7 @@ export function StepActions({ control }: { control: StepFormControl }) {
 }
 
 /** Saves and opens the step before. On the first step it opens the initial screen, until there is something saved. */
-function BackButton({
+export function BackButton({
   control: { stepId, state, savingTarget, save },
 }: {
   control: StepFormControl;

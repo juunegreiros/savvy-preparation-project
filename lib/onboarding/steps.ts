@@ -38,7 +38,7 @@ export const STEPS: readonly Step[] = [
     title: "Your documents",
     url: "/onboarding/documents",
   },
-  { id: "review", name: "Review", title: "Review", url: "/onboarding/review" },
+  { id: "review", name: "Review", title: "Review and submit", url: "/onboarding/review" },
 ];
 
 /** Returns the step with this id. */
