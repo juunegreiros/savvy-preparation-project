@@ -29,7 +29,7 @@ const ERRORS: Record<ApiErrorCode, { status: number; message: string }> = {
     status: 422,
     message: "This document can’t have a new file now.",
   },
-  [API_ERROR.checkRunning]: { status: 422, message: "The check of this document is running." },
+  [API_ERROR.checkRunning]: { status: 422, message: "The validation of this document is running." },
   [API_ERROR.detailMissing]: { status: 422, message: "A detail of this form is missing." },
   [API_ERROR.alreadySigned]: { status: 422, message: "This form is already signed." },
   [API_ERROR.wrongName]: { status: 422, message: "The name is not your legal name." },

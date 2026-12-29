@@ -92,7 +92,7 @@ it("keeps the rejected file when the upload of a new one fails, and offers Try a
   expect(screen.getByRole("link", { name: `View ${FILE.fileName}` })).toBeVisible();
 });
 
-it("offers Check again only when the check is slow, and says when that fails", async () => {
+it("offers Validate again only when the validation is slow, and says when that fails", async () => {
   const user = openDrawer("photo_id", { status: "checking", file: FILE, canCheckAgain: true });
   fetchMock.mockRejectedValueOnce(new Error("No connection"));
   await user.click(screen.getByRole("button", { name: SLOW_CHECK.checkAgain }));

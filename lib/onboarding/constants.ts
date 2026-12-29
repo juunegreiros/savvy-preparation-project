@@ -152,10 +152,10 @@ export const REVIEW = {
   getMissingCount: (count: number) => `${count} missing`,
 } as const;
 
-/** The addresses of the pages that are not a step. Home and Documents open only after the submit. */
+/** The addresses of the pages that are not a step. Home and Document Manager open only after the submit. */
 export const PAGES = { start: "/", home: "/home", documents: "/documents" } as const;
 
-/** The name in the address of Documents that says which document is open. */
+/** The name in the address of Document Manager that says which document is open. */
 export const OPEN_DOCUMENT_PARAMETER = "open";
 
 /** Returns the address that opens one document. */
@@ -176,7 +176,7 @@ export const ONBOARDING_STATUS_LABELS: Record<OnboardingStatus, string> = {
 };
 
 /** The links in the bar at the top, after the submit. */
-export const NAVIGATION = { label: "Pages", home: "Home", documents: "Documents" } as const;
+export const NAVIGATION = { label: "Pages", home: "Home", documents: "Document Manager" } as const;
 
 /** The texts of Home. */
 export const HOME = {
@@ -191,7 +191,7 @@ export const HOME = {
 /** What Home says under the status. */
 export function getStatusText(status: OnboardingStatus, problemCount: number): string {
   if (status === "complete") return "All your documents are done.";
-  if (status !== "action_needed") return "We are checking your documents. Nothing to do for now.";
+  if (status !== "action_needed") return "We are validating your documents. Nothing to do for now.";
   return problemCount === 1 ? "1 document needs a fix." : `${problemCount} documents need a fix.`;
 }
 
@@ -199,7 +199,7 @@ export function getStatusText(status: OnboardingStatus, problemCount: number): s
 export const DOCUMENT_UPDATES: Record<DocumentStatus, string> = {
   needed: "is needed",
   uploaded: "was uploaded",
-  checking: "is being checked",
+  checking: "is being validated",
   needs_fix: "needs a fix",
   verified: "was verified",
   signed: "was signed",
@@ -212,7 +212,7 @@ export const OPEN_HOME_AFTER_MILLISECONDS = 5000;
 export const SUBMITTED = {
   title: "Your onboarding was submitted",
   description:
-    "We are checking your documents now. If something needs a fix, you will see it on Home and in Documents.",
+    "We are validating your documents now. If something needs a fix, you will see it on Home and in Document Manager.",
   goHome: "Go to home",
 } as const;
 

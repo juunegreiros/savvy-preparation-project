@@ -70,7 +70,7 @@ export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
 export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, string> = {
   needed: "Needed",
   uploaded: "Uploaded",
-  checking: "Checking",
+  checking: "Validating",
   needs_fix: "Needs fix",
   verified: "Verified",
   signed: "Signed",
@@ -120,8 +120,9 @@ export const UPLOAD_CARD = {
   failed: "Upload failed. Check your connection.",
 } as const;
 
-/** The texts of the Documents page, after the submit. */
+/** The texts of Document Manager, the page of the documents after the submit. */
 export const DOCUMENT_LIST = {
+  intro: "Upload your documents, send them for validation and follow each one.",
   loading: "Loading your documents",
   open: "Open",
   loadFailed: "We couldn’t load your documents",
@@ -134,7 +135,7 @@ export const DOCUMENT_DRAWER = {
   details: "Your details",
   edit: "Edit",
   uploadNewFile: "Upload a new file",
-  checkedAgain: "We check it again after you upload a file.",
+  checkedAgain: "We validate it again after you upload a file.",
   signature: "Signature",
   signedBy: "Signed by",
   signedAt: "Signed at",
@@ -147,7 +148,7 @@ export const DOCUMENT_HISTORY = { title: "History", rejected: "Rejected" } as co
 export const EDIT_DETAILS = {
   title: "Edit your details",
   description:
-    "If you correct something that is in a signed form, you sign that form again. Then upload your document again, so we can check it.",
+    "If you correct something that is in a signed form, you sign that form again. Then upload your document again, so we can validate it.",
   cancel: "Cancel",
   save: "Save",
 } as const;

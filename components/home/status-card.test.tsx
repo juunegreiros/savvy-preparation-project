@@ -45,3 +45,16 @@ it("has no list when there is nothing to fix", () => {
   expect(screen.queryByRole("list")).not.toBeInTheDocument();
   expect(screen.getByText(/Photo ID was verified/)).toBeVisible();
 });
+
+it("says that a document is being validated", () => {
+  const state = {
+    ...createDraft({}),
+    status: "in_review" as const,
+    documents: [{ ...PHOTO_ID, status: "checking" } satisfies DocumentState, SIGNED],
+    lastUpdate: { at: SUBMITTED_AT, document: { type: "photo_id", status: "checking" } as const },
+  };
+  render(<StatusCard state={state} submittedAt={SUBMITTED_AT} />);
+
+  expect(screen.getByText(/We are validating your documents/)).toBeVisible();
+  expect(screen.getByText(/Photo ID is being validated/)).toBeVisible();
+});

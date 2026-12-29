@@ -51,6 +51,15 @@ it("doesn't show a document that isn't needed, or its category", () => {
   expect(screen.queryByRole("region", { name: "Transition" })).not.toBeInTheDocument();
 });
 
+it("reads Validating for a document that is being validated", () => {
+  const draft = createDraft({});
+  const [photoId, formU4] = draft.documents;
+  const documents = [{ ...photoId, status: "checking" as const }, formU4];
+  renderWithQueryClient(<DocumentList initialState={{ ...draft, documents }} />);
+
+  expect(getCategory("Identity").getByText("Validating")).toBeVisible();
+});
+
 it("says that loading failed, keeps the documents, and loads them with Try again", async () => {
   vi.useFakeTimers();
   const draft = createDraft({});

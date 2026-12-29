@@ -10,7 +10,7 @@ const LINKS = [
   { url: PAGES.documents, name: NAVIGATION.documents },
 ];
 
-/** The links to Home and Documents. Only these two pages show them, and they open only after the submit. */
+/** The links to Home and Document Manager. Only these two pages show them, and they open only after the submit. */
 export function AppNavigation() {
   const pathname = usePathname();
   if (!LINKS.some(({ url }) => url === pathname)) return null;

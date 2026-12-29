@@ -1,18 +1,25 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { DocumentList, DocumentListSkeleton } from "@/components/documents/document-list";
+import { DOCUMENT_LIST } from "@/lib/documents/constants";
 import { NAVIGATION, PAGES } from "@/lib/onboarding/constants";
 import { openPage } from "@/lib/onboarding/gate";
 
-/** The documents after the submit. */
+export const metadata: Metadata = { title: NAVIGATION.documents };
+
+/** Document Manager: the documents after the submit. */
 export default function DocumentsPage() {
   return (
-    <>
-      <h1 className="page-title">{NAVIGATION.documents}</h1>
+    <div className="mx-auto flex max-w-280 flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="page-title">{NAVIGATION.documents}</h1>
+        <p className="text-secondary text-sm">{DOCUMENT_LIST.intro}</p>
+      </div>
       <Suspense fallback={<DocumentListSkeleton />}>
         <SavedDocuments />
       </Suspense>
-    </>
+    </div>
   );
 }
 
