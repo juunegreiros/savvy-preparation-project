@@ -5,6 +5,11 @@ export const API_ERROR = {
   alreadyStarted: "ALREADY_STARTED",
   emailUsed: "EMAIL_USED",
   alreadySubmitted: "ALREADY_SUBMITTED",
+  documentNotNeeded: "DOCUMENT_NOT_NEEDED",
+  detailMissing: "DETAIL_MISSING",
+  alreadySigned: "ALREADY_SIGNED",
+  wrongName: "WRONG_NAME",
+  formChanged: "FORM_CHANGED",
   unexpected: "UNEXPECTED",
 } as const;
 

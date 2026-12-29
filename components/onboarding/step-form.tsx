@@ -12,8 +12,8 @@ import type { StepFormControl } from "./use-step-form";
 
 type StepFormProps = {
   control: StepFormControl;
-  /** The fields. */
-  children: ReactNode;
+  /** The fields. The Documents step has none. */
+  children?: ReactNode;
 };
 
 /** The form of a step: its fields in a card, its buttons, and the message when saving fails. */
@@ -31,9 +31,11 @@ export function StepForm({ control, children }: StepFormProps) {
         save(getContinueTarget(stepId));
       }}
     >
-      <Card variant="strong" className="flex flex-col gap-5 p-6">
-        {children}
-      </Card>
+      {children && (
+        <Card variant="strong" className="flex flex-col gap-5 p-6">
+          {children}
+        </Card>
+      )}
       <StepActions control={control} />
       {hasSaveFailed && <SaveFailedToast control={control} />}
     </form>

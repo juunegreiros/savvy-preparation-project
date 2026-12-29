@@ -1,4 +1,4 @@
-import { API_ERROR } from "@/lib/api/constants";
+import { API_ERROR, type ApiErrorCode } from "@/lib/api/constants";
 import { apiErrorSchema, type FieldMessages } from "@/lib/api/responses";
 
 import type { StepId } from "./steps";
@@ -21,6 +21,16 @@ export class RefusedValuesError extends Error {
   }
 }
 
+/** The server refused a save. The message is for a person. */
+export class RefusedSaveError extends Error {
+  constructor(
+    readonly code: ApiErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 /** Another tab already did the first save, so this page is older than the saved data. Only a reload helps. */
 export class OutdatedPageError extends Error {}
 
@@ -34,6 +44,17 @@ export async function fetchOnboarding(): Promise<OnboardingState | null> {
   return onboardingStateSchema.parse(await response.json());
 }
 
+/** Reads the answer of a save: the new state, or an error that says why it was refused. */
+export async function readSavedState(response: Response): Promise<OnboardingState> {
+  const body: unknown = await response.json();
+  if (response.ok) return onboardingStateSchema.parse(body);
+
+  const { error } = apiErrorSchema.parse(body);
+  if (error.fields) throw new RefusedValuesError(error.fields);
+  if (error.code === API_ERROR.alreadyStarted) throw new OutdatedPageError(error.message);
+  throw new RefusedSaveError(error.code, error.message);
+}
+
 async function sendOnboarding(
   method: "POST" | "PATCH",
   input: SaveInput,
@@ -44,13 +65,7 @@ async function sendOnboarding(
     body: JSON.stringify(input),
     signal: AbortSignal.timeout(TIMEOUT_IN_MILLISECONDS),
   });
-  const body: unknown = await response.json();
-  if (response.ok) return onboardingStateSchema.parse(body);
-
-  const { error } = apiErrorSchema.parse(body);
-  if (error.fields) throw new RefusedValuesError(error.fields);
-  if (error.code === API_ERROR.alreadyStarted) throw new OutdatedPageError(error.message);
-  throw new Error(error.message);
+  return readSavedState(response);
 }
 
 /** The first save. */

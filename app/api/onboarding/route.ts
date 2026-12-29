@@ -1,17 +1,11 @@
-import type { z } from "zod";
-
 import { API_ERROR } from "@/lib/api/constants";
 import { getFieldMessages } from "@/lib/api/field-messages";
+import { parseBody } from "@/lib/api/parse-body";
 import { answer, errorResponse } from "@/lib/api/responses";
 import { FIELD_MESSAGES } from "@/lib/onboarding/constants";
 import { createOnboarding, updateOnboarding, type SaveResult } from "@/lib/onboarding/service";
 import { getCurrentOnboarding, readAdvisorId, rememberAdvisor } from "@/lib/onboarding/session";
 import { createOnboardingSchema, updateOnboardingSchema } from "@/lib/onboarding/validation";
-
-async function parseBody<Schema extends z.ZodType>(request: Request, schema: Schema) {
-  const body: unknown = await request.json().catch(() => undefined);
-  return schema.safeParse(body);
-}
 
 function refuse({ error }: Extract<SaveResult, { ok: false }>): Response {
   const fields = error === API_ERROR.emailUsed ? { email: FIELD_MESSAGES.emailUsed } : undefined;

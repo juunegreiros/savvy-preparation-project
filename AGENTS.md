@@ -21,7 +21,7 @@ A Next.js app where a financial advisor fills in their onboarding, step by step.
 | `ui_library` | `@toraline.tech/ui` and `@toraline.tech/tokens` | Components and token classes to use first |
 
 ## Stack
-Next.js 16 with the App Router in `app/`, React 19, TypeScript 5 in strict mode. Styles: Tailwind CSS 4 with `@toraline.tech/ui` and `@toraline.tech/tokens`, light theme only. Data: Postgres 17 in Docker, read and written with Drizzle ORM (`getDatabase()` in `lib/db/client.ts`) on a `pg` pool, checked with `zod` in the form and in the API, and kept in the browser by TanStack Query (`components/providers.tsx`). Installed and not used yet: `drizzle-zod`, `react-pdf`, `pdf-lib`. Tests: Vitest 5 and Testing Library. npm. Node 24.
+Next.js 16 with the App Router in `app/`, React 19, TypeScript 5 in strict mode. Styles: Tailwind CSS 4 with `@toraline.tech/ui` and `@toraline.tech/tokens`, light theme only. Data: Postgres 17 in Docker, read and written with Drizzle ORM (`getDatabase()` in `lib/db/client.ts`) on a `pg` pool, checked with `zod` in the form and in the API, and kept in the browser by TanStack Query (`components/providers.tsx`). PDFs: `pdf-lib` makes the forms on the server (`lib/forms/make-pdf.ts`), and `react-pdf` shows them in the browser (`components/documents/pdf-reader.tsx`). Installed and not used yet: `drizzle-zod`. Tests: Vitest 5 and Testing Library. npm. Node 24.
 
 ## Commands
 | What | Command |
@@ -44,6 +44,8 @@ Next.js 16 with the App Router in `app/`, React 19, TypeScript 5 in strict mode.
 - With `cacheComponents`, Next.js keeps the last pages in the document, hidden, with what was typed in them. A test in a browser must look only for visible elements.
 - All 4 imports in `app/globals.css` must stay, in this order. Without the third, the components have no style. The fourth, `app/theme.css`, gives the tokens the colors of the app, so it comes last.
 - Tests are found only in `app/`, `components/` and `lib/` (`vitest.config.mts`). `*.test.ts` runs in Node, `*.test.tsx` in a simulated browser page. Data and helpers for tests are in `testing/`.
+- `react-pdf` works only in a browser. Import `pdf-reader.tsx` with `dynamic(..., { ssr: false })`, and replace it with a fake one in a test, because the simulated browser can't draw. To check the text of a PDF in a test, use `testing/read-pdf-text.ts`.
+- Embed a font in a PDF without `subset: true`. With it, `pdf-lib` leaves some letters out of the page, and the text read back from the file still looks right.
 - `npm run build` needs internet access, because `next/font` downloads Inter and Libre Caslon Text (`app/fonts.ts`).
 - The Next.js blocks at the end of this file are written by `next dev`. Leave them.
 

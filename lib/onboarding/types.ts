@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { documentStateSchema } from "@/lib/documents/types";
+
 import { CUSTODIAN_IDS } from "./constants";
 import { STEP_IDS } from "./steps";
 
@@ -31,6 +33,8 @@ export const onboardingStateSchema = z.object({
   /** The step to open when the advisor comes back. */
   currentStep: z.enum(STEP_IDS),
   completeSteps: z.array(z.enum(STEP_IDS)),
+  /** The documents the advisor needs, with their status. */
+  documents: z.array(documentStateSchema),
   savedAt: z.iso.datetime(),
   /** Empty in a draft. */
   submittedAt: z.iso.datetime().nullable(),

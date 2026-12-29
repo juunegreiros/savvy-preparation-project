@@ -48,6 +48,8 @@ vi.mock("@/lib/onboarding/repository", () => {
   };
 });
 
+vi.mock("@/lib/documents/repository", () => import("@/testing/fake-document-repository"));
+
 beforeEach(() => {
   cookieJar.clear();
   records.clear();

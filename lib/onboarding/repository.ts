@@ -1,10 +1,11 @@
 import "server-only";
 
 import { DatabaseError } from "pg";
-import { DrizzleQueryError, eq } from "drizzle-orm";
+import { and, DrizzleQueryError, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDatabase } from "@/lib/db/client";
-import { advisors, onboardings } from "@/lib/db/schema";
+import { advisors, documents, onboardings } from "@/lib/db/schema";
+import { DETAILS_CHANGED, type FormType } from "@/lib/documents/constants";
 
 import type { StepId } from "./steps";
 import type { OnboardingDetails } from "./types";
@@ -22,11 +23,17 @@ export type OnboardingRecord = {
 
 type SavedData = Pick<OnboardingRecord, "details" | "currentStep">;
 
+type ChangedData = SavedData & {
+  /** The forms that show a detail that changed. Their signature is not valid any more. */
+  formsToSignAgain: FormType[];
+};
+
 /** Reads and writes onboardings. It knows no business rule. */
 export type OnboardingRepository = {
   find: (advisorId: string) => Promise<OnboardingRecord | null>;
   create: (data: SavedData) => Promise<OnboardingRecord>;
-  update: (advisorId: string, data: SavedData) => Promise<OnboardingRecord>;
+  /** Saves everything, or nothing: a signed form never stays valid with old details. */
+  update: (advisorId: string, data: ChangedData) => Promise<OnboardingRecord>;
 };
 
 /** Another advisor already has this email. */
@@ -139,6 +146,17 @@ export const onboardingRepository: OnboardingRepository = {
           .set(toOnboardingColumns(data))
           .where(eq(onboardings.advisorId, advisorId))
           .returning();
+        await transaction
+          .update(documents)
+          .set({ issueCode: DETAILS_CHANGED, statusChangedAt: new Date() })
+          .where(
+            and(
+              eq(documents.advisorId, advisorId),
+              eq(documents.status, "signed"),
+              inArray(documents.type, data.formsToSignAgain),
+              isNull(documents.issueCode),
+            ),
+          );
         return toRecord(advisor, onboarding);
       }),
     ),
