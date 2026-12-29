@@ -24,6 +24,10 @@ const FORM_DETAILS: Record<FormType, StepDetails[]> = {
       names: ["crdNumber", "hasOutsideActivities", "outsideActivities"],
     },
   ],
+  custodian_package: [
+    IDENTITY_DETAILS,
+    { stepId: "transition", names: ["previousFirm", "custodian"] },
+  ],
 };
 
 function isForm(type: DocumentType): type is FormType {

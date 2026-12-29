@@ -1,4 +1,5 @@
 import type { FormType } from "@/lib/documents/constants";
+import { getCustodianName } from "@/lib/onboarding/constants";
 import type { OnboardingDetails } from "@/lib/onboarding/types";
 
 export type FormSection = {
@@ -69,8 +70,44 @@ function getFormU4(details: OnboardingDetails): FormContent {
   };
 }
 
+function getCustodianPackage(details: OnboardingDetails): FormContent {
+  const custodian = details.custodian ? getCustodianName(details.custodian) : "";
+  return {
+    title: "Custodian package",
+    subtitle: `${custodian} forms for the accounts of your clients`,
+    pages: [
+      [
+        { title: "1. General information", rows: getIdentityRows(details) },
+        {
+          title: "2. Transition",
+          rows: [
+            ["Custodian", custodian],
+            ["Previous firm", details.previousFirm ?? ""],
+          ],
+          paragraphs: [
+            `The person named in this form asks to work with client accounts that ${custodian} holds.`,
+          ],
+        },
+      ],
+      [
+        {
+          title: "Terms of the accounts",
+          paragraphs: [
+            "This page is sample text. A real custodian package has more pages here, for example about fees and trading.",
+            `${custodian} holds the money and the investments of the clients. The advisor never holds them.`,
+            "Each client decides if their account moves, and signs their own forms.",
+            "The person who signs keeps the information in this form up to date. When a detail changes, they sign a new form.",
+          ],
+        },
+      ],
+      [{ title: "3. Acknowledgment", paragraphs: [ACKNOWLEDGMENT] }],
+    ],
+  };
+}
+
 const CONTENT: Record<FormType, (details: OnboardingDetails) => FormContent> = {
   form_u4: getFormU4,
+  custodian_package: getCustodianPackage,
 };
 
 /** Returns what a form says, with the details of this advisor in it. */

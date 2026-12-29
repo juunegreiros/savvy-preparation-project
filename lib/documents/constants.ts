@@ -19,7 +19,7 @@ export const UPLOAD_TYPES = [
 ] as const satisfies DocumentType[];
 
 /** The documents that the app makes, and the advisor reads and signs. */
-export const FORM_TYPES = ["form_u4"] as const satisfies DocumentType[];
+export const FORM_TYPES = ["form_u4", "custodian_package"] as const satisfies DocumentType[];
 
 export type FormType = (typeof FORM_TYPES)[number];
 

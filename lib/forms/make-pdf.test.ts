@@ -47,3 +47,16 @@ it("says on every page that it is a sample, and has the signature only on the la
   expect(pages[2]).toContain("Ana Souza");
   expect(pages[2]).toContain("December 28, 2026");
 });
+
+it("has the custodian and the previous firm in the custodian package", async () => {
+  const readPackage = async (custodian: OnboardingDetails["custodian"]) => {
+    const content = getFormContent("custodian_package", { ...COMPLETE_DETAILS, custodian });
+    return (await readPdfText(await makePdf(content))).join(" ");
+  };
+
+  const schwab = await readPackage("schwab");
+  expect(schwab).toContain("Custodian Schwab");
+  expect(schwab).toContain("Previous firm Example Wealth");
+  expect(schwab).not.toContain("Fidelity");
+  expect(await readPackage("fidelity")).toContain("Custodian Fidelity");
+});

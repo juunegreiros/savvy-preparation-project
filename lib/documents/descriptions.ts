@@ -1,9 +1,13 @@
+import { getCustodianName } from "../onboarding/constants";
 import type { OnboardingDetails } from "../onboarding/types";
 
 import type { DocumentType } from "./constants";
 
 /** Returns one line about a needed document, with the details of this advisor in it. */
-export function describeDocument(type: DocumentType, { previousFirm }: OnboardingDetails): string {
+export function describeDocument(
+  type: DocumentType,
+  { previousFirm, custodian }: OnboardingDetails,
+): string {
   switch (type) {
     case "photo_id":
       return "Your driver’s license or passport";
@@ -14,6 +18,8 @@ export function describeDocument(type: DocumentType, { previousFirm }: Onboardin
     case "form_u4":
       return "Your registration form";
     case "custodian_package":
-      return "Forms for your clients’ accounts";
+      return custodian
+        ? `${getCustodianName(custodian)} forms for your clients’ accounts`
+        : "Forms for your clients’ accounts";
   }
 }

@@ -27,6 +27,11 @@ export const CUSTODIANS: {
   { value: "fidelity", label: "Fidelity" },
 ];
 
+/** Returns the name of a custodian as a person reads it. */
+export function getCustodianName(id: (typeof CUSTODIAN_IDS)[number]): string {
+  return CUSTODIANS.find(({ value }) => value === id)?.label ?? id;
+}
+
 /** The key of the onboarding in the browser's cache. */
 export const ONBOARDING_KEYS = { all: ["onboarding"] } as const;
 

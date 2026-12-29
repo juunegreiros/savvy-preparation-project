@@ -2,6 +2,25 @@
 
 Newest first: the date, the choice, the reason, and what was not chosen.
 
+## 2026-12-29 - A signature names the version of the form that was read
+
+- **Choice:** `GET /api/forms/:type` answers the PDF with the header `Form-Version`, a hash of the details in it. `POST /api/forms/:type/signature` sends it back, and answers 409 when the details changed since then. The browser then opens the form again.
+- **Reason:** with two tabs open, an advisor could read a form with one CRD number and sign a form with another one.
+- **Not chosen:** to sign the PDF that the browser sends back. The server could not trust what is in it.
+
+## 2026-12-29 - A changed detail and the old signature are saved together
+
+- **Choice:** the save of the details also marks the signed forms that show them, in one transaction (`lib/onboarding/repository.ts`).
+- **Reason:** if the second write failed alone, a form with old details would still say Signed.
+- **Not chosen:** to compare the PDF with the details on each read. It needs a copy of the details in each signed row.
+
+## 2026-12-29 - The PDFs have their own font
+
+- **Choice:** every form embeds Inter, from `@expo-google-fonts/inter`, with `@pdf-lib/fontkit`, which `pdf-lib` needs to read a font file.
+- **Reason:** the fonts that every PDF reader already has can't write names such as "Łukasz" or "Nguyễn", and `pdf-lib` fails on them.
+- **Limit:** Inter has no Chinese, Japanese or Korean letters. Each PDF has about 360 KB.
+- **Not chosen:** `next/font`, because it gives the font only to a web page, and a font file in this repository, because a package has its license and its version.
+
 ## 2026-12-28 - The answer of a save is the new state in the browser
 
 - **Choice:** `POST` and `PATCH /api/onboarding` answer the whole state, and the browser puts it in its cache (`components/onboarding/use-onboarding.ts`).
