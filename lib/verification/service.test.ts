@@ -18,6 +18,7 @@ const DOCUMENT = {
   file: Buffer.from("%PDF"),
   fileName: "id.pdf",
   issueCode: null,
+  signedName: null,
   createdAt: new Date(),
   statusChangedAt: new Date(),
 } as const;

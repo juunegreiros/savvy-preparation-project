@@ -1,7 +1,9 @@
 import { getMissingStep } from "@/lib/forms/fields";
 import type { OnboardingDetails } from "@/lib/onboarding/types";
+import { isCheckSlow } from "@/lib/verification/rules";
 
 import { DETAILS_CHANGED, type DocumentType } from "./constants";
+import { getHistory } from "./history";
 import type { DocumentRecord } from "./repository";
 import type { DocumentState } from "./types";
 
@@ -38,10 +40,14 @@ export function getDocumentStates(
     const issueCode = current?.issueCode ?? null;
     const missingStep = getMissingStep(type, details);
     const statusChangedAt = current?.statusChangedAt.toISOString() ?? null;
+    const canCheckAgain = current !== undefined && isCheckSlow(current);
+    const history = getHistory(records, type);
+    const shared = { type, issueCode, missingStep, statusChangedAt, canCheckAgain, history };
     if (!current || issueCode === DETAILS_CHANGED) {
-      return { type, status: "needed", file: null, issueCode, missingStep, statusChangedAt };
+      return { ...shared, status: "needed", file: null };
     }
-    const { id, fileName, status } = current;
-    return { type, status, file: { id, fileName }, issueCode, missingStep, statusChangedAt };
+    const { id, fileName, status, createdAt, signedName } = current;
+    const file = { id, fileName, createdAt: createdAt.toISOString(), signedName };
+    return { ...shared, status, file };
   });
 }

@@ -3,21 +3,19 @@
 import { ButtonLink, Card, StateMessage, StatusBadge } from "@toraline.tech/ui";
 import Link from "next/link";
 
-import { useBrowserText } from "@/components/use-browser-text";
+import { Moment } from "@/components/moment";
 import { DOCUMENT_STATUS_LABELS, DOCUMENTS } from "@/lib/documents/constants";
+import { getDocumentProblem } from "@/lib/documents/problem";
 import type { DocumentState } from "@/lib/documents/types";
 import {
   DOCUMENT_UPDATES,
+  getDocumentUrl,
   getStatusText,
   HOME,
-  MISSING_TEXTS,
   ONBOARDING_STATUS_LABELS,
-  PAGES,
 } from "@/lib/onboarding/constants";
 import { needsAction } from "@/lib/onboarding/status";
 import type { LastUpdate, OnboardingState } from "@/lib/onboarding/types";
-import { formatDay, formatTime, isToday } from "@/lib/time";
-import { ISSUES } from "@/lib/verification/issues";
 
 type StatusCardProps = {
   state: OnboardingState;
@@ -63,9 +61,7 @@ export function StatusCard({
 
 function Problem({ document: { type, status, issueCode } }: { document: DocumentState }) {
   const { name } = DOCUMENTS[type];
-  const { message, fix } = issueCode
-    ? ISSUES[issueCode]
-    : { message: HOME.documentMissing, fix: `${MISSING_TEXTS[type]}.` };
+  const { message, fix } = getDocumentProblem(type, issueCode);
 
   return (
     <StateMessage
@@ -81,7 +77,7 @@ function Problem({ document: { type, status, issueCode } }: { document: Document
       action={
         <ButtonLink
           linkComponent={Link}
-          href={`${PAGES.documents}?open=${type}`}
+          href={getDocumentUrl(type)}
           aria-label={`${HOME.fix} ${name}`}
         >
           {HOME.fix}
@@ -102,12 +98,4 @@ function LastUpdateText({ lastUpdate: { at, document } }: { lastUpdate: LastUpda
       <Moment at={at} />. {event}
     </>
   );
-}
-
-function Moment({ at }: { at: string }) {
-  const text = useBrowserText(() => {
-    const date = new Date(at);
-    return `${isToday(date) ? "Today" : formatDay(date)} at ${formatTime(date)}`;
-  });
-  return <time dateTime={at}>{text}</time>;
 }

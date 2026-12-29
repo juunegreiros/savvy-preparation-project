@@ -1,12 +1,14 @@
+import { after } from "next/server";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { API_ERROR } from "@/lib/api/constants";
 import { browser } from "@/testing/fake-cookies";
 import { savedDocuments } from "@/testing/fake-document-repository";
-import { addOnboarding } from "@/testing/fake-onboarding-repository";
+import { addOnboarding, savedOnboardings } from "@/testing/fake-onboarding-repository";
 
 import { POST } from "./route";
 
+vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("next/headers", () => import("@/testing/fake-cookies"));
 vi.mock("@/lib/onboarding/repository", () => import("@/testing/fake-onboarding-repository"));
 vi.mock("@/lib/documents/repository", () => import("@/testing/fake-document-repository"));
@@ -16,6 +18,7 @@ const PNG_CONTENT = "\u0089PNG sample";
 const FIVE_MEGABYTES = 5 * 1024 * 1024;
 
 beforeEach(() => {
+  vi.mocked(after).mockClear();
   savedDocuments.length = 0;
   browser.advisorId = addOnboarding();
 });
@@ -35,10 +38,26 @@ it("answers 201 for a PDF, and the document is Uploaded", async () => {
   expect(documents).toContainEqual({
     type: "photo_id",
     status: "uploaded",
-    file: { id: savedDocuments[0].id, fileName: "id.pdf" },
+    file: {
+      id: savedDocuments[0].id,
+      fileName: "id.pdf",
+      createdAt: savedDocuments[0].createdAt.toISOString(),
+      signedName: null,
+    },
     issueCode: null,
     missingStep: null,
     statusChangedAt: savedDocuments[0].statusChangedAt.toISOString(),
+    canCheckAgain: false,
+    history: [
+      {
+        id: savedDocuments[0].id,
+        fileName: "id.pdf",
+        createdAt: savedDocuments[0].createdAt.toISOString(),
+        signedName: null,
+        status: "uploaded",
+        issueCode: null,
+      },
+    ],
   });
 });
 
@@ -101,3 +120,35 @@ it("answers 500 for a file name with “fail”, and keeps the old file", async 
   expect(savedDocuments).toHaveLength(1);
   log.mockRestore();
 });
+
+/** Submits the onboarding of the browser, with a photo ID that has this status. */
+async function submitWithPhotoId(status: "checking" | "needs_fix" | "verified"): Promise<void> {
+  await upload(new File([PDF_CONTENT], "first.pdf"));
+  savedDocuments[0].status = status;
+  savedOnboardings.get(browser.advisorId!)!.submittedAt = new Date();
+}
+
+it("accepts a new file for a document that needs a fix after the submit, and checks only that file", async () => {
+  await submitWithPhotoId("needs_fix");
+  const response = await upload(new File([PDF_CONTENT], "second.pdf"));
+
+  expect(response.status).toBe(201);
+  expect(await response.json()).toMatchObject({
+    documents: [{ status: "checking", file: { fileName: "second.pdf" } }, { type: "form_u4" }],
+  });
+  expect(after).toHaveBeenCalledTimes(1);
+  expect(savedDocuments[0]).toMatchObject({ fileName: "first.pdf", status: "needs_fix" });
+});
+
+it.each(["checking", "verified"] as const)(
+  "answers 422 for a new file after the submit when the document is %s",
+  async (status) => {
+    await submitWithPhotoId(status);
+    const response = await upload(new File([PDF_CONTENT], "second.pdf"));
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({ error: { code: API_ERROR.documentNotOpen } });
+    expect(savedDocuments).toHaveLength(1);
+    expect(after).not.toHaveBeenCalled();
+  },
+);

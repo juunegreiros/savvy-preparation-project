@@ -2,6 +2,18 @@
 
 Newest first: the date, the choice, the reason, and what was not chosen.
 
+## 2026-12-29 - After the submit, four details can change, and only a rejected document takes a new file
+
+- **Choice:** after the submit, `PATCH /api/onboarding` accepts only the legal name, the date of birth, the address and the CRD number, and a required one can't become empty. A new file is accepted only for a document that needs a fix, and only that document is checked.
+- **Reason:** a document can show something different from what the advisor typed, so they need a way to correct it. The other answers decide which documents are needed, and the package was already sent with them.
+- **Not chosen:** to open the whole onboarding again. A document that is already verified could then change with no new check.
+
+## 2026-12-29 - The server says when a check can start again
+
+- **Choice:** each document has `canCheckAgain`, which the server works out from its own clock (`lib/verification/rules.ts`). `POST /api/documents/check/:id` starts the check with one conditional update, so two calls at the same time start one check.
+- **Reason:** the clock of the browser can be wrong, and then the button would show too early or never.
+- **Not chosen:** a timer in the browser. It starts from zero after each refresh.
+
 ## 2026-12-29 - One function decides which pages open
 
 - **Choice:** `findRedirect` in `lib/onboarding/gate.ts` knows the pages that open with no onboarding, in a draft and after the submit. Every page asks it on the server. With no onboarding, every page except Identity opens the initial screen.

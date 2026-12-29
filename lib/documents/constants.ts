@@ -40,6 +40,8 @@ export const SAVED_DOCUMENT_STATUSES = [
   "signed",
 ] as const;
 
+export type SavedDocumentStatus = (typeof SAVED_DOCUMENT_STATUSES)[number];
+
 /** What a check can find wrong in a file. */
 export const FILE_ISSUE_CODES = [
   "expired",
@@ -117,6 +119,51 @@ export const UPLOAD_CARD = {
   tryAgain: "Try again",
   failed: "Upload failed. Check your connection.",
 } as const;
+
+/** The texts of the Documents page, after the submit. */
+export const DOCUMENT_LIST = {
+  loading: "Loading your documents",
+  open: "Open",
+  loadFailed: "We couldn’t load your documents",
+  filesAreSafe: "Your files are safe.",
+  tryAgain: "Try again",
+} as const;
+
+/** The texts of the drawer of one document. */
+export const DOCUMENT_DRAWER = {
+  details: "Your details",
+  edit: "Edit",
+  uploadNewFile: "Upload a new file",
+  checkedAgain: "We check it again after you upload a file.",
+  signature: "Signature",
+  signedBy: "Signed by",
+  signedAt: "Signed at",
+} as const;
+
+/** The texts of the history of a document. */
+export const DOCUMENT_HISTORY = { title: "History", rejected: "Rejected" } as const;
+
+/** The texts of the small form that corrects a detail after the submit. */
+export const EDIT_DETAILS = {
+  title: "Edit your details",
+  description:
+    "If you correct something that is in a signed form, you sign that form again. Then upload your document again, so we can check it.",
+  cancel: "Cancel",
+  save: "Save",
+} as const;
+
+/** What happened to a document, before the day and the time. */
+export const DOCUMENT_EVENTS = {
+  uploaded: "Uploaded",
+  verified: "Verified",
+  signed: "Signed",
+} as const;
+
+/** What the advisor reads about a needed document with nothing saved. */
+export const NOTHING_SAVED = "We don’t have this document yet.";
+
+/** Keeps the height of a line until the browser writes its text. */
+export const EMPTY_LINE = "\u00a0";
 
 /** The texts of the links of a saved file. */
 export const FILE_LINKS = { view: "View", download: "Download" } as const;

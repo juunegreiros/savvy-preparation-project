@@ -1,6 +1,6 @@
 import type { IssueCode } from "@/lib/documents/constants";
 
-type Issue = {
+export type Issue = {
   message: string;
   /** What the advisor can do. */
   fix: string;

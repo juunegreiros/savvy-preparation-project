@@ -1,4 +1,4 @@
-import { DOCUMENT_TYPES, type DocumentStatus } from "../documents/constants";
+import { DOCUMENT_TYPES, type DocumentStatus, type DocumentType } from "../documents/constants";
 
 /** The texts of the initial screen. */
 export const INITIAL_SCREEN = {
@@ -36,6 +36,17 @@ export function getCustodianName(id: (typeof CUSTODIAN_IDS)[number]): string {
 
 /** The key of the onboarding in the browser's cache. */
 export const ONBOARDING_KEYS = { all: ["onboarding"] } as const;
+
+/** The details that the advisor can still correct after the submit. */
+export const CORRECTABLE_DETAILS = [
+  "legalName",
+  "dateOfBirth",
+  "street",
+  "city",
+  "state",
+  "zipCode",
+  "crdNumber",
+] as const;
 
 /** The limits of the details. */
 export const LIMITS = {
@@ -144,6 +155,14 @@ export const REVIEW = {
 /** The addresses of the pages that are not a step. Home and Documents open only after the submit. */
 export const PAGES = { start: "/", home: "/home", documents: "/documents" } as const;
 
+/** The name in the address of Documents that says which document is open. */
+export const OPEN_DOCUMENT_PARAMETER = "open";
+
+/** Returns the address that opens one document. */
+export function getDocumentUrl(type: DocumentType): string {
+  return `${PAGES.documents}?${OPEN_DOCUMENT_PARAMETER}=${type}`;
+}
+
 export const ONBOARDING_STATUSES = ["draft", "in_review", "action_needed", "complete"] as const;
 
 export type OnboardingStatus = (typeof ONBOARDING_STATUSES)[number];
@@ -166,7 +185,6 @@ export const HOME = {
   submitted: "Submitted",
   lastUpdate: "Last update",
   fix: "Fix",
-  documentMissing: "We don’t have this document yet.",
   getGreeting: (firstName: string) => `Hello, ${firstName}`,
 } as const;
 

@@ -6,6 +6,7 @@ import { getDocumentStates } from "@/lib/documents/rules";
 import { getFormsToSignAgain } from "@/lib/forms/fields";
 import { startChecks } from "@/lib/verification/service";
 
+import { CORRECTABLE_DETAILS } from "./constants";
 import { getMissing } from "./missing";
 import {
   AlreadySubmittedError,
@@ -21,15 +22,24 @@ import type { CreateOnboardingInput, UpdateOnboardingInput } from "./validation"
 type SaveError =
   typeof API_ERROR.emailUsed | typeof API_ERROR.notFound | typeof API_ERROR.alreadySubmitted;
 
+/** Something required is empty. */
+type IncompleteRefusal = {
+  ok: false;
+  error: typeof API_ERROR.incomplete;
+  missing: MissingItem[];
+};
+
 /** The answer of a save: the new state, or why it was refused. */
 export type SaveResult =
-  { ok: true; advisorId: string; state: OnboardingState } | { ok: false; error: SaveError };
+  | { ok: true; advisorId: string; state: OnboardingState }
+  | { ok: false; error: SaveError }
+  | IncompleteRefusal;
 
 /** The answer of a submit: the new state, or why it was refused. */
 export type SubmitResult =
   | { ok: true; state: OnboardingState }
   | { ok: false; error: typeof API_ERROR.notFound }
-  | { ok: false; error: typeof API_ERROR.incomplete; missing: MissingItem[] };
+  | IncompleteRefusal;
 
 const EMPTY_DETAILS = {
   legalName: null,
@@ -46,6 +56,10 @@ const EMPTY_DETAILS = {
   lastDay: null,
   custodian: null,
 } satisfies Omit<OnboardingDetails, "email">;
+
+function isCorrectable(name: string): boolean {
+  return CORRECTABLE_DETAILS.some((correctable) => correctable === name);
+}
 
 async function readState(record: OnboardingRecord): Promise<OnboardingState> {
   const documents = getDocumentStates(
@@ -105,14 +119,31 @@ function removeUnusedDetails(details: OnboardingDetails): OnboardingDetails {
   };
 }
 
-/** Every later save. The details that are not in it stay as they are. */
+/** Corrects a detail after the submit. The forms that show it must be signed again. */
+async function correctDetails(
+  { advisorId, details: savedDetails }: OnboardingRecord,
+  changes: UpdateOnboardingInput["details"],
+): Promise<SaveResult> {
+  const names = Object.keys(changes);
+  const canCorrect = names.length > 0 && names.every(isCorrectable);
+  if (!canCorrect) return { ok: false, error: API_ERROR.alreadySubmitted };
+
+  const details = { ...savedDetails, ...changes };
+  const missing = getMissing(details, []);
+  if (missing.length > 0) return { ok: false, error: API_ERROR.incomplete, missing };
+
+  const formsToSignAgain = getFormsToSignAgain(savedDetails, details);
+  return save(() => onboardingRepository.correct(advisorId, { details, formsToSignAgain }));
+}
+
+/** Every later save. The details that are not in it stay as they are. After the submit, it only corrects the details that can still change. */
 export async function updateOnboarding(
   advisorId: string,
   { step, details }: UpdateOnboardingInput,
 ): Promise<SaveResult> {
   const saved = await onboardingRepository.find(advisorId);
   if (!saved) return { ok: false, error: API_ERROR.notFound };
-  if (saved.submittedAt) return { ok: false, error: API_ERROR.alreadySubmitted };
+  if (saved.submittedAt) return correctDetails(saved, details);
 
   const newDetails = removeUnusedDetails({ ...saved.details, ...details });
   return save(() =>

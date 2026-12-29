@@ -6,7 +6,11 @@ import { and, DrizzleQueryError, eq, inArray, isNull } from "drizzle-orm";
 import { getDatabase } from "@/lib/db/client";
 import { advisors, documents, onboardings } from "@/lib/db/schema";
 import { DETAILS_CHANGED, type FormType } from "@/lib/documents/constants";
-import { LIST_COLUMNS, type DocumentRecord } from "@/lib/documents/repository";
+import {
+  LIST_COLUMNS,
+  type DocumentRecord,
+  type DocumentToCheck,
+} from "@/lib/documents/repository";
 
 import type { StepId } from "./steps";
 import type { OnboardingDetails } from "./types";
@@ -29,12 +33,17 @@ type ChangedData = SavedData & {
   formsToSignAgain: FormType[];
 };
 
+/** What a correction after the submit saves. */
+type CorrectedData = Pick<ChangedData, "details" | "formsToSignAgain">;
+
 /** Reads and writes onboardings. It knows no business rule. */
 export type OnboardingRepository = {
   find: (advisorId: string) => Promise<OnboardingRecord | null>;
   create: (data: SavedData) => Promise<OnboardingRecord>;
   /** Saves everything, or nothing: a signed form never stays valid with old details. */
   update: (advisorId: string, data: ChangedData) => Promise<OnboardingRecord>;
+  /** Saves the details of the advisor after the submit, with the same promise as `update`. */
+  correct: (advisorId: string, data: CorrectedData) => Promise<OnboardingRecord>;
   /**
    * Submits everything, or nothing. Nobody can change the data while `findDocumentsToCheck` reads it.
    * Returns the documents that are now Checking: none when it was already submitted, or refused.
@@ -50,8 +59,6 @@ type FindDocumentsToCheck = (
   onboarding: OnboardingRecord,
   documents: DocumentRecord[],
 ) => string[] | null;
-
-export type DocumentToCheck = Pick<DocumentRecord, "id" | "fileName">;
 
 /** Another advisor already has this email. */
 export class EmailUsedError extends Error {}
@@ -113,6 +120,29 @@ function toOnboardingColumns({ details, currentStep }: SavedData) {
   };
 }
 
+type Transaction = Parameters<
+  Parameters<ReturnType<typeof getDatabase>["transaction"]>[0]
+>[0];
+
+/** Marks the current signature of these forms as not valid any more. The signed file stays. */
+async function askToSignAgain(
+  transaction: Transaction,
+  advisorId: string,
+  forms: FormType[],
+): Promise<void> {
+  await transaction
+    .update(documents)
+    .set({ issueCode: DETAILS_CHANGED, statusChangedAt: new Date() })
+    .where(
+      and(
+        eq(documents.advisorId, advisorId),
+        eq(documents.status, "signed"),
+        inArray(documents.type, forms),
+        isNull(documents.issueCode),
+      ),
+    );
+}
+
 /** Runs a write. The email is the only unique column that a person fills in. */
 async function reportUsedEmail<Result>(write: () => Promise<Result>): Promise<Result> {
   try {
@@ -168,20 +198,25 @@ export const onboardingRepository: OnboardingRepository = {
           .returning();
         // The submit came first, in another tab. The error also undoes the change of the advisor.
         if (!onboarding) throw new AlreadySubmittedError();
-        await transaction
-          .update(documents)
-          .set({ issueCode: DETAILS_CHANGED, statusChangedAt: new Date() })
-          .where(
-            and(
-              eq(documents.advisorId, advisorId),
-              eq(documents.status, "signed"),
-              inArray(documents.type, data.formsToSignAgain),
-              isNull(documents.issueCode),
-            ),
-          );
+        await askToSignAgain(transaction, advisorId, data.formsToSignAgain);
         return toRecord(advisor, onboarding);
       }),
     ),
+
+  correct: (advisorId, { details, formsToSignAgain }) =>
+    getDatabase().transaction(async (transaction) => {
+      const [advisor] = await transaction
+        .update(advisors)
+        .set(toAdvisorColumns(details))
+        .where(eq(advisors.id, advisorId))
+        .returning();
+      const [onboarding] = await transaction
+        .select()
+        .from(onboardings)
+        .where(eq(onboardings.advisorId, advisorId));
+      await askToSignAgain(transaction, advisorId, formsToSignAgain);
+      return toRecord(advisor, onboarding);
+    }),
 
   submit: (advisorId, findDocumentsToCheck) =>
     getDatabase().transaction(async (transaction) => {

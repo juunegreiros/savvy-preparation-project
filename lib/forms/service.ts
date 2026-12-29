@@ -81,8 +81,7 @@ export async function signForm(input: SignFormInput): Promise<SignFormResult> {
   if (!result.ok) return result;
 
   const { onboarding, isSigned } = result;
-  const { details, submittedAt } = onboarding;
-  if (submittedAt) return { ok: false, error: API_ERROR.alreadySubmitted };
+  const { details } = onboarding;
   if (isSigned) return { ok: false, error: API_ERROR.alreadySigned };
   // The advisor changed a detail in another tab, so the form they read is not the one to sign.
   if (version !== getVersion(type, details)) return { ok: false, error: API_ERROR.formChanged };

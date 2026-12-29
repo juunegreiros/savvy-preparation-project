@@ -2,8 +2,7 @@ import "server-only";
 
 import { after } from "next/server";
 
-import { documentRepository } from "@/lib/documents/repository";
-import type { DocumentToCheck } from "@/lib/onboarding/repository";
+import { documentRepository, type DocumentToCheck } from "@/lib/documents/repository";
 
 import { mockProvider } from "./mock";
 import type { VerificationProvider } from "./provider";

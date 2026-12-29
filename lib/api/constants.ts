@@ -7,6 +7,8 @@ export const API_ERROR = {
   alreadySubmitted: "ALREADY_SUBMITTED",
   incomplete: "INCOMPLETE",
   documentNotNeeded: "DOCUMENT_NOT_NEEDED",
+  documentNotOpen: "DOCUMENT_NOT_OPEN",
+  checkRunning: "CHECK_RUNNING",
   detailMissing: "DETAIL_MISSING",
   alreadySigned: "ALREADY_SIGNED",
   wrongName: "WRONG_NAME",

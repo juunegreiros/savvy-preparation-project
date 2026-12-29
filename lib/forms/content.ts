@@ -2,6 +2,9 @@ import type { FormType } from "@/lib/documents/constants";
 import { getCustodianName } from "@/lib/onboarding/constants";
 import type { OnboardingDetails } from "@/lib/onboarding/types";
 
+/** What a form says when the advisor has no CRD number. */
+export const NO_CRD_NUMBER = "None yet";
+
 export type FormSection = {
   title: string;
   /** Labels with their values. */
@@ -17,12 +20,13 @@ export type FormContent = {
 };
 
 /** Writes a saved day, 1990-04-12, as people in the United States read it: 04/12/1990. */
-function formatDay(day: string | null): string {
+export function formatDay(day: string | null): string {
   const [year, month, date] = (day ?? "").split("-");
   return `${month}/${date}/${year}`;
 }
 
-function getIdentityRows(details: OnboardingDetails): [string, string][] {
+/** Returns the legal name, the date of birth and the address, with their labels. */
+export function getIdentityRows(details: OnboardingDetails): [label: string, value: string][] {
   const { legalName, dateOfBirth, street, city, state, zipCode } = details;
   return [
     ["Legal name", legalName ?? ""],
@@ -41,7 +45,7 @@ function getFormU4(details: OnboardingDetails): FormContent {
       [
         {
           title: "1. General information",
-          rows: [...getIdentityRows(details), ["CRD number", details.crdNumber ?? "None yet"]],
+          rows: [...getIdentityRows(details), ["CRD number", details.crdNumber ?? NO_CRD_NUMBER]],
         },
         {
           title: "2. Registration",

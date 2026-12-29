@@ -54,7 +54,10 @@ it("answers 201 when the name matches, and saves the signed PDF", async () => {
     expect.objectContaining({
       type: "form_u4",
       status: "signed",
-      file: { id: savedDocuments[0].id, fileName: "form-u4-signed.pdf" },
+      file: expect.objectContaining({
+        id: savedDocuments[0].id,
+        fileName: "form-u4-signed.pdf",
+      }),
     }),
   );
   expect(savedDocuments[0].signedName).toBe("Ana Souza");

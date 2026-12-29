@@ -44,12 +44,16 @@ function useChangeSavedState() {
 export function useShowSavedDocument(
   type: DocumentType,
 ): (answer: OnboardingState) => Promise<void> {
+  const queryClient = useQueryClient();
   const changeSavedState = useChangeSavedState();
-  return (answer) =>
-    changeSavedState((current) => {
+  return async (answer) => {
+    await changeSavedState((current) => {
       const saved = answer.documents.find((document) => document.type === type);
       return current && saved ? replaceDocument(current, saved) : answer;
     });
+    // After the submit, the document also changes the status of the onboarding, which only the server works out.
+    if (answer.submittedAt) queryClient.invalidateQueries({ queryKey: ONBOARDING_KEYS.all });
+  };
 }
 
 /** Saves a part of the onboarding. The first save creates it. The answer is the whole new state, so there is no need to read it again. */
