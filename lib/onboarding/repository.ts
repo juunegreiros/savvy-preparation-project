@@ -49,6 +49,10 @@ function toRecord(advisor: AdvisorRow, onboarding: OnboardingRow): OnboardingRec
       crdNumber: advisor.crdNumber,
       hasOutsideActivities: advisor.hasOutsideActivities,
       outsideActivities: advisor.outsideActivities,
+      isMoving: onboarding.isMoving,
+      previousFirm: onboarding.previousFirm,
+      lastDay: onboarding.lastDay,
+      custodian: onboarding.custodian,
     },
     currentStep: onboarding.currentStep,
     savedAt: onboarding.savedAt,
@@ -68,11 +72,18 @@ function toAdvisorColumns(details: OnboardingDetails) {
     crdNumber: details.crdNumber,
     hasOutsideActivities: details.hasOutsideActivities,
     outsideActivities: details.outsideActivities,
-  } satisfies OnboardingDetails;
+  } satisfies Partial<OnboardingDetails>;
 }
 
-function toOnboardingColumns({ currentStep }: SavedData) {
-  return { currentStep, savedAt: new Date() };
+function toOnboardingColumns({ details, currentStep }: SavedData) {
+  return {
+    isMoving: details.isMoving,
+    previousFirm: details.previousFirm,
+    lastDay: details.lastDay,
+    custodian: details.custodian,
+    currentStep,
+    savedAt: new Date(),
+  };
 }
 
 /** Runs a write. The email is the only unique column that a person fills in. */

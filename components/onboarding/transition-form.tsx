@@ -2,6 +2,7 @@
 
 import { Field, Select, TextInput } from "@toraline.tech/ui";
 
+import { fromAnswer, toAnswer } from "@/lib/onboarding/answers";
 import { ANSWER, CUSTODIANS, TRANSITION_FORM } from "@/lib/onboarding/constants";
 import type { OnboardingState } from "@/lib/onboarding/types";
 import { transitionSchema } from "@/lib/onboarding/validation";
@@ -12,12 +13,23 @@ import { YesNoQuestion } from "./yes-no-question";
 
 const CUSTODIAN_OPTIONS = [{ value: "", label: TRANSITION_FORM.chooseCustodian }, ...CUSTODIANS];
 
-const toValues = () => ({
-  isMoving: "",
-  previousFirm: "",
-  lastDay: "",
-  custodian: "",
-});
+/** What is saved when the advisor is not moving. */
+const NO_MOVE = { previousFirm: null, lastDay: null, custodian: null };
+
+function toValues(state: OnboardingState | null) {
+  const details = state?.details;
+  return {
+    isMoving: toAnswer(details?.isMoving),
+    previousFirm: details?.previousFirm ?? "",
+    lastDay: details?.lastDay ?? "",
+    custodian: details?.custodian ?? "",
+  };
+}
+
+function toDetails({ isMoving: answer, ...move }: ReturnType<typeof toValues>) {
+  const isMoving = fromAnswer(answer);
+  return isMoving ? { isMoving, ...move } : { isMoving, ...NO_MOVE };
+}
 
 /** The form of the Transition step. */
 export function TransitionForm({ initialState }: { initialState: OnboardingState | null }) {
@@ -26,7 +38,7 @@ export function TransitionForm({ initialState }: { initialState: OnboardingState
     initialState,
     schema: transitionSchema,
     toValues,
-    toDetails: (values) => values,
+    toDetails,
   });
 
   return (

@@ -12,6 +12,10 @@ export const EMAIL_ONLY_DETAILS: OnboardingDetails = {
   crdNumber: null,
   hasOutsideActivities: null,
   outsideActivities: null,
+  isMoving: null,
+  previousFirm: null,
+  lastDay: null,
+  custodian: null,
 };
 
 /** Every detail of the Identity step. */

@@ -135,6 +135,20 @@ describe("PATCH", () => {
     });
   });
 
+  it("removes the details of the move when the answer changes to No", async () => {
+    const move = { previousFirm: "Old Firm", lastDay: "2026-12-18", custodian: "schwab" };
+    await save(POST, EMAIL);
+    const moving = await save(PATCH, { isMoving: true, ...move }, "transition");
+    expect(await moving.json()).toMatchObject({ details: move });
+
+    const response = await save(PATCH, { isMoving: false }, "transition");
+
+    expect(await response.json()).toMatchObject({
+      details: { isMoving: false, previousFirm: null, lastDay: null, custodian: null },
+      completeSteps: ["transition"],
+    });
+  });
+
   it("answers 404 with no onboarding", async () => {
     expect((await save(PATCH, EMAIL)).status).toBe(404);
   });

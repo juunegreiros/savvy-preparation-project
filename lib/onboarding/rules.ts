@@ -25,10 +25,17 @@ export function isRegistrationComplete(details: OnboardingDetails): boolean {
   return details.hasOutsideActivities === false;
 }
 
+/** Transition is complete with No, or with Yes and the three details of the move. */
+export function isTransitionComplete(details: OnboardingDetails): boolean {
+  if (details.isMoving) return areFilledIn(details, ["previousFirm", "lastDay", "custodian"]);
+  return details.isMoving === false;
+}
+
 /** Returns the steps with nothing missing. */
 export function getCompleteSteps(details: OnboardingDetails): StepId[] {
   const completeSteps: StepId[] = [];
   if (isIdentityComplete(details)) completeSteps.push("identity");
   if (isRegistrationComplete(details)) completeSteps.push("registration");
+  if (isTransitionComplete(details)) completeSteps.push("transition");
   return completeSteps;
 }

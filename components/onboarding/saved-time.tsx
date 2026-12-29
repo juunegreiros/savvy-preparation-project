@@ -28,7 +28,7 @@ export function SavedTime({ savedAt }: { savedAt: string | undefined }) {
   );
 
   return (
-    <p role="status" className="text-tertiary text-sm">
+    <p role="status" className="text-tertiary text-sm max-sm:order-first max-sm:w-full sm:ml-auto">
       {text}
     </p>
   );

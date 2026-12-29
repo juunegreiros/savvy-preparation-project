@@ -24,6 +24,10 @@ const EMPTY_DETAILS = {
   crdNumber: null,
   hasOutsideActivities: null,
   outsideActivities: null,
+  isMoving: null,
+  previousFirm: null,
+  lastDay: null,
+  custodian: null,
 } satisfies Omit<OnboardingDetails, "email">;
 
 function toState(record: OnboardingRecord): OnboardingState {
@@ -64,9 +68,11 @@ export function createOnboarding({ step, details }: CreateOnboardingInput): Prom
 
 /** Removes the details that belong to an answer the advisor changed. */
 function removeUnusedDetails(details: OnboardingDetails): OnboardingDetails {
+  const { hasOutsideActivities, isMoving } = details;
   return {
     ...details,
-    outsideActivities: details.hasOutsideActivities ? details.outsideActivities : null,
+    ...(!hasOutsideActivities && { outsideActivities: null }),
+    ...(!isMoving && { previousFirm: null, lastDay: null, custodian: null }),
   };
 }
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { CUSTODIAN_IDS } from "./constants";
 import { STEP_IDS } from "./steps";
 
 /** The details of the advisor. In a draft, every detail except the email can be empty. */
@@ -15,6 +16,11 @@ export const onboardingDetailsSchema = z.object({
   /** Empty until the advisor answers. */
   hasOutsideActivities: z.boolean().nullable(),
   outsideActivities: z.string().nullable(),
+  /** Empty until the advisor answers. */
+  isMoving: z.boolean().nullable(),
+  previousFirm: z.string().nullable(),
+  lastDay: z.string().nullable(),
+  custodian: z.enum(CUSTODIAN_IDS).nullable(),
 });
 
 export type OnboardingDetails = z.infer<typeof onboardingDetailsSchema>;

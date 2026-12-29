@@ -16,8 +16,8 @@ export function StepActions({ control }: { control: StepFormControl }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <BackButton control={control} />
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-        <SavedTime savedAt={state?.savedAt} />
+      <SavedTime savedAt={state?.savedAt} />
+      <div className="flex gap-3 max-sm:ml-auto">
         <Button variant="secondary" disabled={isSaving} onClick={() => save(stepId)}>
           {STEP_ACTIONS.save}
         </Button>

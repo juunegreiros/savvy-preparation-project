@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { FIELD_MESSAGES, LIMITS } from "./constants";
+import { CUSTODIAN_IDS, FIELD_MESSAGES, LIMITS } from "./constants";
 import { STEP_IDS } from "./steps";
 
 /** Writes a day as the browser's date field does: 2026-12-28. */
@@ -67,7 +67,12 @@ export const registrationSchema = z.object({
 });
 
 /** The rules of the Transition step. */
-export const transitionSchema = z.object({});
+export const transitionSchema = z.object({
+  isMoving: z.boolean().nullable(),
+  previousFirm: optionalDetail(shortText),
+  lastDay: optionalDetail(day),
+  custodian: optionalDetail(z.enum(CUSTODIAN_IDS)),
+});
 
 /** The body of the first save. It needs an email. */
 export const createOnboardingSchema = z.object({
