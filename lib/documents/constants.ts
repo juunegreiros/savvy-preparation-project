@@ -70,7 +70,7 @@ export const DOCUMENTS: Record<DocumentType, DocumentInfo> = {
   outside_activities_form: {
     name: "Outside business activities form",
     category: "registration",
-    description: "Your form for the activities outside Savvy",
+    description: "Needed because you answered Yes",
   },
   form_u4: {
     name: "Form U4",

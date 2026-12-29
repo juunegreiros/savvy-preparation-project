@@ -1,3 +1,4 @@
+import { getDocumentStates } from "@/lib/documents/rules";
 import type { OnboardingDetails, OnboardingState } from "@/lib/onboarding/types";
 
 /** The details of an advisor who saved only an email. */
@@ -41,3 +42,13 @@ export const DRAFT_STATE: OnboardingState = {
   savedAt: "2026-12-28T21:14:00.000Z",
   submittedAt: null,
 };
+
+/** A saved draft with these details, and none of its documents yet. */
+export function createDraft(details: Partial<OnboardingDetails>): OnboardingState {
+  const allDetails = { ...EMAIL_ONLY_DETAILS, ...details };
+  return {
+    ...DRAFT_STATE,
+    details: allDetails,
+    documents: getDocumentStates(allDetails, []),
+  };
+}
