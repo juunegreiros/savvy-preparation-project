@@ -141,6 +141,33 @@ export const REVIEW = {
   getMissingCount: (count: number) => `${count} missing`,
 } as const;
 
+/** The addresses of the pages after the submit. */
+export const PAGES = { home: "/home" } as const;
+
+/** How long the success message stays before it opens Home by itself. */
+export const OPEN_HOME_AFTER_MILLISECONDS = 5000;
+
+/** The message after a submit. */
+export const SUBMITTED = {
+  title: "Your onboarding was submitted",
+  description:
+    "We are checking your documents now. If something needs a fix, you will see it on Home and in Documents.",
+  goHome: "Go to home",
+} as const;
+
+/** The message when a submit fails. */
+export const SUBMIT_FAILED = {
+  title: "We couldn’t send it",
+  description: "Your draft is saved.",
+  tryAgain: "Try again",
+} as const;
+
+/** The message when the server finds something missing that this page did not know about. */
+export const SUBMIT_REFUSED = {
+  title: "Something is missing",
+  description: "The list at the top of the page says what. Your draft is saved.",
+} as const;
+
 /** The texts of the Identity form. */
 export const IDENTITY_FORM = {
   email: "Email",

@@ -40,15 +40,19 @@ export const SAVED_DOCUMENT_STATUSES = [
   "signed",
 ] as const;
 
-/** Why a saved document is not accepted. */
-export const ISSUE_CODES = [
+/** What a check can find wrong in a file. */
+export const FILE_ISSUE_CODES = [
   "expired",
   "incomplete",
   "unreadable",
   "unsigned",
   "mismatch",
-  "details_changed",
 ] as const;
+
+export type FileIssueCode = (typeof FILE_ISSUE_CODES)[number];
+
+/** Why a saved document is not accepted. */
+export const ISSUE_CODES = [...FILE_ISSUE_CODES, "details_changed"] as const;
 
 export type IssueCode = (typeof ISSUE_CODES)[number];
 

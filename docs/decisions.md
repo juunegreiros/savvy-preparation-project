@@ -2,6 +2,13 @@
 
 Newest first: the date, the choice, the reason, and what was not chosen.
 
+## 2026-12-29 - The submit locks the onboarding, and the check runs after the answer
+
+- **Choice:** the submit reads, checks and writes everything in one transaction, with the rows of the advisor locked (`submit` in `lib/onboarding/repository.ts`). The check of each file starts with `after()` from Next.js (`lib/verification/service.ts`), and saves its answer only when the document is still Checking.
+- **Reason:** a save in another tab can't change a detail between the check and the submit, and two clicks submit once.
+- **Limit:** when the server stops during a check, that document stays Checking until someone starts its check again.
+- **Not chosen:** a queue. It survives a restart, but it is one more service, and here the check is a mock.
+
 ## 2026-12-29 - A signature names the version of the form that was read
 
 - **Choice:** `GET /api/forms/:type` answers the PDF with the header `Form-Version`, a hash of the details in it. `POST /api/forms/:type/signature` sends it back, and answers 409 when the details changed since then. The browser then opens the form again.

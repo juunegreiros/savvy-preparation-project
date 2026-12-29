@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createOnboarding,
   fetchOnboarding,
+  submitOnboarding,
   updateOnboarding,
   type SaveInput,
 } from "@/lib/onboarding/client";
@@ -36,5 +37,23 @@ export function useSaveOnboarding() {
       return saved ? updateOnboarding(input) : createOnboarding(input);
     },
     onSuccess: showSavedState,
+  });
+}
+
+/** Submits the onboarding. After an error it reads the state again: a submit can be saved and its answer lost on the way. */
+export function useSubmitOnboarding() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: submitOnboarding,
+    onSuccess: async (state) => {
+      // A read that started before the submit has the old state, and it can end after it.
+      await queryClient.cancelQueries({ queryKey: ONBOARDING_KEYS.all });
+      queryClient.setQueryData(ONBOARDING_KEYS.all, state);
+    },
+    onError: () => {
+      // Not awaited: with no connection the read tries for seconds, and the message must show at once.
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_KEYS.all });
+    },
   });
 }

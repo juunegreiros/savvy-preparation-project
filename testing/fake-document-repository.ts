@@ -18,4 +18,10 @@ export const documentRepository: DocumentRepository = {
   findFile: async (advisorId, documentId) =>
     savedDocuments.find(({ id, advisorId: owner }) => id === documentId && owner === advisorId) ??
     null,
+
+  finishCheck: async (documentId, issueCode) => {
+    const document = savedDocuments.find(({ id }) => id === documentId);
+    if (document?.status !== "checking") return;
+    Object.assign(document, { status: issueCode ? "needs_fix" : "verified", issueCode });
+  },
 };
