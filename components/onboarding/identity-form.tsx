@@ -1,42 +1,62 @@
 "use client";
 
-import { Card, Field, TextInput } from "@toraline.tech/ui";
+import { Field, TextInput } from "@toraline.tech/ui";
 
 import { IDENTITY_FORM } from "@/lib/onboarding/constants";
-import { getStep } from "@/lib/onboarding/steps";
+import type { OnboardingState } from "@/lib/onboarding/types";
+import { identitySchema } from "@/lib/onboarding/validation";
 
-import { StepActions } from "./step-actions";
+import { StepForm } from "./step-form";
+import { useStepForm } from "./use-step-form";
+
+function toValues(state: OnboardingState | null) {
+  const details = state?.details;
+  return {
+    email: details?.email ?? "",
+    legalName: details?.legalName ?? "",
+    dateOfBirth: details?.dateOfBirth ?? "",
+    street: details?.street ?? "",
+    city: details?.city ?? "",
+    state: details?.state ?? "",
+    zipCode: details?.zipCode ?? "",
+  };
+}
 
 /** The form of the Identity step. */
-export function IdentityForm() {
+export function IdentityForm({ initialState }: { initialState: OnboardingState | null }) {
+  const { control, errors, getFieldProps } = useStepForm({
+    stepId: "identity",
+    initialState,
+    schema: identitySchema,
+    toValues,
+    toDetails: (values) => values,
+  });
+
   return (
-    <form className="flex flex-col gap-6" noValidate>
-      <Card variant="strong" className="flex flex-col gap-5 p-6">
-        <Field label={IDENTITY_FORM.email}>
-          <TextInput name="email" type="email" autoComplete="email" />
+    <StepForm control={control}>
+      <Field label={IDENTITY_FORM.email} error={errors.email}>
+        <TextInput type="email" autoComplete="email" {...getFieldProps("email")} />
+      </Field>
+      <Field label={IDENTITY_FORM.legalName} error={errors.legalName}>
+        <TextInput autoComplete="name" {...getFieldProps("legalName")} />
+      </Field>
+      <Field label={IDENTITY_FORM.dateOfBirth} error={errors.dateOfBirth}>
+        <TextInput type="date" autoComplete="bday" {...getFieldProps("dateOfBirth")} />
+      </Field>
+      <Field label={IDENTITY_FORM.street} error={errors.street}>
+        <TextInput autoComplete="street-address" {...getFieldProps("street")} />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-3 sm:gap-4">
+        <Field label={IDENTITY_FORM.city} error={errors.city}>
+          <TextInput autoComplete="address-level2" {...getFieldProps("city")} />
         </Field>
-        <Field label={IDENTITY_FORM.legalName}>
-          <TextInput name="legalName" autoComplete="name" />
+        <Field label={IDENTITY_FORM.state} error={errors.state}>
+          <TextInput autoComplete="address-level1" {...getFieldProps("state")} />
         </Field>
-        <Field label={IDENTITY_FORM.dateOfBirth}>
-          <TextInput name="dateOfBirth" type="date" autoComplete="bday" />
+        <Field label={IDENTITY_FORM.zipCode} error={errors.zipCode}>
+          <TextInput inputMode="numeric" autoComplete="postal-code" {...getFieldProps("zipCode")} />
         </Field>
-        <Field label={IDENTITY_FORM.street}>
-          <TextInput name="street" autoComplete="street-address" />
-        </Field>
-        <div className="grid gap-5 sm:grid-cols-3 sm:gap-4">
-          <Field label={IDENTITY_FORM.city}>
-            <TextInput name="city" autoComplete="address-level2" />
-          </Field>
-          <Field label={IDENTITY_FORM.state}>
-            <TextInput name="state" autoComplete="address-level1" />
-          </Field>
-          <Field label={IDENTITY_FORM.zipCode}>
-            <TextInput name="zipCode" inputMode="numeric" autoComplete="postal-code" />
-          </Field>
-        </div>
-      </Card>
-      <StepActions backUrl="/" nextUrl={getStep("registration").url} />
-    </form>
+      </div>
+    </StepForm>
   );
 }

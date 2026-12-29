@@ -16,14 +16,44 @@ export const INITIAL_SCREEN = {
 /** The answers of a yes or no question, as a form holds them. */
 export const ANSWER = { yes: "yes", no: "no" } as const;
 
-/** The custodians Savvy works with. */
-export const CUSTODIANS = [
+export const CUSTODIAN_IDS = ["schwab", "fidelity"] as const;
+
+/** The custodians Savvy works with, as the options of a dropdown. */
+export const CUSTODIANS: {
+  value: (typeof CUSTODIAN_IDS)[number];
+  label: string;
+}[] = [
   { value: "schwab", label: "Schwab" },
   { value: "fidelity", label: "Fidelity" },
-] as const;
+];
+
+/** The key of the onboarding in the browser's cache. */
+export const ONBOARDING_KEYS = { all: ["onboarding"] } as const;
+
+/** The limits of the details. */
+export const LIMITS = {
+  emailLength: 254,
+  textLength: 200,
+  minimumAge: 18,
+  firstYear: 1900,
+} as const;
+
+/** What a person reads under a field with a wrong value. */
+export const FIELD_MESSAGES = {
+  email: "Enter an email like name@example.com",
+  emailUsed: "This email already has an onboarding",
+  tooLong: "This text is too long",
+  date: "Enter a valid date",
+  futureDate: "The date of birth can’t be in the future",
+  tooYoung: `You must be ${LIMITS.minimumAge} or older`,
+  zipCode: "Enter a ZIP code like 10001 or 10001-1234",
+} as const;
 
 /** The texts of the stepper. */
-export const STEPPER = { label: "Onboarding steps", complete: "Complete" } as const;
+export const STEPPER = {
+  label: "Onboarding steps",
+  complete: "Complete",
+} as const;
 
 /** The texts of the buttons of a step. */
 export const STEP_ACTIONS = {
@@ -31,6 +61,22 @@ export const STEP_ACTIONS = {
   save: "Save",
   saveAndContinue: "Save and continue",
 } as const;
+
+/** The texts of the message that shows when saving fails. */
+export const SAVE_FAILED = {
+  title: "We couldn’t save",
+  description: "Your answers are still here. Check your connection and try again.",
+  tryAgain: "Try again",
+} as const;
+
+/** The texts of a page whose data didn't load. */
+export const LOAD_FAILED = {
+  description: "We couldn’t load your onboarding. What you saved is safe.",
+  tryAgain: "Try again",
+} as const;
+
+/** What a screen reader says while a step loads. */
+export const LOADING_STEP = "Loading your answers";
 
 /** The texts of the Identity form. */
 export const IDENTITY_FORM = {

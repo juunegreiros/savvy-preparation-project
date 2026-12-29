@@ -1,0 +1,32 @@
+import type { OnboardingDetails, OnboardingState } from "@/lib/onboarding/types";
+
+/** The details of an advisor who saved only an email. */
+export const EMAIL_ONLY_DETAILS: OnboardingDetails = {
+  email: "ana@example.com",
+  legalName: null,
+  dateOfBirth: null,
+  street: null,
+  city: null,
+  state: null,
+  zipCode: null,
+};
+
+/** Every detail of the Identity step. */
+export const COMPLETE_IDENTITY = {
+  email: "ana@example.com",
+  legalName: "Ana Souza",
+  dateOfBirth: "1990-05-20",
+  street: "12 Main Street",
+  city: "New York",
+  state: "NY",
+  zipCode: "10001",
+};
+
+/** A saved draft with only an email. */
+export const DRAFT_STATE: OnboardingState = {
+  details: EMAIL_ONLY_DETAILS,
+  currentStep: "identity",
+  completeSteps: [],
+  savedAt: "2026-12-28T21:14:00.000Z",
+  submittedAt: null,
+};

@@ -1,46 +1,61 @@
 "use client";
 
-import { Card, Field, Select, TextInput } from "@toraline.tech/ui";
-import { useState } from "react";
+import { Field, Select, TextInput } from "@toraline.tech/ui";
 
 import { ANSWER, CUSTODIANS, TRANSITION_FORM } from "@/lib/onboarding/constants";
-import { getStep } from "@/lib/onboarding/steps";
+import type { OnboardingState } from "@/lib/onboarding/types";
+import { transitionSchema } from "@/lib/onboarding/validation";
 
-import { StepActions } from "./step-actions";
+import { StepForm } from "./step-form";
+import { useStepForm } from "./use-step-form";
 import { YesNoQuestion } from "./yes-no-question";
 
 const CUSTODIAN_OPTIONS = [{ value: "", label: TRANSITION_FORM.chooseCustodian }, ...CUSTODIANS];
 
+const toValues = () => ({
+  isMoving: "",
+  previousFirm: "",
+  lastDay: "",
+  custodian: "",
+});
+
 /** The form of the Transition step. */
-export function TransitionForm() {
-  const [isMoving, setIsMoving] = useState("");
+export function TransitionForm({ initialState }: { initialState: OnboardingState | null }) {
+  const { control, values, errors, setValue, getFieldProps } = useStepForm({
+    stepId: "transition",
+    initialState,
+    schema: transitionSchema,
+    toValues,
+    toDetails: (values) => values,
+  });
 
   return (
-    <form className="flex flex-col gap-6" noValidate>
-      <Card variant="strong" className="flex flex-col gap-5 p-6">
-        <YesNoQuestion
-          name="isMoving"
-          question={TRANSITION_FORM.isMoving}
-          yes={TRANSITION_FORM.yes}
-          no={TRANSITION_FORM.no}
-          value={isMoving}
-          onChange={setIsMoving}
-        />
-        {isMoving === ANSWER.yes && (
-          <>
-            <Field label={TRANSITION_FORM.previousFirm}>
-              <TextInput name="previousFirm" autoComplete="organization" />
-            </Field>
-            <Field label={TRANSITION_FORM.lastDay}>
-              <TextInput name="lastDay" type="date" />
-            </Field>
-            <Field label={TRANSITION_FORM.custodian} hint={TRANSITION_FORM.custodianHint}>
-              <Select name="custodian" options={CUSTODIAN_OPTIONS} />
-            </Field>
-          </>
-        )}
-      </Card>
-      <StepActions backUrl={getStep("registration").url} nextUrl={getStep("documents").url} />
-    </form>
+    <StepForm control={control}>
+      <YesNoQuestion
+        name="isMoving"
+        question={TRANSITION_FORM.isMoving}
+        yes={TRANSITION_FORM.yes}
+        no={TRANSITION_FORM.no}
+        value={values.isMoving}
+        onChange={(answer) => setValue("isMoving", answer)}
+      />
+      {values.isMoving === ANSWER.yes && (
+        <>
+          <Field label={TRANSITION_FORM.previousFirm} error={errors.previousFirm}>
+            <TextInput autoComplete="organization" {...getFieldProps("previousFirm")} />
+          </Field>
+          <Field label={TRANSITION_FORM.lastDay} error={errors.lastDay}>
+            <TextInput type="date" {...getFieldProps("lastDay")} />
+          </Field>
+          <Field
+            label={TRANSITION_FORM.custodian}
+            hint={TRANSITION_FORM.custodianHint}
+            error={errors.custodian}
+          >
+            <Select options={CUSTODIAN_OPTIONS} {...getFieldProps("custodian")} />
+          </Field>
+        </>
+      )}
+    </StepForm>
   );
 }

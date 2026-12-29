@@ -1,0 +1,29 @@
+import { z } from "zod";
+
+import { STEP_IDS } from "./steps";
+
+/** The details of the advisor. In a draft, every detail except the email can be empty. */
+export const onboardingDetailsSchema = z.object({
+  email: z.string(),
+  legalName: z.string().nullable(),
+  dateOfBirth: z.string().nullable(),
+  street: z.string().nullable(),
+  city: z.string().nullable(),
+  state: z.string().nullable(),
+  zipCode: z.string().nullable(),
+});
+
+export type OnboardingDetails = z.infer<typeof onboardingDetailsSchema>;
+
+/** The state of an onboarding, as the API answers it and the browser shows it. */
+export const onboardingStateSchema = z.object({
+  details: onboardingDetailsSchema,
+  /** The step to open when the advisor comes back. */
+  currentStep: z.enum(STEP_IDS),
+  completeSteps: z.array(z.enum(STEP_IDS)),
+  savedAt: z.iso.datetime(),
+  /** Empty in a draft. */
+  submittedAt: z.iso.datetime().nullable(),
+});
+
+export type OnboardingState = z.infer<typeof onboardingStateSchema>;

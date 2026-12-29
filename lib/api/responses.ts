@@ -1,0 +1,51 @@
+import { z } from "zod";
+
+import { API_ERROR, type ApiErrorCode } from "./constants";
+
+/** One message for each field with a wrong value. */
+export type FieldMessages = Record<string, string>;
+
+const ERRORS: Record<ApiErrorCode, { status: number; message: string }> = {
+  [API_ERROR.invalidBody]: {
+    status: 400,
+    message: "Some values are not valid.",
+  },
+  [API_ERROR.notFound]: { status: 404, message: "There is no onboarding." },
+  [API_ERROR.emailUsed]: {
+    status: 409,
+    message: "This email already has an onboarding.",
+  },
+  [API_ERROR.alreadySubmitted]: {
+    status: 422,
+    message: "The onboarding was already submitted.",
+  },
+  [API_ERROR.unexpected]: { status: 500, message: "Something went wrong." },
+};
+
+/** The body of every error that the API answers. */
+export const apiErrorSchema = z.object({
+  error: z.object({
+    code: z.enum(API_ERROR),
+    message: z.string(),
+    fields: z.record(z.string(), z.string()).optional(),
+  }),
+});
+
+/** Answers an error, always in the same shape. */
+export function errorResponse(code: ApiErrorCode, fields?: FieldMessages): Response {
+  const { status, message } = ERRORS[code];
+  const body: z.infer<typeof apiErrorSchema> = {
+    error: { code, message, fields },
+  };
+  return Response.json(body, { status });
+}
+
+/** Runs a route. An unexpected error goes to the server log, and the answer has no detail of it. */
+export async function answer(route: () => Promise<Response>): Promise<Response> {
+  try {
+    return await route();
+  } catch (error) {
+    console.error(error);
+    return errorResponse(API_ERROR.unexpected);
+  }
+}

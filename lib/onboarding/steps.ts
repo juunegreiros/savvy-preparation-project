@@ -14,19 +14,44 @@ export type Step = {
 
 /** The five steps of the onboarding, in order. */
 export const STEPS: readonly Step[] = [
-  { id: "identity", name: "Identity", title: "Your identity", url: "/onboarding/identity" },
+  {
+    id: "identity",
+    name: "Identity",
+    title: "Your identity",
+    url: "/onboarding/identity",
+  },
   {
     id: "registration",
     name: "Registration and compliance",
     title: "Registration and compliance",
     url: "/onboarding/registration",
   },
-  { id: "transition", name: "Transition", title: "Transition", url: "/onboarding/transition" },
-  { id: "documents", name: "Documents", title: "Your documents", url: "/onboarding/documents" },
+  {
+    id: "transition",
+    name: "Transition",
+    title: "Transition",
+    url: "/onboarding/transition",
+  },
+  {
+    id: "documents",
+    name: "Documents",
+    title: "Your documents",
+    url: "/onboarding/documents",
+  },
   { id: "review", name: "Review", title: "Review", url: "/onboarding/review" },
 ];
 
 /** Returns the step with this id. */
 export function getStep(id: StepId): Step {
   return STEPS[STEP_IDS.indexOf(id)];
+}
+
+/** Returns the step before this one, or undefined for the first one. */
+export function getPreviousStep(id: StepId): Step | undefined {
+  return STEPS[STEP_IDS.indexOf(id) - 1];
+}
+
+/** Returns the step after this one, or undefined for the last one. */
+export function getNextStep(id: StepId): Step | undefined {
+  return STEPS[STEP_IDS.indexOf(id) + 1];
 }

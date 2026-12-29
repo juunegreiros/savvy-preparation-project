@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { AppHeader } from "@/components/app-header";
+import { Providers } from "@/components/providers";
 
 import { APP_TITLE } from "./constants";
 import { caslon, inter } from "./fonts";
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${inter.variable} ${caslon.variable}`}>
       <body className="bg-page text-primary font-body">
         <AppHeader />
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

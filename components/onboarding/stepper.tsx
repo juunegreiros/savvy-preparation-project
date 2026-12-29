@@ -1,18 +1,34 @@
 "use client";
 
+import { isPlainClick } from "@toraline.tech/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { MouseEvent } from "react";
 
 import { STEPPER } from "@/lib/onboarding/constants";
-import { STEPS, type Step, type StepId } from "@/lib/onboarding/steps";
+import { STEPS, type Step } from "@/lib/onboarding/steps";
+import type { OnboardingState } from "@/lib/onboarding/types";
 
-type StepperProps = {
-  completeSteps: readonly StepId[];
-};
+import { useLeaveStep } from "./step-navigation";
+import { useOnboarding, useSaveOnboarding } from "./use-onboarding";
 
 /** The five steps as links. It marks the open one and the complete ones. On a phone it is one row of numbers. */
-export function Stepper({ completeSteps }: StepperProps) {
+export function Stepper({ initialState }: { initialState: OnboardingState | null }) {
   const pathname = usePathname();
+  const state = useOnboarding(initialState);
+  const saveOnboarding = useSaveOnboarding();
+  const leaveStep = useLeaveStep();
+
+  function handleClick(event: MouseEvent, step: Step): void {
+    if (!isPlainClick(event) || step.url === pathname) return;
+    if (leaveStep.current) {
+      event.preventDefault();
+      leaveStep.current(step.id);
+    } else if (state) {
+      // A step with no form has nothing to save, except where the advisor stopped.
+      saveOnboarding.mutate({ step: step.id, details: {} });
+    }
+  }
 
   return (
     <nav aria-label={STEPPER.label}>
@@ -23,7 +39,9 @@ export function Stepper({ completeSteps }: StepperProps) {
               step={step}
               number={index + 1}
               isOpen={pathname === step.url}
-              isComplete={completeSteps.includes(step.id)}
+              isComplete={state?.completeSteps.includes(step.id) ?? false}
+              canPrefetch={state !== null}
+              onClick={(event) => handleClick(event, step)}
             />
           </li>
         ))}
@@ -37,12 +55,17 @@ type StepLinkProps = {
   number: number;
   isOpen: boolean;
   isComplete: boolean;
+  /** Before the first save, every other step answers "open Identity", and the browser would remember that answer. */
+  canPrefetch: boolean;
+  onClick: (event: MouseEvent) => void;
 };
 
-function StepLink({ step, number, isOpen, isComplete }: StepLinkProps) {
+function StepLink({ step, number, isOpen, isComplete, canPrefetch, onClick }: StepLinkProps) {
   return (
     <Link
       href={step.url}
+      prefetch={canPrefetch ? undefined : false}
+      onClick={onClick}
       aria-current={isOpen ? "step" : undefined}
       data-complete={isComplete}
       className="group text-secondary hover:bg-muted aria-[current=step]:bg-selected aria-[current=step]:text-primary data-[complete=true]:text-success focus-visible:outline-focus flex items-center gap-3 rounded-md p-2.5 text-sm font-medium focus-visible:outline-2"
