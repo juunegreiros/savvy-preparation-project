@@ -3,7 +3,8 @@
 import { ButtonLink, Card } from "@toraline.tech/ui";
 import Link from "next/link";
 
-import { FIRST_STEP_URL, INITIAL_SCREEN } from "@/lib/onboarding/constants";
+import { INITIAL_SCREEN } from "@/lib/onboarding/constants";
+import { getStep } from "@/lib/onboarding/steps";
 
 /** What a new advisor sees first: what the onboarding is, what to have ready, and how to start. */
 export function InitialScreen() {
@@ -19,7 +20,7 @@ export function InitialScreen() {
           ))}
         </ul>
       </Card>
-      <ButtonLink linkComponent={Link} href={FIRST_STEP_URL}>
+      <ButtonLink linkComponent={Link} href={getStep("identity").url}>
         {INITIAL_SCREEN.signUp}
       </ButtonLink>
     </main>
