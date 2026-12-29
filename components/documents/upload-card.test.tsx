@@ -18,6 +18,7 @@ const UPLOADED: DocumentState = {
   file: { id: OLD_ID, fileName: "old.pdf" },
   issueCode: null,
   missingStep: null,
+  statusChangedAt: "2026-12-28T21:14:00.000Z",
 };
 const NEW_FILE = new File(["%PDF-1.7 new"], "new.pdf", { type: "application/pdf" });
 

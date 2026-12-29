@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 
 import { InitialScreen } from "@/components/onboarding/initial-screen";
-import { continueOnboarding } from "@/lib/onboarding/gate";
+import { PAGES } from "@/lib/onboarding/constants";
+import { openPage } from "@/lib/onboarding/gate";
 
-/** The initial screen, or the step where the advisor stopped. */
+/** The initial screen. With an onboarding, it opens the step where the advisor stopped, or Home. */
 export default function Home() {
   return (
     <Suspense>
@@ -13,6 +14,6 @@ export default function Home() {
 }
 
 async function Start() {
-  await continueOnboarding();
+  await openPage(PAGES.start);
   return <InitialScreen />;
 }

@@ -15,6 +15,7 @@ export const LIST_COLUMNS = {
   fileName: documents.fileName,
   issueCode: documents.issueCode,
   createdAt: documents.createdAt,
+  statusChangedAt: documents.statusChangedAt,
 };
 
 export type DocumentRecord = Pick<typeof documents.$inferSelect, keyof typeof LIST_COLUMNS>;

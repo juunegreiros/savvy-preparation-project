@@ -1,4 +1,4 @@
-import { DOCUMENT_TYPES } from "../documents/constants";
+import { DOCUMENT_TYPES, type DocumentStatus } from "../documents/constants";
 
 /** The texts of the initial screen. */
 export const INITIAL_SCREEN = {
@@ -141,8 +141,51 @@ export const REVIEW = {
   getMissingCount: (count: number) => `${count} missing`,
 } as const;
 
-/** The addresses of the pages after the submit. */
-export const PAGES = { home: "/home" } as const;
+/** The addresses of the pages that are not a step. Home and Documents open only after the submit. */
+export const PAGES = { start: "/", home: "/home", documents: "/documents" } as const;
+
+export const ONBOARDING_STATUSES = ["draft", "in_review", "action_needed", "complete"] as const;
+
+export type OnboardingStatus = (typeof ONBOARDING_STATUSES)[number];
+
+/** What a person reads for each status. */
+export const ONBOARDING_STATUS_LABELS: Record<OnboardingStatus, string> = {
+  draft: "Draft",
+  in_review: "In review",
+  action_needed: "Action needed",
+  complete: "Complete",
+};
+
+/** The links in the bar at the top, after the submit. */
+export const NAVIGATION = { label: "Pages", home: "Home", documents: "Documents" } as const;
+
+/** The texts of Home. */
+export const HOME = {
+  loading: "Loading your onboarding",
+  title: "Onboarding status",
+  submitted: "Submitted",
+  lastUpdate: "Last update",
+  fix: "Fix",
+  documentMissing: "We don’t have this document yet.",
+  getGreeting: (firstName: string) => `Hello, ${firstName}`,
+} as const;
+
+/** What Home says under the status. */
+export function getStatusText(status: OnboardingStatus, problemCount: number): string {
+  if (status === "complete") return "All your documents are done.";
+  if (status !== "action_needed") return "We are checking your documents. Nothing to do for now.";
+  return problemCount === 1 ? "1 document needs a fix." : `${problemCount} documents need a fix.`;
+}
+
+/** What happened to a document, after its name. */
+export const DOCUMENT_UPDATES: Record<DocumentStatus, string> = {
+  needed: "is needed",
+  uploaded: "was uploaded",
+  checking: "is being checked",
+  needs_fix: "needs a fix",
+  verified: "was verified",
+  signed: "was signed",
+};
 
 /** How long the success message stays before it opens Home by itself. */
 export const OPEN_HOME_AFTER_MILLISECONDS = 5000;

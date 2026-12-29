@@ -37,10 +37,11 @@ export function getDocumentStates(
     const current = findCurrentDocument(records, type);
     const issueCode = current?.issueCode ?? null;
     const missingStep = getMissingStep(type, details);
+    const statusChangedAt = current?.statusChangedAt.toISOString() ?? null;
     if (!current || issueCode === DETAILS_CHANGED) {
-      return { type, status: "needed", file: null, issueCode, missingStep };
+      return { type, status: "needed", file: null, issueCode, missingStep, statusChangedAt };
     }
     const { id, fileName, status } = current;
-    return { type, status, file: { id, fileName }, issueCode, missingStep };
+    return { type, status, file: { id, fileName }, issueCode, missingStep, statusChangedAt };
   });
 }

@@ -2,6 +2,12 @@
 
 Newest first: the date, the choice, the reason, and what was not chosen.
 
+## 2026-12-29 - One function decides which pages open
+
+- **Choice:** `findRedirect` in `lib/onboarding/gate.ts` knows the pages that open with no onboarding, in a draft and after the submit. Every page asks it on the server. With no onboarding, every page except Identity opens the initial screen.
+- **In the browser:** Next.js keeps the last pages, and another tab can have an old step open. `components/onboarding/open-home-after-submit.tsx` opens Home when the browser learns that the onboarding was submitted.
+- **Not chosen:** `proxy.ts`. It would read the database before every request, also for the pages that don't need it.
+
 ## 2026-12-29 - The submit locks the onboarding, and the check runs after the answer
 
 - **Choice:** the submit reads, checks and writes everything in one transaction, with the rows of the advisor locked (`submit` in `lib/onboarding/repository.ts`). The check of each file starts with `after()` from Next.js (`lib/verification/service.ts`), and saves its answer only when the document is still Checking.

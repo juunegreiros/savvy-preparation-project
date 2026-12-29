@@ -19,6 +19,7 @@ const DOCUMENT = {
   fileName: "id.pdf",
   issueCode: null,
   createdAt: new Date(),
+  statusChangedAt: new Date(),
 } as const;
 
 beforeEach(() => {

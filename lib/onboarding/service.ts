@@ -14,6 +14,7 @@ import {
   type OnboardingRecord,
 } from "./repository";
 import { getCompleteSteps } from "./rules";
+import { getLastUpdate, getOnboardingStatus } from "./status";
 import type { MissingItem, OnboardingDetails, OnboardingState } from "./types";
 import type { CreateOnboardingInput, UpdateOnboardingInput } from "./validation";
 
@@ -60,6 +61,8 @@ async function readState(record: OnboardingRecord): Promise<OnboardingState> {
     documents,
     savedAt: record.savedAt.toISOString(),
     submittedAt: record.submittedAt?.toISOString() ?? null,
+    status: getOnboardingStatus(record.submittedAt, documents),
+    lastUpdate: getLastUpdate(record.submittedAt, documents),
   };
 }
 

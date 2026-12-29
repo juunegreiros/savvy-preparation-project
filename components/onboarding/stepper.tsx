@@ -59,7 +59,7 @@ type StepLinkProps = {
   isOpen: boolean;
   isComplete: boolean;
   missingCount: number;
-  /** Before the first save, every other step answers "open Identity", and the browser would remember that answer. */
+  /** Before the first save, every other step opens the initial screen, and the browser would remember that answer. */
   canPrefetch: boolean;
   onClick: (event: MouseEvent) => void;
 };

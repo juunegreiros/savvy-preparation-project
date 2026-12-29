@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { documentStateSchema } from "@/lib/documents/types";
 
-import { CUSTODIAN_IDS, MISSING_NAMES } from "./constants";
+import { CUSTODIAN_IDS, MISSING_NAMES, ONBOARDING_STATUSES } from "./constants";
 import { STEP_IDS } from "./steps";
 
 /** The details of the advisor. In a draft, every detail except the email can be empty. */
@@ -32,6 +32,14 @@ const missingItemSchema = z.object({ step: z.enum(STEP_IDS), name: z.enum(MISSIN
 
 export type MissingItem = z.infer<typeof missingItemSchema>;
 
+/** The last thing that happened after the submit. With no document, it is the submit itself. */
+const lastUpdateSchema = z.object({
+  at: z.iso.datetime(),
+  document: documentStateSchema.pick({ type: true, status: true }).nullable(),
+});
+
+export type LastUpdate = z.infer<typeof lastUpdateSchema>;
+
 /** The state of an onboarding, as the API answers it and the browser shows it. */
 export const onboardingStateSchema = z.object({
   details: onboardingDetailsSchema,
@@ -45,6 +53,9 @@ export const onboardingStateSchema = z.object({
   savedAt: z.iso.datetime(),
   /** Empty in a draft. */
   submittedAt: z.iso.datetime().nullable(),
+  status: z.enum(ONBOARDING_STATUSES),
+  /** Empty in a draft. */
+  lastUpdate: lastUpdateSchema.nullable(),
 });
 
 export type OnboardingState = z.infer<typeof onboardingStateSchema>;

@@ -52,6 +52,8 @@ export const DRAFT_STATE: OnboardingState = {
   documents: getDocumentStates(EMAIL_ONLY_DETAILS, []),
   savedAt: "2026-12-28T21:14:00.000Z",
   submittedAt: null,
+  status: "draft",
+  lastUpdate: null,
 };
 
 /** A saved draft with these details, and none of its documents yet. */

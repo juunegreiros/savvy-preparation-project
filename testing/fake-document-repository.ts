@@ -1,6 +1,7 @@
 import type { DocumentRecord, DocumentRepository, NewDocument } from "@/lib/documents/repository";
 
-type SavedDocument = NewDocument & Pick<DocumentRecord, "id" | "issueCode" | "createdAt">;
+type SavedDocument = NewDocument & 
+  Pick<DocumentRecord, "id" | "issueCode" | "createdAt" | "statusChangedAt">;
 
 /** The saved documents of a test, oldest first. */
 export const savedDocuments: SavedDocument[] = [];
@@ -12,7 +13,13 @@ export const documentRepository: DocumentRepository = {
   add: async (document) => {
     // Each one is newer than the one before, also in the same millisecond.
     const createdAt = new Date(Date.now() + savedDocuments.length);
-    savedDocuments.push({ ...document, id: crypto.randomUUID(), issueCode: null, createdAt });
+    savedDocuments.push({
+      ...document,
+      id: crypto.randomUUID(),
+      issueCode: null,
+      createdAt,
+      statusChangedAt: createdAt,
+    });
   },
 
   findFile: async (advisorId, documentId) =>
