@@ -1,13 +1,8 @@
 import { API_ERROR } from "@/lib/api/constants";
-import { answer, errorResponse, type FieldMessages } from "@/lib/api/responses";
-import { MISSING_TEXTS } from "@/lib/onboarding/constants";
+import { answer, errorResponse } from "@/lib/api/responses";
+import { getMissingMessages } from "@/lib/onboarding/missing";
 import { submitOnboarding } from "@/lib/onboarding/service";
 import { readAdvisorId } from "@/lib/onboarding/session";
-import type { MissingItem } from "@/lib/onboarding/types";
-
-function getMessages(missing: MissingItem[]): FieldMessages {
-  return Object.fromEntries(missing.map(({ name }) => [name, MISSING_TEXTS[name]]));
-}
 
 /** Submits the onboarding of this browser. */
 export function POST() {
@@ -18,6 +13,6 @@ export function POST() {
     const result = await submitOnboarding(advisorId);
     if (result.ok) return Response.json(result.state);
     if (result.error === API_ERROR.notFound) return errorResponse(result.error);
-    return errorResponse(result.error, getMessages(result.missing));
+    return errorResponse(result.error, getMissingMessages(result.missing));
   });
 }

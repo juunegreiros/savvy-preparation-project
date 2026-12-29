@@ -15,10 +15,16 @@ const OLD_ID = "6f1f3a4e-6c0e-4b43-9d53-2f0d3c1b7a10";
 const UPLOADED: DocumentState = {
   type: "photo_id",
   status: "uploaded",
-  file: { id: OLD_ID, fileName: "old.pdf", createdAt: "2026-12-28T21:14:00.000Z" },
+  file: {
+    id: OLD_ID,
+    fileName: "old.pdf",
+    createdAt: "2026-12-28T21:14:00.000Z",
+    signedName: null,
+  },
   issueCode: null,
   missingStep: null,
   statusChangedAt: "2026-12-28T21:14:00.000Z",
+  canCheckAgain: false,
 };
 const NEW_FILE = new File(["%PDF-1.7 new"], "new.pdf", { type: "application/pdf" });
 

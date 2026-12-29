@@ -12,6 +12,7 @@ import {
 } from "@toraline.tech/ui";
 import Link from "next/link";
 
+import { OpenDocument } from "@/components/document-detail/open-document";
 import { useOnboardingQuery } from "@/components/onboarding/use-onboarding";
 import { useBrowserText } from "@/components/use-browser-text";
 import { DOCUMENT_LIST, DOCUMENT_STATUS_LABELS, DOCUMENTS } from "@/lib/documents/constants";
@@ -24,7 +25,7 @@ import type { OnboardingState } from "@/lib/onboarding/types";
 /** Keeps the height of the line until the browser writes its text. */
 const EMPTY_LINE = "\u00a0";
 
-/** Every needed document, under its category. When reading again fails, it says so and keeps the last documents that it knows. */
+/** Every needed document, under its category, and the one that is open. When reading again fails, it says so and keeps the last documents that it knows. */
 export function DocumentList({ initialState }: { initialState: OnboardingState | null }) {
   const { data: state, isError, refetch } = useOnboardingQuery(initialState);
 
@@ -39,7 +40,12 @@ export function DocumentList({ initialState }: { initialState: OnboardingState |
           {DOCUMENT_LIST.filesAreSafe}
         </StateMessage>
       )}
-      {state && <Categories documents={state.documents} />}
+      {state && (
+        <>
+          <Categories documents={state.documents} />
+          <OpenDocument state={state} />
+        </>
+      )}
     </>
   );
 }

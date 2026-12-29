@@ -15,6 +15,7 @@ function createRecord(status: DocumentRecord["status"], day: number): DocumentRe
     status,
     fileName: "id.pdf",
     issueCode: null,
+    signedName: null,
     createdAt: new Date(2026, 11, day),
     statusChangedAt: new Date(2026, 11, day),
   };

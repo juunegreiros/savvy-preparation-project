@@ -78,7 +78,12 @@ describe("when an older answer arrives last", () => {
         ? {
             ...document,
             status: "uploaded" as const,
-            file: { id: crypto.randomUUID(), fileName: "file.pdf", createdAt: "2026-12-28T21:14:00.000Z" },
+            file: {
+              id: crypto.randomUUID(),
+              fileName: "file.pdf",
+              createdAt: "2026-12-28T21:14:00.000Z",
+              signedName: null,
+            },
           }
         : document,
     );

@@ -30,7 +30,8 @@ const FORM_DETAILS: Record<FormType, StepDetails[]> = {
   ],
 };
 
-function isForm(type: DocumentType): type is FormType {
+/** Says if a document is a form that the app makes. The others are files that the advisor uploads. */
+export function isForm(type: DocumentType): type is FormType {
   return FORM_TYPES.some((formType) => formType === type);
 }
 

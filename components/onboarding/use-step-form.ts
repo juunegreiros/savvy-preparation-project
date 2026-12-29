@@ -14,6 +14,14 @@ import { useOnboarding, useSaveOnboarding } from "./use-onboarding";
 /** The values of a form, as its fields hold them. */
 export type FormValues = Record<string, string>;
 
+/** The props of one text field, date field or dropdown. */
+export type FieldProps = {
+  name: string;
+  value: string;
+  onChange: (event: { target: { value: string } }) => void;
+  onBlur: () => void;
+};
+
 type StepFormOptions<Values extends FormValues> = {
   stepId: StepId;
   initialState: OnboardingState | null;
@@ -23,6 +31,8 @@ type StepFormOptions<Values extends FormValues> = {
   toValues: (state: OnboardingState | null) => Values;
   /** Turns the values of the form into the details to save. */
   toDetails: (values: Values) => Record<string, unknown>;
+  /** Called after a save that worked. */
+  onSaved?: () => void;
 };
 
 /** What the parts of a step's form need. */
@@ -81,6 +91,7 @@ export function useStepForm<Values extends FormValues>({
   schema,
   toValues,
   toDetails,
+  onSaved,
 }: StepFormOptions<Values>) {
   const router = useRouter();
   const state = useOnboarding(initialState);
@@ -127,6 +138,7 @@ export function useStepForm<Values extends FormValues>({
         details: toDetails(values),
       });
       setFailedTarget(null);
+      onSaved?.();
       if (target !== stepId) router.push(getStep(target).url);
     } catch (error) {
       if (error instanceof RefusedValuesError) {
@@ -151,12 +163,11 @@ export function useStepForm<Values extends FormValues>({
     closeMessage: () => setFailedTarget(null),
   };
 
-  /** The props of one text field, date field or dropdown. */
-  function getFieldProps(name: keyof Values & string) {
+  function getFieldProps(name: keyof Values & string): FieldProps {
     return {
       name,
       value: values[name],
-      onChange: (event: { target: { value: string } }) => setValue(name, event.target.value),
+      onChange: (event) => setValue(name, event.target.value),
       onBlur: () => {
         // An empty field is not a mistake while the person is still filling in the form.
         if (values[name] !== "" || name in getUnfinishedDates(formRef.current)) checkField(name);

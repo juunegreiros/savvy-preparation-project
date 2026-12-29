@@ -1,3 +1,4 @@
+import { DETAILS_CHANGED } from "@/lib/documents/constants";
 import type { OnboardingRecord, OnboardingRepository } from "@/lib/onboarding/repository";
 
 import { savedDocuments } from "./fake-document-repository";
@@ -24,8 +25,18 @@ export class EmailUsedError extends Error {}
 export class AlreadySubmittedError extends Error {}
 
 /** What the routes of the documents and of the submit need. */
-export const onboardingRepository: Pick<OnboardingRepository, "find" | "submit"> = {
+export const onboardingRepository: Pick<OnboardingRepository, "find" | "correct" | "submit"> = {
   find: async (advisorId) => savedOnboardings.get(advisorId) ?? null,
+
+  correct: async (advisorId, { details, formsToSignAgain }) => {
+    const onboarding = { ...savedOnboardings.get(advisorId)!, details };
+    savedOnboardings.set(advisorId, onboarding);
+    savedDocuments
+      .filter((document) => document.advisorId === advisorId && document.status === "signed")
+      .filter(({ type }) => formsToSignAgain.some((form) => form === type))
+      .forEach((document) => Object.assign(document, { issueCode: DETAILS_CHANGED }));
+    return onboarding;
+  },
 
   submit: async (advisorId, findDocumentsToCheck) => {
     const onboarding = savedOnboardings.get(advisorId);

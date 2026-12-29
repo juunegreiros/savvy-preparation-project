@@ -7,6 +7,11 @@ import { renderWithQueryClient } from "@/testing/render-with-query-client";
 
 import { DocumentList } from "./document-list";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 const LONGER_THAN_EVERY_RETRY = 30_000;
 const fetchMock = vi.fn<typeof fetch>();
 

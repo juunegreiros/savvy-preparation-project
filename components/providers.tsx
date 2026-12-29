@@ -3,9 +3,17 @@
 import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
-import { API_ERROR } from "@/lib/api/constants";
+import { API_ERROR, type ApiErrorCode } from "@/lib/api/constants";
 import { RefusedSaveError } from "@/lib/onboarding/client";
 import { ONBOARDING_KEYS } from "@/lib/onboarding/constants";
+
+/** Another tab changed the onboarding first, so this page shows an old state. */
+const OLD_STATE_ERRORS: ApiErrorCode[] = [
+  API_ERROR.alreadySubmitted,
+  API_ERROR.alreadySigned,
+  API_ERROR.documentNotOpen,
+  API_ERROR.checkRunning,
+];
 
 const ONE_MINUTE_IN_MILLISECONDS = 60_000;
 
@@ -13,8 +21,8 @@ function createQueryClient(): QueryClient {
   const queryClient = new QueryClient({
     mutationCache: new MutationCache({
       onError: (error) => {
-        // Another tab submitted. With the new state, the open step goes to Home.
-        if (error instanceof RefusedSaveError && error.code === API_ERROR.alreadySubmitted) {
+        // With the new state, the page shows what is true now. After a submit, an open step goes to Home.
+        if (error instanceof RefusedSaveError && OLD_STATE_ERRORS.includes(error.code)) {
           queryClient.invalidateQueries({ queryKey: ONBOARDING_KEYS.all });
         }
       },

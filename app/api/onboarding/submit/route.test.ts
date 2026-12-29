@@ -18,7 +18,7 @@ vi.mock("@/lib/documents/repository", () => import("@/testing/fake-document-repo
 
 let advisorId: string;
 
-function addDocument(type: DocumentType, status: "uploaded" | "signed"): Promise<void> {
+function addDocument(type: DocumentType, status: "uploaded" | "signed"): Promise<string> {
   const file = Buffer.from("%PDF");
   return documentRepository.add({ advisorId, type, status, file, fileName: `${type}.pdf` });
 }

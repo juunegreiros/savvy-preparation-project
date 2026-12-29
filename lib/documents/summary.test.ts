@@ -8,7 +8,7 @@ import { getDocumentSummary } from "./summary";
 // With no "Z", these are times in the time zone of the computer that runs the test.
 const YESTERDAY = new Date("2026-12-27T21:10:00").toISOString();
 const TODAY = new Date("2026-12-28T21:30:00").toISOString();
-const FILE = { id: "file-1", fileName: "id.pdf", createdAt: YESTERDAY };
+const FILE = { id: "file-1", fileName: "id.pdf", createdAt: YESTERDAY, signedName: null };
 const DOCUMENT = { file: FILE, issueCode: null, statusChangedAt: TODAY };
 
 beforeEach(() => {

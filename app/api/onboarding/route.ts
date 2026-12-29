@@ -3,11 +3,16 @@ import { getFieldMessages } from "@/lib/api/field-messages";
 import { parseBody } from "@/lib/api/parse-body";
 import { answer, errorResponse } from "@/lib/api/responses";
 import { FIELD_MESSAGES } from "@/lib/onboarding/constants";
+import { getMissingMessages } from "@/lib/onboarding/missing";
 import { createOnboarding, updateOnboarding, type SaveResult } from "@/lib/onboarding/service";
 import { getCurrentOnboarding, readAdvisorId, rememberAdvisor } from "@/lib/onboarding/session";
 import { createOnboardingSchema, updateOnboardingSchema } from "@/lib/onboarding/validation";
 
-function refuse({ error }: Extract<SaveResult, { ok: false }>): Response {
+function refuse(refusal: Extract<SaveResult, { ok: false }>): Response {
+  const { error } = refusal;
+  if (error === API_ERROR.incomplete) {
+    return errorResponse(error, getMissingMessages(refusal.missing));
+  }
   const fields = error === API_ERROR.emailUsed ? { email: FIELD_MESSAGES.emailUsed } : undefined;
   return errorResponse(error, fields);
 }

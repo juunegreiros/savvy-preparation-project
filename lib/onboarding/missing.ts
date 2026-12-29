@@ -1,5 +1,6 @@
 import type { DocumentState } from "@/lib/documents/types";
 
+import { MISSING_TEXTS } from "./constants";
 import type { StepId } from "./steps";
 import type { MissingItem, OnboardingDetails } from "./types";
 
@@ -43,4 +44,9 @@ export function getMissing(details: OnboardingDetails, documents: DocumentState[
     .filter(({ status }) => status === "needed")
     .map(({ type }): MissingItem => ({ step: "documents", name: type }));
   return [...missingDetails, ...missingDocuments];
+}
+
+/** Returns what the advisor has to do for each missing thing, by its name. */
+export function getMissingMessages(missing: MissingItem[]): Record<string, string> {
+  return Object.fromEntries(missing.map(({ name }) => [name, MISSING_TEXTS[name]]));
 }

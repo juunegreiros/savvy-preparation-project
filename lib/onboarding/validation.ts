@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { CUSTODIAN_IDS, FIELD_MESSAGES, LIMITS } from "./constants";
+import { CUSTODIAN_IDS, FIELD_MESSAGES, LIMITS, MISSING_TEXTS } from "./constants";
 import { STEP_IDS } from "./steps";
 
 /** Writes a day as the browser's date field does: 2026-12-28. */
@@ -53,15 +53,17 @@ export const identitySchema = z.object({
   ),
 });
 
+const crdNumber = optionalDetail(
+  z
+    .string()
+    .trim()
+    .regex(/^\d+$/, FIELD_MESSAGES.crdNumber)
+    .max(LIMITS.crdNumberLength, FIELD_MESSAGES.tooLong),
+);
+
 /** The rules of the Registration and compliance step. */
 export const registrationSchema = z.object({
-  crdNumber: optionalDetail(
-    z
-      .string()
-      .trim()
-      .regex(/^\d+$/, FIELD_MESSAGES.crdNumber)
-      .max(LIMITS.crdNumberLength, FIELD_MESSAGES.tooLong),
-  ),
+  crdNumber,
   hasOutsideActivities: z.boolean().nullable(),
   outsideActivities: optionalDetail(shortText),
 });
@@ -72,6 +74,22 @@ export const transitionSchema = z.object({
   previousFirm: optionalDetail(shortText),
   lastDay: optionalDetail(day),
   custodian: optionalDetail(z.enum(CUSTODIAN_IDS)),
+});
+
+/** After the submit, a required detail can't be empty any more. */
+function requiredDetail<Schema extends z.ZodType>(schema: Schema, message: string) {
+  return schema.refine((value) => value !== null, message);
+}
+
+/** The rules of a correction after the submit. */
+export const correctionSchema = z.object({
+  legalName: requiredDetail(identitySchema.shape.legalName, MISSING_TEXTS.legalName),
+  dateOfBirth: requiredDetail(identitySchema.shape.dateOfBirth, MISSING_TEXTS.dateOfBirth),
+  street: requiredDetail(identitySchema.shape.street, MISSING_TEXTS.street),
+  city: requiredDetail(identitySchema.shape.city, MISSING_TEXTS.city),
+  state: requiredDetail(identitySchema.shape.state, MISSING_TEXTS.state),
+  zipCode: requiredDetail(identitySchema.shape.zipCode, MISSING_TEXTS.zipCode),
+  crdNumber,
 });
 
 /** The body of the first save. It needs an email. */

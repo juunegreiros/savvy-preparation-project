@@ -3,21 +3,19 @@
 import { ButtonLink, Card, StateMessage, StatusBadge } from "@toraline.tech/ui";
 import Link from "next/link";
 
-import { useBrowserText } from "@/components/use-browser-text";
-import { DOCUMENT_STATUS_LABELS, DOCUMENTS, NOTHING_SAVED } from "@/lib/documents/constants";
+import { Moment } from "@/components/moment";
+import { DOCUMENT_STATUS_LABELS, DOCUMENTS } from "@/lib/documents/constants";
+import { getDocumentProblem } from "@/lib/documents/problem";
 import type { DocumentState } from "@/lib/documents/types";
 import {
   DOCUMENT_UPDATES,
   getDocumentUrl,
   getStatusText,
   HOME,
-  MISSING_TEXTS,
   ONBOARDING_STATUS_LABELS,
 } from "@/lib/onboarding/constants";
 import { needsAction } from "@/lib/onboarding/status";
 import type { LastUpdate, OnboardingState } from "@/lib/onboarding/types";
-import { formatMoment } from "@/lib/time";
-import { ISSUES } from "@/lib/verification/issues";
 
 type StatusCardProps = {
   state: OnboardingState;
@@ -63,9 +61,7 @@ export function StatusCard({
 
 function Problem({ document: { type, status, issueCode } }: { document: DocumentState }) {
   const { name } = DOCUMENTS[type];
-  const { message, fix } = issueCode
-    ? ISSUES[issueCode]
-    : { message: NOTHING_SAVED, fix: `${MISSING_TEXTS[type]}.` };
+  const { message, fix } = getDocumentProblem(type, issueCode);
 
   return (
     <StateMessage
@@ -102,9 +98,4 @@ function LastUpdateText({ lastUpdate: { at, document } }: { lastUpdate: LastUpda
       <Moment at={at} />. {event}
     </>
   );
-}
-
-function Moment({ at }: { at: string }) {
-  const text = useBrowserText(() => formatMoment(new Date(at)));
-  return <time dateTime={at}>{text}</time>;
 }

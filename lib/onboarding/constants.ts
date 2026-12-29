@@ -37,6 +37,17 @@ export function getCustodianName(id: (typeof CUSTODIAN_IDS)[number]): string {
 /** The key of the onboarding in the browser's cache. */
 export const ONBOARDING_KEYS = { all: ["onboarding"] } as const;
 
+/** The details that the advisor can still correct after the submit. */
+export const CORRECTABLE_DETAILS = [
+  "legalName",
+  "dateOfBirth",
+  "street",
+  "city",
+  "state",
+  "zipCode",
+  "crdNumber",
+] as const;
+
 /** The limits of the details. */
 export const LIMITS = {
   emailLength: 254,

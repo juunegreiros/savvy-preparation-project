@@ -1,7 +1,7 @@
 import type { DocumentRecord, DocumentRepository, NewDocument } from "@/lib/documents/repository";
 
-type SavedDocument = NewDocument & 
-  Pick<DocumentRecord, "id" | "issueCode" | "createdAt" | "statusChangedAt">;
+type SavedDocument = NewDocument &
+  Pick<DocumentRecord, keyof DocumentRecord>;
 
 /** The saved documents of a test, oldest first. */
 export const savedDocuments: SavedDocument[] = [];
@@ -13,13 +13,16 @@ export const documentRepository: DocumentRepository = {
   add: async (document) => {
     // Each one is newer than the one before, also in the same millisecond.
     const createdAt = new Date(Date.now() + savedDocuments.length);
+    const id = crypto.randomUUID();
     savedDocuments.push({
+      signedName: null,
       ...document,
-      id: crypto.randomUUID(),
+      id,
       issueCode: null,
       createdAt,
       statusChangedAt: createdAt,
     });
+    return id;
   },
 
   findFile: async (advisorId, documentId) =>
@@ -30,5 +33,16 @@ export const documentRepository: DocumentRepository = {
     const document = savedDocuments.find(({ id }) => id === documentId);
     if (document?.status !== "checking") return;
     Object.assign(document, { status: issueCode ? "needs_fix" : "verified", issueCode });
+  },
+
+  restartCheck: async ({ advisorId, documentId, startedBefore }) => {
+    const document = savedDocuments.find(({ id }) => id === documentId);
+    const canRestart =
+      document?.advisorId === advisorId &&
+      document.status === "checking" &&
+      document.statusChangedAt <= startedBefore;
+    if (!canRestart) return null;
+    document.statusChangedAt = new Date();
+    return document;
   },
 };
