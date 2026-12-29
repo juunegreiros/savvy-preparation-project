@@ -2,9 +2,12 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { API_ERROR } from "@/lib/api/constants";
+import { errorResponse } from "@/lib/api/responses";
 import {
   FIELD_MESSAGES,
   IDENTITY_FORM,
+  PAGE_OUTDATED,
   SAVE_FAILED,
   STEP_ACTIONS,
 } from "@/lib/onboarding/constants";
@@ -65,4 +68,18 @@ it("shows a wrong value under its field, and sends nothing", async () => {
   expect(getEmail()).toHaveAccessibleDescription(FIELD_MESSAGES.email);
   expect(getEmail()).toHaveFocus();
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("offers Reload, and not Try again, when another tab already did the first save", async () => {
+  const user = userEvent.setup();
+  renderWithQueryClient(<IdentityForm initialState={null} />);
+
+  await user.type(getEmail(), "other@example.com");
+  fetchMock.mockResolvedValueOnce(errorResponse(API_ERROR.alreadyStarted));
+  await user.click(getButton(STEP_ACTIONS.save));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(PAGE_OUTDATED.title);
+  expect(getButton(PAGE_OUTDATED.reload)).toBeVisible();
+  expect(getEmail()).toHaveValue("other@example.com");
+  expect(screen.queryByRole("button", { name: SAVE_FAILED.tryAgain })).not.toBeInTheDocument();
 });

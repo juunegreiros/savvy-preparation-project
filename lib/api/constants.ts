@@ -2,6 +2,7 @@
 export const API_ERROR = {
   invalidBody: "INVALID_BODY",
   notFound: "NOT_FOUND",
+  alreadyStarted: "ALREADY_STARTED",
   emailUsed: "EMAIL_USED",
   alreadySubmitted: "ALREADY_SUBMITTED",
   unexpected: "UNEXPECTED",

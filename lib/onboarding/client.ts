@@ -1,3 +1,4 @@
+import { API_ERROR } from "@/lib/api/constants";
 import { apiErrorSchema, type FieldMessages } from "@/lib/api/responses";
 
 import type { StepId } from "./steps";
@@ -19,6 +20,9 @@ export class RefusedValuesError extends Error {
     super("The server refused some values.");
   }
 }
+
+/** Another tab already did the first save, so this page is older than the saved data. Only a reload helps. */
+export class OutdatedPageError extends Error {}
 
 /** Reads the onboarding of this browser, or null when there is none. */
 export async function fetchOnboarding(): Promise<OnboardingState | null> {
@@ -45,6 +49,7 @@ async function sendOnboarding(
 
   const { error } = apiErrorSchema.parse(body);
   if (error.fields) throw new RefusedValuesError(error.fields);
+  if (error.code === API_ERROR.alreadyStarted) throw new OutdatedPageError(error.message);
   throw new Error(error.message);
 }
 

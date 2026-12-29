@@ -11,6 +11,10 @@ const ERRORS: Record<ApiErrorCode, { status: number; message: string }> = {
     message: "Some values are not valid.",
   },
   [API_ERROR.notFound]: { status: 404, message: "There is no onboarding." },
+  [API_ERROR.alreadyStarted]: {
+    status: 409,
+    message: "This browser already has an onboarding.",
+  },
   [API_ERROR.emailUsed]: {
     status: 409,
     message: "This email already has an onboarding.",

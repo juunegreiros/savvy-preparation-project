@@ -32,6 +32,9 @@ export function POST(request: Request) {
     const body = await parseBody(request, createOnboardingSchema);
     if (!body.success) return errorResponse(API_ERROR.invalidBody, getFieldMessages(body.error));
 
+    // A tab that was opened before the first save would replace the onboarding of this browser.
+    if (await getCurrentOnboarding()) return errorResponse(API_ERROR.alreadyStarted);
+
     const result = await createOnboarding(body.data);
     if (!result.ok) return refuse(result);
 

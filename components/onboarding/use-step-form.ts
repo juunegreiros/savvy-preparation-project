@@ -4,7 +4,7 @@ import type { z } from "zod";
 
 import { getFieldMessages } from "@/lib/api/field-messages";
 import type { FieldMessages } from "@/lib/api/responses";
-import { RefusedValuesError } from "@/lib/onboarding/client";
+import { OutdatedPageError, RefusedValuesError } from "@/lib/onboarding/client";
 import { FIELD_MESSAGES } from "@/lib/onboarding/constants";
 import { getStep, type StepId } from "@/lib/onboarding/steps";
 import type { OnboardingState } from "@/lib/onboarding/types";
@@ -33,6 +33,8 @@ export type StepFormControl = {
   /** The step that opens when the running save ends, or null when nothing is being saved. */
   savingTarget: StepId | null;
   hasSaveFailed: boolean;
+  /** The save failed, and trying again can't help. */
+  isPageOutdated: boolean;
   /** Saves, and opens this step. With the id of the open step, it only saves. */
   save: (target: StepId) => void;
   tryAgain: () => void;
@@ -75,6 +77,7 @@ export function useStepForm<Values extends FormValues>({
   const [values, setValues] = useState(() => toValues(state));
   const [errors, setErrors] = useState<FieldMessages>({});
   const [failedTarget, setFailedTarget] = useState<StepId | null>(null);
+  const [isPageOutdated, setIsPageOutdated] = useState(false);
 
   function findErrors(): FieldMessages {
     const result = schema.safeParse(toDetails(values));
@@ -119,6 +122,7 @@ export function useStepForm<Values extends FormValues>({
         showErrors(error.fields);
       } else {
         setFailedTarget(target);
+        setIsPageOutdated(error instanceof OutdatedPageError);
       }
     }
   }
@@ -129,6 +133,7 @@ export function useStepForm<Values extends FormValues>({
     formRef,
     savingTarget: saveOnboarding.isPending ? saveOnboarding.variables.step : null,
     hasSaveFailed: failedTarget !== null,
+    isPageOutdated,
     save,
     tryAgain: () => save(failedTarget ?? stepId),
     closeMessage: () => setFailedTarget(null),

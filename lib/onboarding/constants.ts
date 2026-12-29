@@ -71,6 +71,13 @@ export const SAVE_FAILED = {
   tryAgain: "Try again",
 } as const;
 
+/** The texts of the message that shows when another tab already did the first save. */
+export const PAGE_OUTDATED = {
+  title: "This page is out of date",
+  description: "Reload it to continue. What you typed since the last save will be lost.",
+  reload: "Reload",
+} as const;
+
 /** The texts of a page whose data didn't load. */
 export const LOAD_FAILED = {
   description: "We couldn’t load your onboarding. What you saved is safe.",

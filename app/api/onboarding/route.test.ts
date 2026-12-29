@@ -100,6 +100,7 @@ describe("POST", () => {
 
   it("answers 409 for an email that is already used, also in capital letters", async () => {
     await save(POST, EMAIL);
+    cookieJar.clear();
     const response = await save(POST, { email: EMAIL.email.toUpperCase() });
 
     expect(response.status).toBe(409);
@@ -109,6 +110,18 @@ describe("POST", () => {
         fields: { email: FIELD_MESSAGES.emailUsed },
       },
     });
+  });
+});
+
+describe("POST from a tab that was opened before the first save", () => {
+  it("answers 409, and keeps the onboarding of this browser", async () => {
+    await save(POST, COMPLETE_IDENTITY);
+    const response = await save(POST, { email: "other@example.com" });
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: API_ERROR.alreadyStarted } });
+    expect(records.size).toBe(1);
+    expect(await (await GET()).json()).toMatchObject({ details: COMPLETE_IDENTITY });
   });
 });
 
