@@ -1,9 +1,18 @@
-import { APP_TITLE } from "./constants";
+import { Suspense } from "react";
 
+import { InitialScreen } from "@/components/onboarding/initial-screen";
+import { continueOnboarding } from "@/lib/onboarding/gate";
+
+/** The initial screen, or the step where the advisor stopped. */
 export default function Home() {
   return (
-    <main className="p-6">
-      <h1 className="heading-page">{APP_TITLE}</h1>
-    </main>
+    <Suspense>
+      <Start />
+    </Suspense>
   );
+}
+
+async function Start() {
+  await continueOnboarding();
+  return <InitialScreen />;
 }

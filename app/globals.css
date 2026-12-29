@@ -1,3 +1,4 @@
 @import "tailwindcss";
 @import "@toraline.tech/tokens/css/tailwind.css";
 @import "@toraline.tech/ui/tailwind.css";
+@import "./theme.css";
