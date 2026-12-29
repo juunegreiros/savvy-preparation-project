@@ -7,7 +7,9 @@ import {
   updateOnboarding,
   type SaveInput,
 } from "@/lib/onboarding/client";
+import type { DocumentType } from "@/lib/documents/constants";
 import { ONBOARDING_KEYS } from "@/lib/onboarding/constants";
+import { replaceDocument } from "@/lib/onboarding/rules";
 import type { OnboardingState } from "@/lib/onboarding/types";
 
 /** Reads the onboarding. The first copy comes with the page, from the server. */
@@ -20,37 +22,55 @@ export function useOnboarding(initialState: OnboardingState | null): OnboardingS
   return data;
 }
 
-/** Returns the function that shows a saved state in the whole app. The answer of every save is the whole new state, so there is no need to read it again. */
-export function useShowSavedState(): (state: OnboardingState) => void {
+/** Returns the function that changes the browser's copy of the onboarding. */
+function useChangeSavedState() {
   const queryClient = useQueryClient();
-  return (state) => queryClient.setQueryData(ONBOARDING_KEYS.all, state);
+  return async (change: (current: OnboardingState | null | undefined) => OnboardingState) => {
+    // A read that started before the save has the old state, and it can end after the save.
+    await queryClient.cancelQueries({ queryKey: ONBOARDING_KEYS.all });
+    queryClient.setQueryData<OnboardingState | null>(ONBOARDING_KEYS.all, change);
+  };
 }
 
-/** Saves a part of the onboarding. The first save creates it. */
+/** Returns the function that shows one saved document. Two documents can be saved at the same time, so the answer about one never changes the other. */
+export function useShowSavedDocument(
+  type: DocumentType,
+): (answer: OnboardingState) => Promise<void> {
+  const changeSavedState = useChangeSavedState();
+  return (answer) =>
+    changeSavedState((current) => {
+      const saved = answer.documents.find((document) => document.type === type);
+      return current && saved ? replaceDocument(current, saved) : answer;
+    });
+}
+
+/** Saves a part of the onboarding. The first save creates it. The answer is the whole new state, so there is no need to read it again. */
 export function useSaveOnboarding() {
   const queryClient = useQueryClient();
-  const showSavedState = useShowSavedState();
+  const changeSavedState = useChangeSavedState();
+  const getSaved = () => queryClient.getQueryData<OnboardingState | null>(ONBOARDING_KEYS.all);
 
   return useMutation({
-    mutationFn: (input: SaveInput) => {
-      const saved = queryClient.getQueryData<OnboardingState | null>(ONBOARDING_KEYS.all);
-      return saved ? updateOnboarding(input) : createOnboarding(input);
+    mutationFn: (input: SaveInput) =>
+      getSaved() ? updateOnboarding(input) : createOnboarding(input),
+    onMutate: () => ({ documentsBefore: getSaved()?.documents }),
+    onSuccess: async (state, _input, { documentsBefore }) => {
+      const hasDocumentChanged = getSaved()?.documents !== documentsBefore;
+      await changeSavedState(() => state);
+      // A document was saved meanwhile, and this answer may not have it.
+      if (hasDocumentChanged) queryClient.invalidateQueries({ queryKey: ONBOARDING_KEYS.all });
     },
-    onSuccess: showSavedState,
   });
 }
 
 /** Submits the onboarding. After an error it reads the state again: a submit can be saved and its answer lost on the way. */
 export function useSubmitOnboarding() {
   const queryClient = useQueryClient();
+  const changeSavedState = useChangeSavedState();
 
   return useMutation({
     mutationFn: submitOnboarding,
-    onSuccess: async (state) => {
-      // A read that started before the submit has the old state, and it can end after it.
-      await queryClient.cancelQueries({ queryKey: ONBOARDING_KEYS.all });
-      queryClient.setQueryData(ONBOARDING_KEYS.all, state);
-    },
+    onSuccess: (state) => changeSavedState(() => state),
     onError: () => {
       // Not awaited: with no connection the read tries for seconds, and the message must show at once.
       queryClient.invalidateQueries({ queryKey: ONBOARDING_KEYS.all });

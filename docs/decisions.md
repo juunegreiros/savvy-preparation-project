@@ -9,6 +9,12 @@ Newest first: the date, the choice, the reason, and what was not chosen.
 - **Limit:** when the server stops during a check, that document stays Checking until someone starts its check again.
 - **Not chosen:** a queue. It survives a restart, but it is one more service, and here the check is a mock.
 
+## 2026-12-29 - The answer about a document changes only that document
+
+- **Choice:** the browser takes only the saved document from the answer of an upload or a signature, and keeps the rest of its state (`components/onboarding/use-onboarding.ts`). A read that started before the save is stopped.
+- **Reason:** two uploads can run at the same time, and the older answer can arrive last. With the whole state from that answer, the other document went back to Needed.
+- **Not chosen:** one upload at a time. The second one would wait for no reason, because each file is its own row.
+
 ## 2026-12-29 - A signature names the version of the form that was read
 
 - **Choice:** `GET /api/forms/:type` answers the PDF with the header `Form-Version`, a hash of the details in it. `POST /api/forms/:type/signature` sends it back, and answers 409 when the details changed since then. The browser then opens the form again.

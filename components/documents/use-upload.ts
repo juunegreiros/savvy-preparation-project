@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 
-import { useShowSavedState } from "@/components/onboarding/use-onboarding";
+import { useShowSavedDocument } from "@/components/onboarding/use-onboarding";
 import { uploadDocument } from "@/lib/documents/client";
 import { UPLOAD_CARD, UPLOAD_FIELD, type DocumentType } from "@/lib/documents/constants";
 import { RefusedValuesError } from "@/lib/onboarding/client";
@@ -13,10 +13,10 @@ function getProblem(error: Error | null): string | null {
 
 /** Uploads the file of one document. */
 export function useUpload(type: DocumentType) {
-  const showSavedState = useShowSavedState();
+  const showSavedDocument = useShowSavedDocument(type);
   const { mutate, variables, error, isPending } = useMutation({
     mutationFn: (file: File) => uploadDocument(type, file),
-    onSuccess: showSavedState,
+    onSuccess: showSavedDocument,
   });
   // A file that breaks a rule would be refused again.
   const canTryAgain = error !== null && !(error instanceof RefusedValuesError);
