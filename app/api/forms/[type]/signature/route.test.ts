@@ -61,6 +61,16 @@ it("answers 201 when the name matches, and saves the signed PDF", async () => {
   expect((await readPdfText(savedDocuments[0].file))[2]).toContain("Signed by Ana Souza");
 });
 
+it.each([
+  { saved: "Ana  Souza", typed: "Ana Souza" },
+  { saved: "Ana O'Brien", typed: "Ana O’Brien" },
+  { saved: "Ana O’Brien", typed: "Ana  O'Brien" },
+])("accepts “$typed” for the saved name “$saved”", async ({ saved, typed }) => {
+  changeDetails({ legalName: saved });
+
+  expect((await sign({ name: typed })).status).toBe(201);
+});
+
 it.each(["Ana", "ana souza", ""])(
   "answers 422 for the name “%s”, and saves nothing",
   async (name) => {

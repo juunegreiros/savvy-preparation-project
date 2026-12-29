@@ -37,6 +37,13 @@ function getVersion(type: FormType, details: OnboardingDetails): string {
     .digest("hex");
 }
 
+/** Compares two names as a person reads them: extra spaces and the kind of apostrophe don't count. */
+function isSameName(first: string, second: string): boolean {
+  const simplify = (name: string) =>
+    name.normalize("NFC").replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
+  return simplify(first) === simplify(second);
+}
+
 function getFileName(type: FormType, ending = ""): string {
   return `${DOCUMENTS[type].name.toLowerCase().replaceAll(" ", "-")}${ending}.pdf`;
 }
@@ -81,7 +88,7 @@ export async function signForm(input: SignFormInput): Promise<SignFormResult> {
   if (version !== getVersion(type, details)) return { ok: false, error: API_ERROR.formChanged };
 
   const legalName = details.legalName ?? "";
-  if (name.trim() !== legalName) {
+  if (!isSameName(name, legalName)) {
     const message = `Type your legal name exactly: ${legalName}`;
     return { ok: false, error: API_ERROR.wrongName, fields: { name: message } };
   }
