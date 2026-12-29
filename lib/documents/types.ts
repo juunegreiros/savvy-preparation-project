@@ -14,6 +14,8 @@ export const documentStateSchema = z.object({
   issueCode: z.enum(ISSUE_CODES).nullable(),
   /** The first step with an empty detail that this form shows. Until it is filled in, nobody can read or sign the form. */
   missingStep: z.enum(STEP_IDS).nullable(),
+  /** When the saved document got its last status, or null when nothing was saved. */
+  statusChangedAt: z.iso.datetime().nullable(),
 });
 
 export type DocumentState = z.infer<typeof documentStateSchema>;

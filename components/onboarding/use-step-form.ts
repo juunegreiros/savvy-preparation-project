@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type RefObject } from "react";
-import type { z } from "zod";
+import { z } from "zod";
 
 import { getFieldMessages } from "@/lib/api/field-messages";
 import type { FieldMessages } from "@/lib/api/responses";
@@ -60,6 +60,18 @@ function focusFirstError(form: HTMLFormElement | null, errors: FieldMessages): v
 
 function omitField(messages: FieldMessages, name: string): FieldMessages {
   return Object.fromEntries(Object.entries(messages).filter(([field]) => field !== name));
+}
+
+/** What a step with no fields saves: only where the advisor stopped. */
+const NO_FIELDS = {
+  schema: z.object({}),
+  toValues: () => ({}),
+  toDetails: () => ({}),
+};
+
+/** The behavior of a step with no fields of its own. Its buttons save only where the advisor stopped. */
+export function useStepWithoutFields(stepId: StepId, initialState: OnboardingState | null) {
+  return useStepForm({ stepId, initialState, ...NO_FIELDS }).control;
 }
 
 /** The behavior of a step's form: its values, its messages, and saving it. */

@@ -1,3 +1,5 @@
+import { DOCUMENT_TYPES, type DocumentStatus } from "../documents/constants";
+
 /** The texts of the initial screen. */
 export const INITIAL_SCREEN = {
   title: "Join Savvy as an advisor",
@@ -91,6 +93,123 @@ export const LOAD_FAILED = {
 
 /** What a screen reader says while a step loads. */
 export const LOADING_STEP = "Loading your answers";
+
+/** Everything that can be missing: the details that are required, and the documents. */
+export const MISSING_NAMES = [
+  "legalName",
+  "dateOfBirth",
+  "street",
+  "city",
+  "state",
+  "zipCode",
+  "hasOutsideActivities",
+  "outsideActivities",
+  "isMoving",
+  "previousFirm",
+  "lastDay",
+  "custodian",
+  ...DOCUMENT_TYPES,
+] as const;
+
+/** What the advisor has to do for each thing that is missing. */
+export const MISSING_TEXTS: Record<(typeof MISSING_NAMES)[number], string> = {
+  legalName: "Add your legal name",
+  dateOfBirth: "Add your date of birth",
+  street: "Add your street address",
+  city: "Add your city",
+  state: "Add your state",
+  zipCode: "Add your ZIP code",
+  hasOutsideActivities: "Say if you have business activities outside Savvy",
+  outsideActivities: "Describe your activity outside Savvy",
+  isMoving: "Say if you are moving from another firm",
+  previousFirm: "Add your previous firm",
+  lastDay: "Add your last day at your previous firm",
+  custodian: "Choose your custodian",
+  photo_id: "Upload your photo ID",
+  outside_activities_form: "Upload your outside business activities form",
+  form_u4: "Sign Form U4",
+  previous_firm_agreement: "Upload the agreement with your previous firm",
+  custodian_package: "Sign the custodian package",
+};
+
+/** The texts of the Review step. */
+export const REVIEW = {
+  complete: "Complete",
+  submit: "Submit",
+  getMissingTitle: (count: number) =>
+    count === 1 ? "1 thing is missing" : `${count} things are missing`,
+  getMissingCount: (count: number) => `${count} missing`,
+} as const;
+
+/** The addresses of the pages that are not a step. Home and Documents open only after the submit. */
+export const PAGES = { start: "/", home: "/home", documents: "/documents" } as const;
+
+export const ONBOARDING_STATUSES = ["draft", "in_review", "action_needed", "complete"] as const;
+
+export type OnboardingStatus = (typeof ONBOARDING_STATUSES)[number];
+
+/** What a person reads for each status. */
+export const ONBOARDING_STATUS_LABELS: Record<OnboardingStatus, string> = {
+  draft: "Draft",
+  in_review: "In review",
+  action_needed: "Action needed",
+  complete: "Complete",
+};
+
+/** The links in the bar at the top, after the submit. */
+export const NAVIGATION = { label: "Pages", home: "Home", documents: "Documents" } as const;
+
+/** The texts of Home. */
+export const HOME = {
+  loading: "Loading your onboarding",
+  title: "Onboarding status",
+  submitted: "Submitted",
+  lastUpdate: "Last update",
+  fix: "Fix",
+  documentMissing: "We don’t have this document yet.",
+  getGreeting: (firstName: string) => `Hello, ${firstName}`,
+} as const;
+
+/** What Home says under the status. */
+export function getStatusText(status: OnboardingStatus, problemCount: number): string {
+  if (status === "complete") return "All your documents are done.";
+  if (status !== "action_needed") return "We are checking your documents. Nothing to do for now.";
+  return problemCount === 1 ? "1 document needs a fix." : `${problemCount} documents need a fix.`;
+}
+
+/** What happened to a document, after its name. */
+export const DOCUMENT_UPDATES: Record<DocumentStatus, string> = {
+  needed: "is needed",
+  uploaded: "was uploaded",
+  checking: "is being checked",
+  needs_fix: "needs a fix",
+  verified: "was verified",
+  signed: "was signed",
+};
+
+/** How long the success message stays before it opens Home by itself. */
+export const OPEN_HOME_AFTER_MILLISECONDS = 5000;
+
+/** The message after a submit. */
+export const SUBMITTED = {
+  title: "Your onboarding was submitted",
+  description:
+    "We are checking your documents now. If something needs a fix, you will see it on Home and in Documents.",
+  goHome: "Go to home",
+} as const;
+
+/** The message when a submit fails. */
+export const SUBMIT_FAILED = {
+  title: "We couldn’t send it",
+  description: "Your draft is saved.",
+  tryAgain: "Try again",
+} as const;
+
+/** The message when the server finds something missing that this page did not know about. */
+export const SUBMIT_REFUSED = {
+  title: "Something is missing",
+  description: "The list at the top of the page says what. Your draft is saved.",
+} as const;
 
 /** The texts of the Identity form. */
 export const IDENTITY_FORM = {

@@ -5,14 +5,17 @@ import { and, eq } from "drizzle-orm";
 import { getDatabase } from "@/lib/db/client";
 import { documents } from "@/lib/db/schema";
 
+import type { FileIssueCode } from "./constants";
+
 /** What a list says about a saved document. It never has the file, which can be 4 MB. */
-const LIST_COLUMNS = {
+export const LIST_COLUMNS = {
   id: documents.id,
   type: documents.type,
   status: documents.status,
   fileName: documents.fileName,
   issueCode: documents.issueCode,
   createdAt: documents.createdAt,
+  statusChangedAt: documents.statusChangedAt,
 };
 
 export type DocumentRecord = Pick<typeof documents.$inferSelect, keyof typeof LIST_COLUMNS>;
@@ -31,6 +34,8 @@ export type DocumentRepository = {
   add: (document: NewDocument) => Promise<void>;
   /** The file of a document of this advisor, or null. */
   findFile: (advisorId: string, documentId: string) => Promise<DocumentFile | null>;
+  /** Saves the answer of a check. It changes nothing when the document is no longer Checking. */
+  finishCheck: (documentId: string, issueCode: FileIssueCode | null) => Promise<void>;
 };
 
 /** The documents in the database. */
@@ -48,5 +53,16 @@ export const documentRepository: DocumentRepository = {
       .from(documents)
       .where(and(eq(documents.id, documentId), eq(documents.advisorId, advisorId)));
     return row ?? null;
+  },
+
+  async finishCheck(documentId, issueCode) {
+    await getDatabase()
+      .update(documents)
+      .set({
+        status: issueCode ? "needs_fix" : "verified",
+        issueCode,
+        statusChangedAt: new Date(),
+      })
+      .where(and(eq(documents.id, documentId), eq(documents.status, "checking")));
   },
 };

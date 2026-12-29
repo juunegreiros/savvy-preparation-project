@@ -5,6 +5,7 @@ import type { StepId } from "./steps";
 import { onboardingStateSchema, type OnboardingState } from "./types";
 
 const ONBOARDING_API = "/api/onboarding";
+const SUBMIT_API = `${ONBOARDING_API}/submit`;
 const NOT_FOUND = 404;
 const TIMEOUT_IN_MILLISECONDS = 15_000;
 
@@ -76,4 +77,13 @@ export function createOnboarding(input: SaveInput): Promise<OnboardingState> {
 /** Every later save. */
 export function updateOnboarding(input: SaveInput): Promise<OnboardingState> {
   return sendOnboarding("PATCH", input);
+}
+
+/** Submits the onboarding. */
+export async function submitOnboarding(): Promise<OnboardingState> {
+  const response = await fetch(SUBMIT_API, {
+    method: "POST",
+    signal: AbortSignal.timeout(TIMEOUT_IN_MILLISECONDS),
+  });
+  return readSavedState(response);
 }

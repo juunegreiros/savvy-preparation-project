@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { EMAIL_ONLY_DETAILS } from "@/testing/onboarding";
 
-import type { DocumentStatus } from "./constants";
 import type { DocumentRecord } from "./repository";
-import { areDocumentsComplete, getDocumentStates, getNeededDocuments } from "./rules";
+import { getDocumentStates, getNeededDocuments } from "./rules";
 
 const ALWAYS = ["photo_id", "form_u4"];
 const WHEN_MOVING = ["previous_firm_agreement", "custodian_package"];
@@ -17,6 +16,7 @@ function createRecord(status: DocumentRecord["status"], day: number): DocumentRe
     fileName: "id.pdf",
     issueCode: null,
     createdAt: new Date(2026, 11, day),
+    statusChangedAt: new Date(2026, 11, day),
   };
 }
 
@@ -62,18 +62,4 @@ describe("the status of a document", () => {
       issueCode: "details_changed",
     });
   });
-});
-
-it.each<[DocumentStatus, boolean]>([
-  ["signed", true],
-  ["needed", false],
-])("with the last form %s, Documents is complete: %s", (status, isComplete) => {
-  const documents = getDocumentStates(EMAIL_ONLY_DETAILS, [createRecord("uploaded", 1)]);
-  expect(
-    areDocumentsComplete(
-      documents.map((document) =>
-        document.type === "form_u4" ? { ...document, status } : document,
-      ),
-    ),
-  ).toBe(isComplete);
 });

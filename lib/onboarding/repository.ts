@@ -6,6 +6,7 @@ import { and, DrizzleQueryError, eq, inArray, isNull } from "drizzle-orm";
 import { getDatabase } from "@/lib/db/client";
 import { advisors, documents, onboardings } from "@/lib/db/schema";
 import { DETAILS_CHANGED, type FormType } from "@/lib/documents/constants";
+import { LIST_COLUMNS, type DocumentRecord } from "@/lib/documents/repository";
 
 import type { StepId } from "./steps";
 import type { OnboardingDetails } from "./types";
@@ -34,10 +35,29 @@ export type OnboardingRepository = {
   create: (data: SavedData) => Promise<OnboardingRecord>;
   /** Saves everything, or nothing: a signed form never stays valid with old details. */
   update: (advisorId: string, data: ChangedData) => Promise<OnboardingRecord>;
+  /**
+   * Submits everything, or nothing. Nobody can change the data while `findDocumentsToCheck` reads it.
+   * Returns the documents that are now Checking: none when it was already submitted, or refused.
+   */
+  submit: (
+    advisorId: string,
+    findDocumentsToCheck: FindDocumentsToCheck,
+  ) => Promise<DocumentToCheck[]>;
 };
+
+/** Returns the ids of the documents to check, or null to refuse the submit. */
+type FindDocumentsToCheck = (
+  onboarding: OnboardingRecord,
+  documents: DocumentRecord[],
+) => string[] | null;
+
+export type DocumentToCheck = Pick<DocumentRecord, "id" | "fileName">;
 
 /** Another advisor already has this email. */
 export class EmailUsedError extends Error {}
+
+/** The onboarding was submitted, so nothing in it can change. */
+export class AlreadySubmittedError extends Error {}
 
 type AdvisorRow = typeof advisors.$inferSelect;
 type OnboardingRow = typeof onboardings.$inferSelect;
@@ -144,8 +164,10 @@ export const onboardingRepository: OnboardingRepository = {
         const [onboarding] = await transaction
           .update(onboardings)
           .set(toOnboardingColumns(data))
-          .where(eq(onboardings.advisorId, advisorId))
+          .where(and(eq(onboardings.advisorId, advisorId), isNull(onboardings.submittedAt)))
           .returning();
+        // The submit came first, in another tab. The error also undoes the change of the advisor.
+        if (!onboarding) throw new AlreadySubmittedError();
         await transaction
           .update(documents)
           .set({ issueCode: DETAILS_CHANGED, statusChangedAt: new Date() })
@@ -160,4 +182,34 @@ export const onboardingRepository: OnboardingRepository = {
         return toRecord(advisor, onboarding);
       }),
     ),
+
+  submit: (advisorId, findDocumentsToCheck) =>
+    getDatabase().transaction(async (transaction) => {
+      const [row] = await transaction
+        .select()
+        .from(advisors)
+        .innerJoin(onboardings, eq(onboardings.advisorId, advisors.id))
+        .where(eq(advisors.id, advisorId))
+        // A save, or a second submit, waits until this one ends.
+        .for("update");
+      if (!row || row.onboardings.submittedAt) return [];
+
+      const saved = await transaction
+        .select(LIST_COLUMNS)
+        .from(documents)
+        .where(eq(documents.advisorId, advisorId));
+      const toCheck = findDocumentsToCheck(toRecord(row.advisors, row.onboardings), saved);
+      if (!toCheck) return [];
+
+      const submittedAt = new Date();
+      await transaction
+        .update(onboardings)
+        .set({ submittedAt })
+        .where(eq(onboardings.id, row.onboardings.id));
+      return transaction
+        .update(documents)
+        .set({ status: "checking", statusChangedAt: submittedAt })
+        .where(inArray(documents.id, toCheck))
+        .returning({ id: documents.id, fileName: documents.fileName });
+    }),
 };

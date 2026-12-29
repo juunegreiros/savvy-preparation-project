@@ -1,4 +1,5 @@
 import { getDocumentStates } from "@/lib/documents/rules";
+import { getMissing } from "@/lib/onboarding/missing";
 import type { OnboardingDetails, OnboardingState } from "@/lib/onboarding/types";
 
 /** The details of an advisor who saved only an email. */
@@ -47,17 +48,22 @@ export const DRAFT_STATE: OnboardingState = {
   details: EMAIL_ONLY_DETAILS,
   currentStep: "identity",
   completeSteps: [],
+  missing: getMissing(EMAIL_ONLY_DETAILS, getDocumentStates(EMAIL_ONLY_DETAILS, [])),
   documents: getDocumentStates(EMAIL_ONLY_DETAILS, []),
   savedAt: "2026-12-28T21:14:00.000Z",
   submittedAt: null,
+  status: "draft",
+  lastUpdate: null,
 };
 
 /** A saved draft with these details, and none of its documents yet. */
 export function createDraft(details: Partial<OnboardingDetails>): OnboardingState {
   const allDetails = { ...EMAIL_ONLY_DETAILS, ...details };
+  const documents = getDocumentStates(allDetails, []);
   return {
     ...DRAFT_STATE,
     details: allDetails,
-    documents: getDocumentStates(allDetails, []),
+    documents,
+    missing: getMissing(allDetails, documents),
   };
 }

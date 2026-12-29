@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createOnboarding,
   fetchOnboarding,
+  submitOnboarding,
   updateOnboarding,
   type SaveInput,
 } from "@/lib/onboarding/client";
@@ -11,14 +12,22 @@ import { ONBOARDING_KEYS } from "@/lib/onboarding/constants";
 import { replaceDocument } from "@/lib/onboarding/rules";
 import type { OnboardingState } from "@/lib/onboarding/types";
 
-/** Reads the onboarding. The first copy comes with the page, from the server. */
-export function useOnboarding(initialState: OnboardingState | null): OnboardingState | null {
-  const { data } = useQuery({
+const CHECK_AGAIN_MILLISECONDS = 1000;
+
+/** Reads the onboarding. The first copy comes with the page, from the server. While a document is being checked, it reads again every second. */
+export function useOnboardingQuery(initialState: OnboardingState | null) {
+  return useQuery({
     queryKey: ONBOARDING_KEYS.all,
     queryFn: fetchOnboarding,
     initialData: initialState,
+    refetchInterval: ({ state: { data } }) =>
+      data?.documents.some(({ status }) => status === "checking") ? CHECK_AGAIN_MILLISECONDS : false,
   });
-  return data;
+}
+
+/** Returns only the state of the onboarding. */
+export function useOnboarding(initialState: OnboardingState | null): OnboardingState | null {
+  return useOnboardingQuery(initialState).data;
 }
 
 /** Returns the function that changes the browser's copy of the onboarding. */
@@ -58,6 +67,21 @@ export function useSaveOnboarding() {
       await changeSavedState(() => state);
       // A document was saved meanwhile, and this answer may not have it.
       if (hasDocumentChanged) queryClient.invalidateQueries({ queryKey: ONBOARDING_KEYS.all });
+    },
+  });
+}
+
+/** Submits the onboarding. After an error it reads the state again: a submit can be saved and its answer lost on the way. */
+export function useSubmitOnboarding() {
+  const queryClient = useQueryClient();
+  const changeSavedState = useChangeSavedState();
+
+  return useMutation({
+    mutationFn: submitOnboarding,
+    onSuccess: (state) => changeSavedState(() => state),
+    onError: () => {
+      // Not awaited: with no connection the read tries for seconds, and the message must show at once.
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_KEYS.all });
     },
   });
 }

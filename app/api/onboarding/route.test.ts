@@ -22,6 +22,7 @@ vi.mock("next/headers", () => ({
 // The same promises as the real repository, with no database.
 vi.mock("@/lib/onboarding/repository", () => {
   class EmailUsedError extends Error {}
+  class AlreadySubmittedError extends Error {}
 
   function write(advisorId: string, data: Pick<OnboardingRecord, "details" | "currentStep">) {
     const others = [...records.values()].filter((record) => record.advisorId !== advisorId);
@@ -40,6 +41,7 @@ vi.mock("@/lib/onboarding/repository", () => {
 
   return {
     EmailUsedError,
+    AlreadySubmittedError,
     onboardingRepository: {
       find: async (advisorId: string) => records.get(advisorId) ?? null,
       create: async (data: OnboardingRecord) => write(crypto.randomUUID(), data),

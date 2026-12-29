@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { MouseEvent } from "react";
 
-import { STEPPER } from "@/lib/onboarding/constants";
-import { STEPS, type Step } from "@/lib/onboarding/steps";
+import { REVIEW, STEPPER } from "@/lib/onboarding/constants";
+import { getStep, STEPS, type Step } from "@/lib/onboarding/steps";
 import type { OnboardingState } from "@/lib/onboarding/types";
 
 import { useLeaveStep } from "./step-navigation";
@@ -18,6 +18,8 @@ export function Stepper({ initialState }: { initialState: OnboardingState | null
   const state = useOnboarding(initialState);
   const saveOnboarding = useSaveOnboarding();
   const leaveStep = useLeaveStep();
+  // Only the Review step says how much is missing. Before it, the advisor is still filling in the steps.
+  const missing = pathname === getStep("review").url ? (state?.missing ?? []) : [];
 
   function handleClick(event: MouseEvent, step: Step): void {
     if (!isPlainClick(event) || step.url === pathname) return;
@@ -40,6 +42,7 @@ export function Stepper({ initialState }: { initialState: OnboardingState | null
               number={index + 1}
               isOpen={pathname === step.url}
               isComplete={state?.completeSteps.includes(step.id) ?? false}
+              missingCount={missing.filter((item) => item.step === step.id).length}
               canPrefetch={state !== null}
               onClick={(event) => handleClick(event, step)}
             />
@@ -55,12 +58,21 @@ type StepLinkProps = {
   number: number;
   isOpen: boolean;
   isComplete: boolean;
-  /** Before the first save, every other step answers "open Identity", and the browser would remember that answer. */
+  missingCount: number;
+  /** Before the first save, every other step opens the initial screen, and the browser would remember that answer. */
   canPrefetch: boolean;
   onClick: (event: MouseEvent) => void;
 };
 
-function StepLink({ step, number, isOpen, isComplete, canPrefetch, onClick }: StepLinkProps) {
+function StepLink({
+  step,
+  number,
+  isOpen,
+  isComplete,
+  missingCount,
+  canPrefetch,
+  onClick,
+}: StepLinkProps) {
   return (
     <Link
       href={step.url}
@@ -76,7 +88,12 @@ function StepLink({ step, number, isOpen, isComplete, canPrefetch, onClick }: St
       >
         {isComplete ? "✓" : number}
       </span>
-      <span className="sr-only md:not-sr-only">{step.name}</span>
+      <span className="sr-only md:not-sr-only">
+        {step.name}
+        {missingCount > 0 && (
+          <span className="block text-xs font-normal">{REVIEW.getMissingCount(missingCount)}</span>
+        )}
+      </span>
       {isComplete && <span className="sr-only">, {STEPPER.complete}</span>}
     </Link>
   );

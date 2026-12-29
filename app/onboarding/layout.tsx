@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { OpenHomeAfterSubmit } from "@/components/onboarding/open-home-after-submit";
 import { StepNavigation } from "@/components/onboarding/step-navigation";
 import { Stepper } from "@/components/onboarding/stepper";
 import { getCurrentOnboarding } from "@/lib/onboarding/session";
@@ -21,5 +22,11 @@ export default function OnboardingLayout({ children }: LayoutProps<"/onboarding"
 }
 
 async function SavedStepper() {
-  return <Stepper initialState={await getCurrentOnboarding()} />;
+  const state = await getCurrentOnboarding();
+  return (
+    <>
+      <OpenHomeAfterSubmit initialState={state} />
+      <Stepper initialState={state} />
+    </>
+  );
 }

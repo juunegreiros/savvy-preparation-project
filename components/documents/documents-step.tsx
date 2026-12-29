@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { z } from "zod";
 
 import { StepForm } from "@/components/onboarding/step-form";
-import { useStepForm } from "@/components/onboarding/use-step-form";
+import { useStepWithoutFields } from "@/components/onboarding/use-step-form";
 import {
   DOCUMENTS_STEP,
   FORM_TYPES,
@@ -20,13 +19,6 @@ import { FormCard } from "./form-card";
 import { SignDrawer } from "./sign-drawer";
 import { UploadCard } from "./upload-card";
 
-/** This step has no fields: each document is saved by itself. Its buttons only save where the advisor stopped. */
-const NO_FIELDS = {
-  schema: z.object({}),
-  toValues: () => ({}),
-  toDetails: () => ({}),
-};
-
 /** Returns the documents of these types, with their exact type. */
 function selectByType<Type extends DocumentType>(
   documents: DocumentState[],
@@ -40,7 +32,7 @@ function selectByType<Type extends DocumentType>(
 
 /** The Documents step: the files to upload, the forms to sign, and the buttons of a step. */
 export function DocumentsStep({ initialState }: { initialState: OnboardingState | null }) {
-  const { control } = useStepForm({ stepId: "documents", initialState, ...NO_FIELDS });
+  const control = useStepWithoutFields("documents", initialState);
   const [openForm, setOpenForm] = useState<FormType | null>(null);
   // Without an onboarding, the server opens another page.
   if (!control.state) return null;

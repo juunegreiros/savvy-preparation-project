@@ -5,6 +5,7 @@ export const API_ERROR = {
   alreadyStarted: "ALREADY_STARTED",
   emailUsed: "EMAIL_USED",
   alreadySubmitted: "ALREADY_SUBMITTED",
+  incomplete: "INCOMPLETE",
   documentNotNeeded: "DOCUMENT_NOT_NEEDED",
   detailMissing: "DETAIL_MISSING",
   alreadySigned: "ALREADY_SIGNED",

@@ -1,31 +1,17 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
-const subscribeToNothing = () => () => {};
+import { useBrowserText } from "@/components/use-browser-text";
+import { formatDay, formatTime, isToday } from "@/lib/time";
 
 function formatSavedAt(savedAt: string): string {
   const date = new Date(savedAt);
-  const time = date.toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-  });
-  if (date.toDateString() === new Date().toDateString()) return `Saved at ${time}`;
-
-  const day = date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-  return `Saved on ${day} at ${time}`;
+  if (isToday(date)) return `Saved at ${formatTime(date)}`;
+  return `Saved on ${formatDay(date)} at ${formatTime(date)}`;
 }
 
-/** Says when the onboarding was last saved. Only the browser knows the time zone, so the server writes nothing. */
+/** Says when the onboarding was last saved. */
 export function SavedTime({ savedAt }: { savedAt: string | undefined }) {
-  const text = useSyncExternalStore(
-    subscribeToNothing,
-    () => (savedAt ? formatSavedAt(savedAt) : ""),
-    () => "",
-  );
+  const text = useBrowserText(() => (savedAt ? formatSavedAt(savedAt) : ""));
 
   return (
     <p role="status" className="text-tertiary text-sm max-sm:order-first max-sm:w-full sm:ml-auto">

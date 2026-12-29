@@ -3,12 +3,19 @@ import "server-only";
 import { API_ERROR } from "@/lib/api/constants";
 import { documentRepository } from "@/lib/documents/repository";
 import { getDocumentStates } from "@/lib/documents/rules";
-
 import { getFormsToSignAgain } from "@/lib/forms/fields";
+import { startChecks } from "@/lib/verification/service";
 
-import { EmailUsedError, onboardingRepository, type OnboardingRecord } from "./repository";
+import { getMissing } from "./missing";
+import {
+  AlreadySubmittedError,
+  EmailUsedError,
+  onboardingRepository,
+  type OnboardingRecord,
+} from "./repository";
 import { getCompleteSteps } from "./rules";
-import type { OnboardingDetails, OnboardingState } from "./types";
+import { getLastUpdate, getOnboardingStatus } from "./status";
+import type { MissingItem, OnboardingDetails, OnboardingState } from "./types";
 import type { CreateOnboardingInput, UpdateOnboardingInput } from "./validation";
 
 type SaveError =
@@ -17,6 +24,12 @@ type SaveError =
 /** The answer of a save: the new state, or why it was refused. */
 export type SaveResult =
   { ok: true; advisorId: string; state: OnboardingState } | { ok: false; error: SaveError };
+
+/** The answer of a submit: the new state, or why it was refused. */
+export type SubmitResult =
+  | { ok: true; state: OnboardingState }
+  | { ok: false; error: typeof API_ERROR.notFound }
+  | { ok: false; error: typeof API_ERROR.incomplete; missing: MissingItem[] };
 
 const EMPTY_DETAILS = {
   legalName: null,
@@ -39,13 +52,17 @@ async function readState(record: OnboardingRecord): Promise<OnboardingState> {
     record.details,
     await documentRepository.list(record.advisorId),
   );
+  const missing = getMissing(record.details, documents);
   return {
     details: record.details,
     currentStep: record.currentStep,
-    completeSteps: getCompleteSteps(record.details, documents),
+    completeSteps: getCompleteSteps(missing),
+    missing,
     documents,
     savedAt: record.savedAt.toISOString(),
     submittedAt: record.submittedAt?.toISOString() ?? null,
+    status: getOnboardingStatus(record.submittedAt, documents),
+    lastUpdate: getLastUpdate(record.submittedAt, documents),
   };
 }
 
@@ -55,6 +72,9 @@ async function save(write: () => Promise<OnboardingRecord>): Promise<SaveResult>
     return { ok: true, advisorId: record.advisorId, state: await readState(record) };
   } catch (error) {
     if (error instanceof EmailUsedError) return { ok: false, error: API_ERROR.emailUsed };
+    if (error instanceof AlreadySubmittedError) {
+      return { ok: false, error: API_ERROR.alreadySubmitted };
+    }
     throw error;
   }
 }
@@ -102,4 +122,23 @@ export async function updateOnboarding(
       formsToSignAgain: getFormsToSignAgain(saved.details, newDetails),
     }),
   );
+}
+
+/** Submits a complete onboarding, and starts the check of each uploaded file. A second submit changes nothing. */
+export async function submitOnboarding(advisorId: string): Promise<SubmitResult> {
+  const toCheck = await onboardingRepository.submit(advisorId, ({ details }, records) => {
+    const documents = getDocumentStates(details, records);
+    if (getMissing(details, documents).length > 0) return null;
+    return documents.flatMap(({ status, file }) =>
+      status === "uploaded" && file ? [file.id] : [],
+    );
+  });
+  startChecks(toCheck);
+
+  const state = await getOnboarding(advisorId);
+  if (!state) return { ok: false, error: API_ERROR.notFound };
+  if (!state.submittedAt) {
+    return { ok: false, error: API_ERROR.incomplete, missing: state.missing };
+  }
+  return { ok: true, state };
 }
