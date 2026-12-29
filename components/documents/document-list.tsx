@@ -15,15 +15,17 @@ import Link from "next/link";
 import { OpenDocument } from "@/components/document-detail/open-document";
 import { useOnboardingQuery } from "@/components/onboarding/use-onboarding";
 import { useBrowserText } from "@/components/use-browser-text";
-import { DOCUMENT_LIST, DOCUMENT_STATUS_LABELS, DOCUMENTS } from "@/lib/documents/constants";
+import {
+  DOCUMENT_LIST,
+  DOCUMENT_STATUS_LABELS,
+  DOCUMENTS,
+  EMPTY_LINE,
+} from "@/lib/documents/constants";
 import { getDocumentSummary } from "@/lib/documents/summary";
 import type { DocumentState } from "@/lib/documents/types";
 import { getDocumentUrl } from "@/lib/onboarding/constants";
 import { STEPS } from "@/lib/onboarding/steps";
 import type { OnboardingState } from "@/lib/onboarding/types";
-
-/** Keeps the height of the line until the browser writes its text. */
-const EMPTY_LINE = "\u00a0";
 
 /** Every needed document, under its category, and the one that is open. When reading again fails, it says so and keeps the last documents that it knows. */
 export function DocumentList({ initialState }: { initialState: OnboardingState | null }) {

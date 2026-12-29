@@ -3,24 +3,27 @@
 import { ButtonLink } from "@toraline.tech/ui";
 
 import { getDownloadUrl, getViewUrl } from "@/lib/documents/client";
-import { DOCUMENTS, FILE_LINKS } from "@/lib/documents/constants";
-import type { DocumentState } from "@/lib/documents/types";
+import { FILE_LINKS } from "@/lib/documents/constants";
 
 /** The look of an action that is only underlined text. */
 export const TEXT_ACTION_CLASS = "px-0 underline underline-offset-4";
 
-/** The links that show and download the current file of a document. With no file, there are none. */
-export function FileLinks({ document: { type, file } }: { document: DocumentState }) {
-  if (!file) return null;
-  const { name } = DOCUMENTS[type];
+type FileLinksProps = {
+  /** The id of the saved file. */
+  id: string;
+  /** What a screen reader says after "View" and "Download". */
+  name: string;
+};
 
+/** The links that show and download a saved file. */
+export function FileLinks({ id, name }: FileLinksProps) {
   return (
     <>
       <ButtonLink
         variant="ghost"
         size="sm"
         className={TEXT_ACTION_CLASS}
-        href={getViewUrl(file.id)}
+        href={getViewUrl(id)}
         target="_blank"
         aria-label={`${FILE_LINKS.view} ${name}`}
       >
@@ -30,7 +33,7 @@ export function FileLinks({ document: { type, file } }: { document: DocumentStat
         variant="ghost"
         size="sm"
         className={TEXT_ACTION_CLASS}
-        href={getDownloadUrl(file.id)}
+        href={getDownloadUrl(id)}
         aria-label={`${FILE_LINKS.download} ${name}`}
       >
         {FILE_LINKS.download}

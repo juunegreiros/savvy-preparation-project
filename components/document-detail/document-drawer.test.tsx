@@ -10,7 +10,7 @@ import {
   FILE_ISSUE_CODES,
   UPLOAD_CARD,
 } from "@/lib/documents/constants";
-import type { DocumentState } from "@/lib/documents/types";
+import type { DocumentState, SentFile } from "@/lib/documents/types";
 import { FORM_CARD } from "@/lib/forms/constants";
 import { MISSING_TEXTS, SAVE_FAILED } from "@/lib/onboarding/constants";
 import type { OnboardingState } from "@/lib/onboarding/types";
@@ -35,6 +35,8 @@ const FILE = {
   signedName: null,
 };
 
+const REJECTED: SentFile = { ...FILE, status: "needs_fix", issueCode: "expired" };
+
 const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
@@ -47,7 +49,8 @@ afterEach(() => {
 });
 
 function openDrawer(type: DocumentState["type"], change: Partial<DocumentState>) {
-  const document = { ...SUBMITTED.documents.find((item) => item.type === type)!, ...change };
+  const needed = SUBMITTED.documents.find((item) => item.type === type)!;
+  const document = { ...needed, history: [REJECTED], ...change };
   renderWithQueryClient(<DocumentDrawer state={SUBMITTED} document={document} onClose={vi.fn()} />);
   return userEvent.setup();
 }
@@ -86,7 +89,7 @@ it("keeps the rejected file when the upload of a new one fails, and offers Try a
 
   expect(await screen.findByText(UPLOAD_CARD.failed)).toBeVisible();
   expect(screen.getByRole("button", { name: UPLOAD_CARD.tryAgain })).toBeVisible();
-  expect(screen.getByRole("link", { name: "View Photo ID" })).toBeVisible();
+  expect(screen.getByRole("link", { name: `View ${FILE.fileName}` })).toBeVisible();
 });
 
 it("offers Check again only when the check is slow, and says when that fails", async () => {

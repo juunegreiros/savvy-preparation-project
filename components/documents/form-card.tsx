@@ -2,7 +2,7 @@
 
 import { Button } from "@toraline.tech/ui";
 
-import { DETAILS_CHANGED } from "@/lib/documents/constants";
+import { DETAILS_CHANGED, DOCUMENTS } from "@/lib/documents/constants";
 import type { DocumentState } from "@/lib/documents/types";
 import { FORM_CARD } from "@/lib/forms/constants";
 import { getStep } from "@/lib/onboarding/steps";
@@ -35,7 +35,7 @@ export function FormCard({ document, description, onRead }: FormCardProps) {
       )}
       {file && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <FileLinks document={document} />
+          <FileLinks id={file.id} name={DOCUMENTS[document.type].name} />
         </div>
       )}
     </DocumentCard>

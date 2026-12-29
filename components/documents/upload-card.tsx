@@ -37,7 +37,7 @@ export function UploadCard({ document, description }: UploadCardProps) {
         </Button>
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <FileLinks document={document} />
+        {document.file && <FileLinks id={document.file.id} name={DOCUMENTS[document.type].name} />}
         <FileButton
           {...look}
           label={document.file ? UPLOAD_CARD.replace : UPLOAD_CARD.chooseFile}

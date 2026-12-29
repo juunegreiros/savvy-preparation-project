@@ -25,6 +25,7 @@ const UPLOADED: DocumentState = {
   missingStep: null,
   statusChangedAt: "2026-12-28T21:14:00.000Z",
   canCheckAgain: false,
+  history: [],
 };
 const NEW_FILE = new File(["%PDF-1.7 new"], "new.pdf", { type: "application/pdf" });
 

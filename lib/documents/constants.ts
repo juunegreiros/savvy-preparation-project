@@ -138,8 +138,10 @@ export const DOCUMENT_DRAWER = {
   signature: "Signature",
   signedBy: "Signed by",
   signedAt: "Signed at",
-  file: "File",
 } as const;
+
+/** The texts of the history of a document. */
+export const DOCUMENT_HISTORY = { title: "History", rejected: "Rejected" } as const;
 
 /** The texts of the small form that corrects a detail after the submit. */
 export const EDIT_DETAILS = {
@@ -159,6 +161,9 @@ export const DOCUMENT_EVENTS = {
 
 /** What the advisor reads about a needed document with nothing saved. */
 export const NOTHING_SAVED = "We don’t have this document yet.";
+
+/** Keeps the height of a line until the browser writes its text. */
+export const EMPTY_LINE = "\u00a0";
 
 /** The texts of the links of a saved file. */
 export const FILE_LINKS = { view: "View", download: "Download" } as const;

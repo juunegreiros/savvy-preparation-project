@@ -1,9 +1,8 @@
 "use client";
 
-import { Button, DocumentRow, Drawer, StatusBadge } from "@toraline.tech/ui";
+import { Button, Drawer, StatusBadge } from "@toraline.tech/ui";
 import { useState } from "react";
 
-import { FileLinks } from "@/components/documents/file-links";
 import { SignDrawer } from "@/components/documents/sign-drawer";
 import { Moment } from "@/components/moment";
 import { DOCUMENT_DRAWER, DOCUMENT_STATUS_LABELS, DOCUMENTS } from "@/lib/documents/constants";
@@ -16,6 +15,7 @@ import type { OnboardingState } from "@/lib/onboarding/types";
 import { DetailRows, DetailSection } from "./detail-section";
 import { EditDetailsModal } from "./edit-details-modal";
 import { FixMessage } from "./fix-message";
+import { History } from "./history";
 import { SlowCheckMessage } from "./slow-check-message";
 
 type DocumentDrawerProps = {
@@ -24,9 +24,9 @@ type DocumentDrawerProps = {
   onClose: () => void;
 };
 
-/** One document: its status, what to fix, the details in it, and its file. */
+/** One document: its status, what to fix, the details in it, and every file that was sent. */
 export function DocumentDrawer({ state, document, onClose }: DocumentDrawerProps) {
-  const { type, status, file, issueCode, canCheckAgain } = document;
+  const { type, status, file, issueCode, canCheckAgain, history } = document;
   const [isEditing, setIsEditing] = useState(false);
   const [isReading, setIsReading] = useState(false);
 
@@ -69,15 +69,7 @@ export function DocumentDrawer({ state, document, onClose }: DocumentDrawerProps
               />
             </DetailSection>
           )}
-          {file && (
-            <DetailSection title={DOCUMENT_DRAWER.file}>
-              <DocumentRow
-                className="border-default rounded-lg border"
-                title={file.fileName}
-                status={<FileLinks document={document} />}
-              />
-            </DetailSection>
-          )}
+          <History files={history} />
         </div>
       </Drawer>
       {isEditing && <EditDetailsModal state={state} onClose={() => setIsEditing(false)} />}
