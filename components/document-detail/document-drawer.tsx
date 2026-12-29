@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { SignDrawer } from "@/components/documents/sign-drawer";
 import { Moment } from "@/components/moment";
-import { DOCUMENT_DRAWER, DOCUMENT_STATUS_LABELS, DOCUMENTS } from "@/lib/documents/constants";
+import { DOCUMENT_DRAWER, DOCUMENT_STATUS_LABELS } from "@/lib/documents/constants";
 import { getDocumentDetails } from "@/lib/documents/details";
 import type { DocumentState } from "@/lib/documents/types";
 import { isForm } from "@/lib/forms/fields";
@@ -26,7 +26,7 @@ type DocumentDrawerProps = {
 
 /** One document: its status, what to fix, the details in it, and every file that was sent. */
 export function DocumentDrawer({ state, document, onClose }: DocumentDrawerProps) {
-  const { type, status, file, issueCode, canCheckAgain, history } = document;
+  const { name, type, status, file, issueCode, canCheckAgain, history } = document;
   const [isEditing, setIsEditing] = useState(false);
   const [isReading, setIsReading] = useState(false);
 
@@ -34,7 +34,7 @@ export function DocumentDrawer({ state, document, onClose }: DocumentDrawerProps
     <>
       <Drawer
         wide
-        title={DOCUMENTS[type].name}
+        title={name}
         onClose={onClose}
         actions={
           <div role="status">

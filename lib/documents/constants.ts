@@ -1,5 +1,3 @@
-import type { StepId } from "../onboarding/steps";
-
 /** The types of the documents, in the order of the database. */
 export const DOCUMENT_TYPES = [
   "photo_id",
@@ -76,33 +74,12 @@ export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, string> = {
   signed: "Signed",
 };
 
-type DocumentInfo = {
-  name: string;
-  /** The step whose details the document proves. */
-  category: StepId;
-};
-
-export const DOCUMENTS: Record<DocumentType, DocumentInfo> = {
-  photo_id: {
-    name: "Photo ID",
-    category: "identity",
-  },
-  outside_activities_form: {
-    name: "Outside business activities form",
-    category: "registration",
-  },
-  form_u4: {
-    name: "Form U4",
-    category: "registration",
-  },
-  previous_firm_agreement: {
-    name: "Agreement with previous firm",
-    category: "transition",
-  },
-  custodian_package: {
-    name: "Custodian package",
-    category: "transition",
-  },
+export const DOCUMENTS: Record<DocumentType, { name: string }> = {
+  photo_id: { name: "Photo ID" },
+  outside_activities_form: { name: "Outside business activities form" },
+  form_u4: { name: "Form U4" },
+  previous_firm_agreement: { name: "Agreement with previous firm" },
+  custodian_package: { name: "Custodian package" },
 };
 
 /** The texts of the Documents step. */
@@ -124,11 +101,78 @@ export const UPLOAD_CARD = {
 export const DOCUMENT_LIST = {
   intro: "Upload your documents, send them for validation and follow each one.",
   loading: "Loading your documents",
-  open: "Open",
   loadFailed: "We couldn’t load your documents",
   filesAreSafe: "Your files are safe.",
   tryAgain: "Try again",
 } as const;
+
+/** What the advisor can filter the table by. */
+export const DOCUMENT_FILTERS = ["all", "needs_action", "validating", "done"] as const;
+
+export type DocumentFilter = (typeof DOCUMENT_FILTERS)[number];
+
+/** A document is in one group, which its status decides. The order is the first order of the table. */
+export type DocumentGroup = Exclude<DocumentFilter, "all">;
+
+export const STATUS_GROUPS: Record<DocumentStatus, DocumentGroup> = {
+  needed: "needs_action",
+  uploaded: "needs_action",
+  needs_fix: "needs_action",
+  checking: "validating",
+  verified: "done",
+  signed: "done",
+};
+
+export const DOCUMENT_FILTER_LABELS: Record<DocumentFilter, string> = {
+  all: "All",
+  needs_action: "Needs action",
+  validating: "Validating",
+  done: "Done",
+};
+
+/** What the table says when no document is in the chosen filter. */
+export const EMPTY_FILTER_TEXTS: Record<DocumentFilter, string> = {
+  all: "You have no documents.",
+  needs_action: "No document needs action.",
+  validating: "No document is being validated.",
+  done: "No document is done yet.",
+};
+
+/** The columns of the table that can sort it. */
+export const SORT_COLUMNS = ["document", "status", "file", "lastUpdate"] as const;
+
+export type SortColumn = (typeof SORT_COLUMNS)[number];
+
+export const SORT_COLUMN_LABELS: Record<SortColumn, string> = {
+  document: "Document",
+  status: "Status",
+  file: "File",
+  lastUpdate: "Last update",
+};
+
+/** The texts of the table of documents. */
+export const DOCUMENT_TABLE = {
+  caption: "Your documents",
+  filter: "Show",
+  seeDetails: "See details",
+  getActionsLabel: (name: string) => `Actions of ${name}`,
+  getEarlierFilesLabel: (count: number) =>
+    count === 1 ? "1 earlier file" : `${count} earlier files`,
+} as const;
+
+/** What the advisor can do about each status. A document with a problem says the problem in its place. */
+export const STATUS_HINTS: Record<DocumentStatus, string> = {
+  needed: "Nothing was sent yet. Upload the file.",
+  uploaded: "Not sent yet. Send it for validation.",
+  checking: "We’re validating it. You don’t need to do anything.",
+  needs_fix: "Open the details to see what to fix.",
+  verified: "Nothing left to do.",
+  signed: "Nothing left to do.",
+};
+
+/** In the place of the hint, when the validation takes too long. */
+export const SLOW_VALIDATION_HINT =
+  "This is taking longer than usual. Open the details to start again.";
 
 /** The texts of the drawer of one document. */
 export const DOCUMENT_DRAWER = {
@@ -156,7 +200,6 @@ export const EDIT_DETAILS = {
 /** What happened to a document, before the day and the time. */
 export const DOCUMENT_EVENTS = {
   uploaded: "Uploaded",
-  verified: "Verified",
   signed: "Signed",
 } as const;
 

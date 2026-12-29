@@ -12,7 +12,7 @@ export function getCompleteSteps(missing: MissingItem[]): StepId[] {
 /** Returns the state with a new version of one document. Everything else stays, except what is missing and the complete steps, which depend on it. */
 export function replaceDocument(state: OnboardingState, saved: DocumentState): OnboardingState {
   const documents = state.documents.map((document) =>
-    document.type === saved.type ? saved : document,
+    document.key === saved.key ? saved : document,
   );
   const missing = getMissing(state.details, documents);
   return { ...state, documents, missing, completeSteps: getCompleteSteps(missing) };

@@ -41,7 +41,7 @@ export function StatusCard({
       {problems.length > 0 && (
         <ul className="flex flex-col gap-3">
           {problems.map((document) => (
-            <li key={document.type}>
+            <li key={document.key}>
               <Problem document={document} />
             </li>
           ))}
@@ -59,8 +59,7 @@ export function StatusCard({
   );
 }
 
-function Problem({ document: { type, status, issueCode } }: { document: DocumentState }) {
-  const { name } = DOCUMENTS[type];
+function Problem({ document: { key, name, type, status, issueCode } }: { document: DocumentState }) {
   const { message, fix } = getDocumentProblem(type, issueCode);
 
   return (
@@ -77,7 +76,7 @@ function Problem({ document: { type, status, issueCode } }: { document: Document
       action={
         <ButtonLink
           linkComponent={Link}
-          href={getDocumentUrl(type)}
+          href={getDocumentUrl(key)}
           aria-label={`${HOME.fix} ${name}`}
         >
           {HOME.fix}

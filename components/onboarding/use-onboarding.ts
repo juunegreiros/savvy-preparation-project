@@ -7,7 +7,6 @@ import {
   updateOnboarding,
   type SaveInput,
 } from "@/lib/onboarding/client";
-import type { DocumentType } from "@/lib/documents/constants";
 import { ONBOARDING_KEYS } from "@/lib/onboarding/constants";
 import { replaceDocument } from "@/lib/onboarding/rules";
 import type { OnboardingState } from "@/lib/onboarding/types";
@@ -41,14 +40,12 @@ function useChangeSavedState() {
 }
 
 /** Returns the function that shows one saved document. Two documents can be saved at the same time, so the answer about one never changes the other. */
-export function useShowSavedDocument(
-  type: DocumentType,
-): (answer: OnboardingState) => Promise<void> {
+export function useShowSavedDocument(key: string): (answer: OnboardingState) => Promise<void> {
   const queryClient = useQueryClient();
   const changeSavedState = useChangeSavedState();
   return async (answer) => {
     await changeSavedState((current) => {
-      const saved = answer.documents.find((document) => document.type === type);
+      const saved = answer.documents.find((document) => document.key === key);
       return current && saved ? replaceDocument(current, saved) : answer;
     });
     // After the submit, the document also changes the status of the onboarding, which only the server works out.

@@ -13,6 +13,8 @@ import { UploadCard } from "./upload-card";
 
 const OLD_ID = "6f1f3a4e-6c0e-4b43-9d53-2f0d3c1b7a10";
 const UPLOADED: DocumentState = {
+  key: "photo_id",
+  name: "Photo ID",
   type: "photo_id",
   status: "uploaded",
   file: {

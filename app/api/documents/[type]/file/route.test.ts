@@ -36,6 +36,8 @@ it("answers 201 for a PDF, and the document is Uploaded", async () => {
   expect(response.status).toBe(201);
   const { documents } = await response.json();
   expect(documents).toContainEqual({
+    key: "photo_id",
+    name: "Photo ID",
     type: "photo_id",
     status: "uploaded",
     file: {

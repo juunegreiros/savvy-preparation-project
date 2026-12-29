@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { DocumentList, DocumentListSkeleton } from "@/components/documents/document-list";
+import {
+  DocumentManager,
+  DocumentManagerSkeleton,
+} from "@/components/document-manager/document-manager";
 import { DOCUMENT_LIST } from "@/lib/documents/constants";
 import { NAVIGATION, PAGES } from "@/lib/onboarding/constants";
 import { openPage } from "@/lib/onboarding/gate";
@@ -16,7 +19,7 @@ export default function DocumentsPage() {
         <h1 className="page-title">{NAVIGATION.documents}</h1>
         <p className="text-secondary text-sm">{DOCUMENT_LIST.intro}</p>
       </div>
-      <Suspense fallback={<DocumentListSkeleton />}>
+      <Suspense fallback={<DocumentManagerSkeleton />}>
         <SavedDocuments />
       </Suspense>
     </div>
@@ -24,5 +27,5 @@ export default function DocumentsPage() {
 }
 
 async function SavedDocuments() {
-  return <DocumentList initialState={await openPage(PAGES.documents)} />;
+  return <DocumentManager initialState={await openPage(PAGES.documents)} />;
 }

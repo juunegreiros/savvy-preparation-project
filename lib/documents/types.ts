@@ -28,6 +28,10 @@ export type SentFile = z.infer<typeof sentFileSchema>;
 
 /** A document the advisor needs, as the API answers it and the browser shows it. */
 export const documentStateSchema = z.object({
+  /** What finds this document among the others. */
+  key: z.string(),
+  /** What a person reads as its name. */
+  name: z.string(),
   type: z.enum(DOCUMENT_TYPES),
   status: z.enum(DOCUMENT_STATUSES),
   /** The current file. Empty when the document is needed. */

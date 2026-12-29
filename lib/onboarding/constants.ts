@@ -1,4 +1,4 @@
-import { DOCUMENT_TYPES, type DocumentStatus, type DocumentType } from "../documents/constants";
+import { DOCUMENT_TYPES, type DocumentStatus } from "../documents/constants";
 
 /** The texts of the initial screen. */
 export const INITIAL_SCREEN = {
@@ -159,8 +159,8 @@ export const PAGES = { start: "/", home: "/home", documents: "/documents" } as c
 export const OPEN_DOCUMENT_PARAMETER = "open";
 
 /** Returns the address that opens one document. */
-export function getDocumentUrl(type: DocumentType): string {
-  return `${PAGES.documents}?${OPEN_DOCUMENT_PARAMETER}=${type}`;
+export function getDocumentUrl(key: string): string {
+  return `${PAGES.documents}?${OPEN_DOCUMENT_PARAMETER}=${encodeURIComponent(key)}`;
 }
 
 export const ONBOARDING_STATUSES = ["draft", "in_review", "action_needed", "complete"] as const;
