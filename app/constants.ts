@@ -1,1 +1,2 @@
-export const APP_TITLE = "Onboarding";
+export const APP_NAME = "Savvy";
+export const APP_TITLE = "Savvy advisor onboarding";

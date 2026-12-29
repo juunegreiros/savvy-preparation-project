@@ -1,6 +1,6 @@
 # savvy-preparation-project
 
-A Next.js app with a Postgres database. The page has one heading today.
+A Next.js app with a Postgres database, for the onboarding of a financial advisor.
 
 ## What you need
 

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
+import { AppHeader } from "@/components/app-header";
+
 import { APP_TITLE } from "./constants";
-import { inter, poppins } from "./fonts";
+import { caslon, inter } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,8 +12,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
-      <body className="bg-page text-primary font-body">{children}</body>
+    <html lang="en" className={`${inter.variable} ${caslon.variable}`}>
+      <body className="bg-page text-primary font-body">
+        <AppHeader />
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,11 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 
-import { APP_TITLE } from "./constants";
+import { INITIAL_SCREEN } from "@/lib/onboarding/constants";
+
 import Home from "./page";
 
-it("shows the app title as the main heading", () => {
+it("shows the main heading, and Sign up opens the Identity step", () => {
   render(<Home />);
 
-  expect(screen.getByRole("heading", { level: 1, name: APP_TITLE })).toBeVisible();
+  expect(screen.getByRole("heading", { level: 1, name: INITIAL_SCREEN.title })).toBeVisible();
+  expect(screen.getByRole("link", { name: INITIAL_SCREEN.signUp })).toHaveAttribute(
+    "href",
+    "/onboarding/identity",
+  );
 });

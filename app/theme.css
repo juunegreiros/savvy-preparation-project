@@ -1,0 +1,81 @@
+/*
+ * The theme of the app: new values for the tokens of @toraline.tech/tokens.
+ * The colors are the ones of the public site savvywealth.com. Its fonts are
+ * paid, so the app uses the closest free ones (`app/fonts.ts`).
+ * Components never use the --palette-* names. They use the token classes.
+ */
+:root {
+  --palette-ink: #171615;
+  --palette-black: #000000;
+  --palette-gold: #8e7e57;
+  --palette-ecru: #c7bca1;
+  --palette-ecru-30: #eeeae1;
+  --palette-ecru-20: #f5f2ec;
+  --palette-ecru-10: #fcfbf9;
+  --palette-gray-1: #89837c;
+  --palette-gray-3: #d3cdc4;
+  --palette-green: #175242;
+  --palette-light-teal: #eef7f4;
+  --palette-red: #b63d35;
+
+  --bg-page: var(--palette-ecru-10);
+  --bg-subtle: var(--palette-ecru-10);
+  --bg-muted: var(--palette-ecru-20);
+  --bg-selected: var(--palette-ecru-30);
+  --bg-inverse: var(--palette-ink);
+  --bg-inverse-hover: var(--palette-black);
+  --bg-primary: var(--palette-ink);
+  --bg-primary-hover: var(--palette-black);
+  --bg-primary-subtle: var(--palette-ecru-20);
+  --bg-primary-muted: var(--palette-ecru-30);
+  --bg-info: var(--palette-ecru-20);
+  --bg-success: var(--palette-light-teal);
+  --bg-tooltip: var(--palette-ink);
+  --bg-overlay: rgb(23 22 21 / 0.5);
+
+  --text-primary: var(--palette-ink);
+  --text-strong: var(--palette-ink);
+  /* The site writes its text in black at 80%, and its small text at 60%. */
+  --text-body: rgb(0 0 0 / 0.8);
+  --text-secondary: rgb(0 0 0 / 0.7);
+  --text-tertiary: rgb(0 0 0 / 0.6);
+  --text-brand: var(--palette-ink);
+  --text-info: var(--palette-ink);
+  --text-success: var(--palette-green);
+  --text-danger: var(--palette-red);
+  --text-error: var(--palette-red);
+
+  --border-default: var(--palette-gray-3);
+  --border-strong: var(--palette-gray-1);
+  --border-subtle: var(--palette-ecru-30);
+  --border-hover: var(--palette-gray-1);
+  --border-focus: var(--palette-gold);
+  --border-inverse: var(--palette-ink);
+  --border-brand: var(--palette-ink);
+  --border-info: var(--palette-ecru);
+  --border-invalid: var(--palette-red);
+
+  --icon-default: var(--palette-gray-1);
+  --icon-strong: var(--palette-ink);
+  --icon-brand: var(--palette-ink);
+  --data-success: var(--palette-green);
+
+  --font-heading: var(--font-stack-sans);
+
+  --radius-md: 0.3125rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+}
+
+@theme inline {
+  --font-title: var(--font-caslon), Georgia, serif;
+}
+
+/* The title of a page: large, and in the serif font. */
+@utility page-title {
+  font-family: var(--font-title);
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}

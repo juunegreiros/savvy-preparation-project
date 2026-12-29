@@ -1,6 +1,6 @@
 # savvy-preparation-project
 
-A Next.js app for the documents of an onboarding process. It has one page with a heading today.
+A Next.js app where a financial advisor fills in their onboarding, step by step.
 
 @.agents/AGENTS.md
 
@@ -41,9 +41,9 @@ Next.js 16 with the App Router in `app/`, React 19, TypeScript 5 in strict mode.
 - The Drizzle documentation site shows version 1.0. This repo has 0.45, the stable one: import `drizzle` from `drizzle-orm/node-postgres`, and the zod helpers from `drizzle-zod` (not `drizzle-orm/zod`).
 - Node runs `lib/db/seed.ts` without Next.js, so its imports use a relative path with `.ts`, not `@/`.
 - `cacheComponents` is on (`next.config.ts`). A page that reads the database at request time does it in a component inside `<Suspense>`, after `await connection()` from `next/server`.
-- All 3 imports in `app/globals.css` must stay. Without the third, the components have no style.
+- All 4 imports in `app/globals.css` must stay, in this order. Without the third, the components have no style. The fourth, `app/theme.css`, gives the tokens the colors of the app, so it comes last.
 - Tests are found only in `app/`, `components/` and `lib/` (`vitest.config.mts`). `*.test.ts` runs in Node, `*.test.tsx` in a simulated browser page.
-- `npm run build` needs internet access, because `next/font` downloads Inter and Poppins (`app/fonts.ts`).
+- `npm run build` needs internet access, because `next/font` downloads Inter and Libre Caslon Text (`app/fonts.ts`).
 - The Next.js blocks at the end of this file are written by `next dev`. Leave them.
 
 ## Rules for this repo only
