@@ -1,0 +1,79 @@
+import type { FormType } from "@/lib/documents/constants";
+import type { OnboardingDetails } from "@/lib/onboarding/types";
+
+export type FormSection = {
+  title: string;
+  /** Labels with their values. */
+  rows?: [label: string, value: string][];
+  paragraphs?: string[];
+};
+
+/** What a form says. Each item of `pages` is one page. */
+export type FormContent = {
+  title: string;
+  subtitle: string;
+  pages: FormSection[][];
+};
+
+/** Writes a saved day, 1990-04-12, as people in the United States read it: 04/12/1990. */
+function formatDay(day: string | null): string {
+  const [year, month, date] = (day ?? "").split("-");
+  return `${month}/${date}/${year}`;
+}
+
+function getIdentityRows(details: OnboardingDetails): [string, string][] {
+  const { legalName, dateOfBirth, street, city, state, zipCode } = details;
+  return [
+    ["Legal name", legalName ?? ""],
+    ["Date of birth", formatDay(dateOfBirth)],
+    ["Address", `${street}, ${city}, ${state} ${zipCode}`],
+  ];
+}
+
+const ACKNOWLEDGMENT = "I confirm that the information in this form is true and complete.";
+
+function getFormU4(details: OnboardingDetails): FormContent {
+  return {
+    title: "Form U4",
+    subtitle: "Uniform Application for Securities Industry Registration or Transfer",
+    pages: [
+      [
+        {
+          title: "1. General information",
+          rows: [...getIdentityRows(details), ["CRD number", details.crdNumber ?? "None yet"]],
+        },
+        {
+          title: "2. Registration",
+          paragraphs: [
+            "The person named in this form asks to register as an investment adviser representative, under Savvy.",
+          ],
+        },
+        {
+          title: "3. Outside business activities",
+          rows: [["Activity", details.outsideActivities ?? "None"]],
+        },
+      ],
+      [
+        {
+          title: "Terms of the registration",
+          paragraphs: [
+            "This page is sample text. The real Form U4 has more questions here, for example about earlier jobs and disclosures.",
+            "The person who signs keeps the information in this form up to date. When a detail changes, they sign a new form.",
+            "The person who signs answers questions about this form, and gives the documents that prove what it says.",
+            "A registration starts only after the regulator accepts it. Until then, the person doesn’t give investment advice under Savvy.",
+          ],
+        },
+      ],
+      [{ title: "4. Acknowledgment", paragraphs: [ACKNOWLEDGMENT] }],
+    ],
+  };
+}
+
+const CONTENT: Record<FormType, (details: OnboardingDetails) => FormContent> = {
+  form_u4: getFormU4,
+};
+
+/** Returns what a form says, with the details of this advisor in it. */
+export function getFormContent(type: FormType, details: OnboardingDetails): FormContent {
+  return CONTENT[type](details);
+}

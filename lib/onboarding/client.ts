@@ -1,4 +1,4 @@
-import { API_ERROR } from "@/lib/api/constants";
+import { API_ERROR, type ApiErrorCode } from "@/lib/api/constants";
 import { apiErrorSchema, type FieldMessages } from "@/lib/api/responses";
 
 import type { StepId } from "./steps";
@@ -18,6 +18,16 @@ export type SaveInput = {
 export class RefusedValuesError extends Error {
   constructor(readonly fields: FieldMessages) {
     super("The server refused some values.");
+  }
+}
+
+/** The server refused a save. The message is for a person. */
+export class RefusedSaveError extends Error {
+  constructor(
+    readonly code: ApiErrorCode,
+    message: string,
+  ) {
+    super(message);
   }
 }
 
@@ -42,7 +52,7 @@ export async function readSavedState(response: Response): Promise<OnboardingStat
   const { error } = apiErrorSchema.parse(body);
   if (error.fields) throw new RefusedValuesError(error.fields);
   if (error.code === API_ERROR.alreadyStarted) throw new OutdatedPageError(error.message);
-  throw new Error(error.message);
+  throw new RefusedSaveError(error.code, error.message);
 }
 
 async function sendOnboarding(

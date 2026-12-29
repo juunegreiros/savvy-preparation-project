@@ -4,6 +4,8 @@ import { API_ERROR } from "@/lib/api/constants";
 import { documentRepository } from "@/lib/documents/repository";
 import { getDocumentStates } from "@/lib/documents/rules";
 
+import { getFormsToSignAgain } from "@/lib/forms/fields";
+
 import { EmailUsedError, onboardingRepository, type OnboardingRecord } from "./repository";
 import { getCompleteSteps } from "./rules";
 import type { OnboardingDetails, OnboardingState } from "./types";
@@ -92,10 +94,12 @@ export async function updateOnboarding(
   if (!saved) return { ok: false, error: API_ERROR.notFound };
   if (saved.submittedAt) return { ok: false, error: API_ERROR.alreadySubmitted };
 
+  const newDetails = removeUnusedDetails({ ...saved.details, ...details });
   return save(() =>
     onboardingRepository.update(advisorId, {
       currentStep: step,
-      details: removeUnusedDetails({ ...saved.details, ...details }),
+      details: newDetails,
+      formsToSignAgain: getFormsToSignAgain(saved.details, newDetails),
     }),
   );
 }

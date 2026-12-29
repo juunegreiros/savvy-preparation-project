@@ -30,15 +30,24 @@ export const COMPLETE_IDENTITY = {
   zipCode: "10001",
 };
 
+/** Every detail that a form shows, for an advisor who is moving. */
+export const COMPLETE_DETAILS: OnboardingDetails = {
+  ...COMPLETE_IDENTITY,
+  crdNumber: "1234567",
+  hasOutsideActivities: true,
+  outsideActivities: "Teaches a weekend class",
+  isMoving: true,
+  previousFirm: "Example Wealth",
+  lastDay: "2026-12-18",
+  custodian: "schwab",
+};
+
 /** A saved draft with only an email. */
 export const DRAFT_STATE: OnboardingState = {
   details: EMAIL_ONLY_DETAILS,
   currentStep: "identity",
   completeSteps: [],
-  documents: [
-    { type: "photo_id", status: "needed", file: null },
-    { type: "form_u4", status: "needed", file: null },
-  ],
+  documents: getDocumentStates(EMAIL_ONLY_DETAILS, []),
   savedAt: "2026-12-28T21:14:00.000Z",
   submittedAt: null,
 };

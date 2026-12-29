@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { EMAIL_ONLY_DETAILS } from "@/testing/onboarding";
+
 import type { DocumentStatus } from "./constants";
 import type { DocumentRecord } from "./repository";
 import { areDocumentsComplete, getDocumentStates, getNeededDocuments } from "./rules";
 
 const ALWAYS = ["photo_id", "form_u4"];
 const WHEN_MOVING = ["previous_firm_agreement", "custodian_package"];
-const NO_ANSWERS = { hasOutsideActivities: false, isMoving: false };
 
 function createRecord(status: DocumentRecord["status"], day: number): DocumentRecord {
   return {
@@ -14,6 +15,7 @@ function createRecord(status: DocumentRecord["status"], day: number): DocumentRe
     type: "photo_id",
     status,
     fileName: "id.pdf",
+    issueCode: null,
     createdAt: new Date(2026, 11, day),
   };
 }
@@ -36,7 +38,7 @@ it.each([
 
 describe("the status of a document", () => {
   const getPhotoIdStatus = (records: DocumentRecord[]) =>
-    getDocumentStates(NO_ANSWERS, records).find(({ type }) => type === "photo_id")?.status;
+    getDocumentStates(EMAIL_ONLY_DETAILS, records).find(({ type }) => type === "photo_id")?.status;
 
   it("is Needed when nothing is saved", () => {
     expect(getPhotoIdStatus([])).toBe("needed");
@@ -47,15 +49,31 @@ describe("the status of a document", () => {
     expect(getPhotoIdStatus([...records, createRecord("verified", 2)])).toBe("uploaded");
     expect(getPhotoIdStatus(records.toReversed())).toBe("uploaded");
   });
+
+  it("goes back to Needed when a detail changed after the signature, and says why", () => {
+    const signed = { ...createRecord("signed", 1), type: "form_u4" } as const;
+    const getForm = (record: DocumentRecord) =>
+      getDocumentStates(EMAIL_ONLY_DETAILS, [record]).find(({ type }) => type === "form_u4");
+
+    expect(getForm(signed)).toMatchObject({ status: "signed", file: { id: signed.id } });
+    expect(getForm({ ...signed, issueCode: "details_changed" })).toMatchObject({
+      status: "needed",
+      file: null,
+      issueCode: "details_changed",
+    });
+  });
 });
 
 it.each<[DocumentStatus, boolean]>([
   ["signed", true],
   ["needed", false],
 ])("with the last form %s, Documents is complete: %s", (status, isComplete) => {
-  const documents = [
-    { type: "photo_id", status: "uploaded", file: null },
-    { type: "form_u4", status, file: null },
-  ] as const;
-  expect(areDocumentsComplete([...documents])).toBe(isComplete);
+  const documents = getDocumentStates(EMAIL_ONLY_DETAILS, [createRecord("uploaded", 1)]);
+  expect(
+    areDocumentsComplete(
+      documents.map((document) =>
+        document.type === "form_u4" ? { ...document, status } : document,
+      ),
+    ),
+  ).toBe(isComplete);
 });

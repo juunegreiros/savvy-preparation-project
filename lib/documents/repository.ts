@@ -11,6 +11,7 @@ const LIST_COLUMNS = {
   type: documents.type,
   status: documents.status,
   fileName: documents.fileName,
+  issueCode: documents.issueCode,
   createdAt: documents.createdAt,
 };
 
@@ -18,7 +19,7 @@ export type DocumentRecord = Pick<typeof documents.$inferSelect, keyof typeof LI
 
 export type NewDocument = Pick<
   typeof documents.$inferInsert,
-  "advisorId" | "type" | "status" | "file" | "fileName"
+  "advisorId" | "type" | "status" | "file" | "fileName" | "signedName"
 >;
 
 export type DocumentFile = Pick<typeof documents.$inferSelect, "file" | "fileName">;

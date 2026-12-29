@@ -36,6 +36,8 @@ it("answers 201 for a PDF, and the document is Uploaded", async () => {
     type: "photo_id",
     status: "uploaded",
     file: { id: savedDocuments[0].id, fileName: "id.pdf" },
+    issueCode: null,
+    missingStep: null,
   });
 });
 

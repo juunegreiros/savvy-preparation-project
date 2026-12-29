@@ -12,7 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-import { DOCUMENT_TYPES, SAVED_DOCUMENT_STATUSES } from "../documents/constants";
+import { DOCUMENT_TYPES, ISSUE_CODES, SAVED_DOCUMENT_STATUSES } from "../documents/constants";
 import { CUSTODIAN_IDS } from "../onboarding/constants";
 import { STEP_IDS } from "../onboarding/steps";
 
@@ -28,14 +28,7 @@ export const documentType = pgEnum("document_type", DOCUMENT_TYPES);
 
 export const documentStatus = pgEnum("document_status", SAVED_DOCUMENT_STATUSES);
 
-export const issueCode = pgEnum("issue_code", [
-  "expired",
-  "incomplete",
-  "unreadable",
-  "unsigned",
-  "mismatch",
-  "details_changed",
-]);
+export const issueCode = pgEnum("issue_code", ISSUE_CODES);
 
 /** The people who join. In a draft, every detail except the email can be empty. */
 export const advisors = pgTable("advisors", {

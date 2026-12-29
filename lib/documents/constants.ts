@@ -19,7 +19,9 @@ export const UPLOAD_TYPES = [
 ] as const satisfies DocumentType[];
 
 /** The documents that the app makes, and the advisor reads and signs. */
-export const FORM_TYPES = ["form_u4", "custodian_package"] as const satisfies DocumentType[];
+export const FORM_TYPES = ["form_u4"] as const satisfies DocumentType[];
+
+export type FormType = (typeof FORM_TYPES)[number];
 
 export const MAX_FILE_MEGABYTES = 4;
 
@@ -37,6 +39,21 @@ export const SAVED_DOCUMENT_STATUSES = [
   "verified",
   "signed",
 ] as const;
+
+/** Why a saved document is not accepted. */
+export const ISSUE_CODES = [
+  "expired",
+  "incomplete",
+  "unreadable",
+  "unsigned",
+  "mismatch",
+  "details_changed",
+] as const;
+
+export type IssueCode = (typeof ISSUE_CODES)[number];
+
+/** The issue of a signed form whose details changed after the signature. */
+export const DETAILS_CHANGED: IssueCode = "details_changed";
 
 /** A document with nothing saved is "needed". */
 export const DOCUMENT_STATUSES = ["needed", ...SAVED_DOCUMENT_STATUSES] as const;

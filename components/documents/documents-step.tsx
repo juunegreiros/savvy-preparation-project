@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { z } from "zod";
 
 import { StepForm } from "@/components/onboarding/step-form";
@@ -10,12 +10,14 @@ import {
   FORM_TYPES,
   UPLOAD_TYPES,
   type DocumentType,
+  type FormType,
 } from "@/lib/documents/constants";
 import { describeDocument } from "@/lib/documents/descriptions";
 import type { DocumentState } from "@/lib/documents/types";
 import type { OnboardingState } from "@/lib/onboarding/types";
 
-import { DocumentCard } from "./document-card";
+import { FormCard } from "./form-card";
+import { SignDrawer } from "./sign-drawer";
 import { UploadCard } from "./upload-card";
 
 /** This step has no fields: each document is saved by itself. Its buttons only save where the advisor stopped. */
@@ -25,13 +27,21 @@ const NO_FIELDS = {
   toDetails: () => ({}),
 };
 
-function selectByType(documents: DocumentState[], types: readonly DocumentType[]): DocumentState[] {
-  return documents.filter((document) => types.includes(document.type));
+/** Returns the documents of these types, with their exact type. */
+function selectByType<Type extends DocumentType>(
+  documents: DocumentState[],
+  types: readonly Type[],
+) {
+  return types.flatMap((type) => {
+    const document = documents.find((candidate) => candidate.type === type);
+    return document ? [{ type, document }] : [];
+  });
 }
 
 /** The Documents step: the files to upload, the forms to sign, and the buttons of a step. */
 export function DocumentsStep({ initialState }: { initialState: OnboardingState | null }) {
   const { control } = useStepForm({ stepId: "documents", initialState, ...NO_FIELDS });
+  const [openForm, setOpenForm] = useState<FormType | null>(null);
   // Without an onboarding, the server opens another page.
   if (!control.state) return null;
   const { documents, details } = control.state;
@@ -40,24 +50,26 @@ export function DocumentsStep({ initialState }: { initialState: OnboardingState 
     <>
       <p className="text-body text-sm">{DOCUMENTS_STEP.uploadRule}</p>
       <DocumentSection title={DOCUMENTS_STEP.uploadTitle} columns="lg:grid-cols-3">
-        {selectByType(documents, UPLOAD_TYPES).map((document) => (
+        {selectByType(documents, UPLOAD_TYPES).map(({ type, document }) => (
           <UploadCard
-            key={document.type}
+            key={type}
             document={document}
-            description={describeDocument(document.type, details)}
+            description={describeDocument(type, details)}
           />
         ))}
       </DocumentSection>
       <DocumentSection title={DOCUMENTS_STEP.signTitle} columns="lg:grid-cols-2">
-        {selectByType(documents, FORM_TYPES).map((document) => (
-          <DocumentCard
-            key={document.type}
+        {selectByType(documents, FORM_TYPES).map(({ type, document }) => (
+          <FormCard
+            key={type}
             document={document}
-            description={describeDocument(document.type, details)}
+            description={describeDocument(type, details)}
+            onRead={() => setOpenForm(type)}
           />
         ))}
       </DocumentSection>
       <StepForm control={control} />
+      {openForm && <SignDrawer type={openForm} onClose={() => setOpenForm(null)} />}
     </>
   );
 }

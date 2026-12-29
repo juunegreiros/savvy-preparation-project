@@ -1,6 +1,7 @@
+import { getMissingStep } from "@/lib/forms/fields";
 import type { OnboardingDetails } from "@/lib/onboarding/types";
 
-import type { DocumentType } from "./constants";
+import { DETAILS_CHANGED, type DocumentType } from "./constants";
 import type { DocumentRecord } from "./repository";
 import type { DocumentState } from "./types";
 
@@ -27,17 +28,21 @@ function findCurrentDocument(
     .at(0);
 }
 
-function toDocumentState(type: DocumentType, current: DocumentRecord | undefined): DocumentState {
-  if (!current) return { type, status: "needed", file: null };
-  const { id, fileName, status } = current;
-  return { type, status, file: { id, fileName } };
-}
-
 /** Returns every document the advisor needs now, with its status. */
-export function getDocumentStates(answers: Answers, records: DocumentRecord[]): DocumentState[] {
-  return getNeededDocuments(answers).map((type) =>
-    toDocumentState(type, findCurrentDocument(records, type)),
-  );
+export function getDocumentStates(
+  details: OnboardingDetails,
+  records: DocumentRecord[],
+): DocumentState[] {
+  return getNeededDocuments(details).map((type) => {
+    const current = findCurrentDocument(records, type);
+    const issueCode = current?.issueCode ?? null;
+    const missingStep = getMissingStep(type, details);
+    if (!current || issueCode === DETAILS_CHANGED) {
+      return { type, status: "needed", file: null, issueCode, missingStep };
+    }
+    const { id, fileName, status } = current;
+    return { type, status, file: { id, fileName }, issueCode, missingStep };
+  });
 }
 
 /** Documents is complete when every needed file is uploaded and every needed form is signed. */

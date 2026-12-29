@@ -24,6 +24,13 @@ const ERRORS: Record<ApiErrorCode, { status: number; message: string }> = {
     message: "The onboarding was already submitted.",
   },
   [API_ERROR.documentNotNeeded]: { status: 422, message: "This document is not needed." },
+  [API_ERROR.detailMissing]: { status: 422, message: "A detail of this form is missing." },
+  [API_ERROR.alreadySigned]: { status: 422, message: "This form is already signed." },
+  [API_ERROR.wrongName]: { status: 422, message: "The name is not your legal name." },
+  [API_ERROR.formChanged]: {
+    status: 409,
+    message: "The details in the form changed.",
+  },
   [API_ERROR.unexpected]: { status: 500, message: "Something went wrong." },
 };
 

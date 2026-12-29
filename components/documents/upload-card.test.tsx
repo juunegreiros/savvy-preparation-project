@@ -16,6 +16,8 @@ const UPLOADED: DocumentState = {
   type: "photo_id",
   status: "uploaded",
   file: { id: OLD_ID, fileName: "old.pdf" },
+  issueCode: null,
+  missingStep: null,
 };
 const NEW_FILE = new File(["%PDF-1.7 new"], "new.pdf", { type: "application/pdf" });
 
