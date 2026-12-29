@@ -13,6 +13,7 @@ import type { DocumentLine, Sort } from "@/lib/documents/table";
 import type { OnboardingDetails } from "@/lib/onboarding/types";
 
 import { DocumentRow } from "./document-row";
+import type { Uploads } from "./use-uploads";
 
 const COLUMN_WIDTHS: Record<SortColumn, string> = {
   document: "w-88 pl-5!",
@@ -28,12 +29,20 @@ type DocumentTableProps = {
   details: OnboardingDetails;
   sort: Sort;
   onSort: (column: SortColumn) => void;
+  uploads: Uploads;
   /** What the table says when it has no line. */
   emptyText: string;
 };
 
 /** Every document in one table. The name of a column sorts by it. */
-export function DocumentTable({ lines, details, sort, onSort, emptyText }: DocumentTableProps) {
+export function DocumentTable({
+  lines,
+  details,
+  sort,
+  onSort,
+  uploads,
+  emptyText,
+}: DocumentTableProps) {
   return (
     <DataTable caption={DOCUMENT_TABLE.caption} className="border-default border shadow-none!">
       <thead>
@@ -46,7 +55,7 @@ export function DocumentTable({ lines, details, sort, onSort, emptyText }: Docum
       </thead>
       <tbody>
         {lines.map((line) => (
-          <DocumentRow key={line.document.key} line={line} details={details} />
+          <DocumentRow key={line.document.key} line={line} details={details} uploads={uploads} />
         ))}
         {lines.length === 0 && (
           <DataTableMessage colSpan={SORT_COLUMNS.length + 1}>{emptyText}</DataTableMessage>

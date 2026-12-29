@@ -2,9 +2,21 @@
 
 Newest first: the date, the choice, the reason, and what was not chosen.
 
-## 2026-12-29 - After the submit, four details can change, and only a rejected document takes a new file
+## 2026-12-29 - A new file is saved first, and validated only when the advisor sends it
 
-- **Choice:** after the submit, `PATCH /api/onboarding` accepts only the legal name, the date of birth, the address and the CRD number, and a required one can't become empty. A new file is accepted only for a document that needs a fix, and only that document is checked.
+- **Choice:** after the submit, every document that the advisor uploads takes a new file, in any status. The file is saved as Uploaded, and nothing is validated. The advisor can check it, and remove it while it was not sent. The newest file gives the document its status, so a verified document with a new file needs action again.
+- **Reason:** a file that was chosen by mistake went straight to the validation, and nobody could take it back. A verified document can also become old, for example an ID that expires.
+- **Not chosen:** to validate each file at once, as before. To keep the old status until the new file is sent would hide that something is left to do.
+
+## 2026-12-29 - The upload in Document Manager uses XMLHttpRequest
+
+- **Choice:** Document Manager sends a file with `XMLHttpRequest`, and the onboarding keeps `fetch` (`lib/documents/client.ts`). Both use the same rules, time limit and errors.
+- **Reason:** the page shows how much of the file was sent, and `fetch` can't say that.
+- **Not chosen:** to change the onboarding too. It shows no progress, and its uploads work.
+
+## 2026-12-29 - After the submit, four details can change
+
+- **Choice:** after the submit, `PATCH /api/onboarding` accepts only the legal name, the date of birth, the address and the CRD number, and a required one can't become empty.
 - **Reason:** a document can show something different from what the advisor typed, so they need a way to correct it. The other answers decide which documents are needed, and the package was already sent with them.
 - **Not chosen:** to open the whole onboarding again. A document that is already verified could then change with no new check.
 

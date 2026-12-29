@@ -2,27 +2,65 @@
 
 import { ActionMenu } from "@toraline.tech/ui";
 import { useRouter } from "next/navigation";
+import { useRef } from "react";
 
-import { EyeIcon } from "@/components/icons";
-import { DOCUMENT_TABLE } from "@/lib/documents/constants";
+import { FileInput } from "@/components/documents/file-input";
+import { EyeIcon, UploadIcon } from "@/components/icons";
+import { DOCUMENT_DETAILS, DOCUMENT_TABLE, STATUS_HINTS } from "@/lib/documents/constants";
 import type { DocumentLine } from "@/lib/documents/table";
+import { isForm } from "@/lib/forms/fields";
 import { getDocumentUrl } from "@/lib/onboarding/constants";
 
+import type { Uploads } from "./use-uploads";
+
+type DocumentActionsProps = {
+  line: DocumentLine;
+  uploads: Uploads;
+};
+
+/** Returns why a document can't take a new file now, or undefined when it can. */
+function getUploadRefusal({ document, status }: DocumentLine): string | undefined {
+  if (isForm(document.type)) return DOCUMENT_TABLE.signInTheApp;
+  return status === "uploading" ? STATUS_HINTS.uploading : undefined;
+}
+
 /** The three dots of a document, with everything the advisor can do with it. */
-export function DocumentActions({ line: { document } }: { line: DocumentLine }) {
+export function DocumentActions({ line, uploads }: DocumentActionsProps) {
   const { push } = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { key, name } = line.document;
+  const uploadRefusal = getUploadRefusal(line);
+
+  const openDetails = () => push(getDocumentUrl(key), { scroll: false });
+
+  async function upload(file: File): Promise<void> {
+    const isSent = await uploads.upload(key, file);
+    // The details say what is wrong with the file.
+    if (!isSent) openDetails();
+  }
 
   return (
-    <ActionMenu
-      aria-label={DOCUMENT_TABLE.getActionsLabel(document.name)}
-      items={[
-        {
-          key: "details",
-          label: DOCUMENT_TABLE.seeDetails,
-          icon: EyeIcon,
-          onSelect: () => push(getDocumentUrl(document.key), { scroll: false }),
-        },
-      ]}
-    />
+    <>
+      <ActionMenu
+        aria-label={DOCUMENT_TABLE.getActionsLabel(name)}
+        items={[
+          {
+            key: "details",
+            label: DOCUMENT_TABLE.seeDetails,
+            icon: EyeIcon,
+            onSelect: openDetails,
+          },
+          {
+            key: "upload",
+            label: DOCUMENT_DETAILS.uploadNewFile,
+            icon: UploadIcon,
+            disabled: uploadRefusal !== undefined,
+            hint: uploadRefusal,
+            onSelect: () => inputRef.current?.click(),
+          },
+        ]}
+      />
+      <FileInput ref={inputRef} documentName={name} onChoose={upload} />
+    </>
   );
 }

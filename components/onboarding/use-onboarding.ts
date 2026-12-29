@@ -39,11 +39,11 @@ function useChangeSavedState() {
   };
 }
 
-/** Returns the function that shows one saved document. Two documents can be saved at the same time, so the answer about one never changes the other. */
-export function useShowSavedDocument(key: string): (answer: OnboardingState) => Promise<void> {
+/** Returns the function that shows one saved document, by its key. Two documents can be saved at the same time, so the answer about one never changes the other. */
+export function useShowSavedDocuments(): (key: string, answer: OnboardingState) => Promise<void> {
   const queryClient = useQueryClient();
   const changeSavedState = useChangeSavedState();
-  return async (answer) => {
+  return async (key, answer) => {
     await changeSavedState((current) => {
       const saved = answer.documents.find((document) => document.key === key);
       return current && saved ? replaceDocument(current, saved) : answer;
@@ -51,6 +51,12 @@ export function useShowSavedDocument(key: string): (answer: OnboardingState) => 
     // After the submit, the document also changes the status of the onboarding, which only the server works out.
     if (answer.submittedAt) queryClient.invalidateQueries({ queryKey: ONBOARDING_KEYS.all });
   };
+}
+
+/** Returns the function that shows one document after it was saved. */
+export function useShowSavedDocument(key: string): (answer: OnboardingState) => Promise<void> {
+  const showSavedDocument = useShowSavedDocuments();
+  return (answer) => showSavedDocument(key, answer);
 }
 
 /** Saves a part of the onboarding. The first save creates it. The answer is the whole new state, so there is no need to read it again. */

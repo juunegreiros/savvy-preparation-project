@@ -2,7 +2,6 @@ import "server-only";
 
 import { API_ERROR } from "@/lib/api/constants";
 import { getOnboarding } from "@/lib/onboarding/service";
-import { needsAction } from "@/lib/onboarding/status";
 import type { OnboardingState } from "@/lib/onboarding/types";
 import { getSlowCheckLimit } from "@/lib/verification/rules";
 import { startChecks } from "@/lib/verification/service";
@@ -10,10 +9,12 @@ import { startChecks } from "@/lib/verification/service";
 import { DEMO_FAILURE_NAME, type DocumentType } from "./constants";
 import { documentRepository, type DocumentFile } from "./repository";
 
-type SaveFileError =
+type SaveFileError = typeof API_ERROR.notFound | typeof API_ERROR.documentNotNeeded;
+
+type RemoveFileError =
   | typeof API_ERROR.notFound
-  | typeof API_ERROR.documentNotNeeded
-  | typeof API_ERROR.documentNotOpen;
+  | typeof API_ERROR.notSubmitted
+  | typeof API_ERROR.fileNotRemovable;
 
 type CheckAgainError = typeof API_ERROR.notFound | typeof API_ERROR.checkRunning;
 
@@ -32,7 +33,7 @@ async function readNewState(advisorId: string): Promise<ChangeResult<never>> {
   return state ? { ok: true, state } : { ok: false, error: API_ERROR.notFound };
 }
 
-/** Saves an uploaded file as the current one of its type. The files before it stay. After the submit, only a document that needs a fix accepts a new file, and its check starts at once. */
+/** Saves an uploaded file as the current one of its document. The files before it stay. Nothing is validated until the advisor sends it. */
 export async function saveFile({
   advisorId,
   type,
@@ -40,25 +41,38 @@ export async function saveFile({
 }: UploadInput): Promise<ChangeResult<SaveFileError>> {
   const onboarding = await getOnboarding(advisorId);
   if (!onboarding) return { ok: false, error: API_ERROR.notFound };
-  const document = onboarding.documents.find((candidate) => candidate.type === type);
-  if (!document) return { ok: false, error: API_ERROR.documentNotNeeded };
-  const isSubmitted = onboarding.submittedAt !== null;
-  if (isSubmitted && !needsAction(document)) {
-    return { ok: false, error: API_ERROR.documentNotOpen };
+  if (!onboarding.documents.some((document) => document.type === type)) {
+    return { ok: false, error: API_ERROR.documentNotNeeded };
   }
   if (file.name.toLowerCase().includes(DEMO_FAILURE_NAME)) {
     throw new Error(`Demo: a file name with "${DEMO_FAILURE_NAME}" makes the upload fail.`);
   }
 
-  const id = await documentRepository.add({
+  await documentRepository.add({
     advisorId,
     type,
-    status: isSubmitted ? "checking" : "uploaded",
+    status: "uploaded",
     file: Buffer.from(await file.arrayBuffer()),
     fileName: file.name,
   });
-  if (isSubmitted) startChecks([{ id, fileName: file.name }]);
   return readNewState(advisorId);
+}
+
+/** Removes the current file of a document, when it was not sent for validation. The file before it is the current one again. */
+export async function removeFile(
+  advisorId: string,
+  fileId: string,
+): Promise<ChangeResult<RemoveFileError>> {
+  const onboarding = await getOnboarding(advisorId);
+  const saved = await documentRepository.list(advisorId);
+  if (!onboarding || !saved.some(({ id }) => id === fileId)) {
+    return { ok: false, error: API_ERROR.notFound };
+  }
+  if (!onboarding.submittedAt) return { ok: false, error: API_ERROR.notSubmitted };
+
+  const isCurrent = onboarding.documents.some(({ file }) => file?.id === fileId);
+  const isRemoved = isCurrent && (await documentRepository.removeUnsent(advisorId, fileId));
+  return isRemoved ? readNewState(advisorId) : { ok: false, error: API_ERROR.fileNotRemovable };
 }
 
 /** Starts the check of a document again, when it takes too long. */

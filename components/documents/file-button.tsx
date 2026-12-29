@@ -1,7 +1,9 @@
 "use client";
 
 import { Button } from "@toraline.tech/ui";
-import { useRef, type ChangeEvent, type ComponentProps } from "react";
+import { useRef, type ComponentProps } from "react";
+
+import { FileInput } from "./file-input";
 
 type FileButtonProps = Pick<ComponentProps<typeof Button>, "variant" | "size" | "className"> & {
   label: string;
@@ -20,13 +22,6 @@ export function FileButton({
 }: FileButtonProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  function handleChange({ target }: ChangeEvent<HTMLInputElement>): void {
-    const file = target.files?.[0];
-    if (file) onChoose(file);
-    // Without this, choosing the same file again does nothing.
-    target.value = "";
-  }
-
   return (
     <>
       <Button
@@ -37,14 +32,7 @@ export function FileButton({
       >
         {label}
       </Button>
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".pdf,application/pdf"
-        aria-label={documentName}
-        className="hidden"
-        onChange={handleChange}
-      />
+      <FileInput ref={inputRef} documentName={documentName} onChoose={onChoose} />
     </>
   );
 }

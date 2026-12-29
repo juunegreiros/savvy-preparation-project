@@ -15,6 +15,7 @@ it.each<[string, Date | null, DocumentStatus[]]>([
   ["action_needed", SUBMITTED_AT, ["needs_fix", "signed"]],
   ["action_needed", SUBMITTED_AT, ["checking", "needs_fix"]],
   ["action_needed", SUBMITTED_AT, ["verified", "needed"]],
+  ["action_needed", SUBMITTED_AT, ["uploaded", "signed"]],
   ["complete", SUBMITTED_AT, ["verified", "signed"]],
 ])("is %s, submitted at %s, with the documents %j", (status, submittedAt, statuses) => {
   const documents = statuses.map((documentStatus) => ({ status: documentStatus }));

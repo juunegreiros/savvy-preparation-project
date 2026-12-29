@@ -2,15 +2,13 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { API_ERROR } from "@/lib/api/constants";
-import { errorResponse } from "@/lib/api/responses";
 import { getDownloadUrl, getViewUrl } from "@/lib/documents/client";
 import {
   DOCUMENT_DETAILS,
   EDIT_DETAILS,
   FILE_ISSUE_CODES,
   REMOVE_REFUSALS,
-  UPLOAD_CARD,
+  UPLOAD,
 } from "@/lib/documents/constants";
 import { getDocumentLine } from "@/lib/documents/table";
 import type { DocumentState } from "@/lib/documents/types";
@@ -24,6 +22,7 @@ import { COMPLETE_DETAILS, createDraft } from "@/testing/onboarding";
 import { renderWithQueryClient } from "@/testing/render-with-query-client";
 
 import { DocumentModal } from "./document-modal";
+import { useUploads } from "./use-uploads";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -43,14 +42,18 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
+function OpenDocument({ document }: { document: DocumentState }) {
+  const uploads = useUploads();
+  const line = getDocumentLine(document, uploads.running[document.key]);
+  return <DocumentModal state={SUBMITTED} line={line} uploads={uploads} onClose={vi.fn()} />;
+}
+
 function openDocument(change: Partial<DocumentState>) {
-  const line = getDocumentLine(createDocument(change));
-  renderWithQueryClient(<DocumentModal state={SUBMITTED} line={line} onClose={vi.fn()} />);
+  renderWithQueryClient(<OpenDocument document={createDocument(change)} />);
   return userEvent.setup();
 }
 
 const getEditButton = () => screen.queryByRole("button", { name: DOCUMENT_DETAILS.edit });
-const getNewFileInput = () => screen.getByLabelText("Photo ID", { selector: "input" });
 
 it.each(FILE_ISSUE_CODES)("shows the message and the fix for “%s”", (issueCode) => {
   openDocument({ status: "needs_fix", issueCode });
@@ -83,16 +86,6 @@ it("shows who signed a form, and nothing to fix", () => {
 
   expect(screen.getByText(/signed by Ana B\. Souza/)).toBeVisible();
   expect(screen.queryByRole("button", { name: FORM_CARD.readAndSign })).not.toBeInTheDocument();
-});
-
-it("keeps the rejected file when the upload of a new one fails, and offers Try again", async () => {
-  const user = openDocument({ status: "needs_fix", issueCode: "expired" });
-  fetchMock.mockResolvedValueOnce(errorResponse(API_ERROR.unexpected));
-  await user.upload(getNewFileInput(), new File(["%PDF-1.7"], "new.pdf"));
-
-  expect(await screen.findByText(UPLOAD_CARD.failed)).toBeVisible();
-  expect(screen.getByRole("button", { name: UPLOAD_CARD.tryAgain })).toBeVisible();
-  expect(screen.getByRole("link", { name: "View id.pdf" })).toBeVisible();
 });
 
 it("offers Validate again only when the validation is slow, and says when that fails", async () => {
@@ -199,4 +192,29 @@ it("opens the form in place of the details, and brings them back when it closes"
 
   await user.click(screen.getByRole("button", { name: "Close" }));
   expect(screen.getByText("Your details changed.")).toBeVisible();
+});
+
+it.each<[string, Partial<DocumentState>]>([
+  ["validating", { status: "checking" }],
+  ["rejected", { status: "needs_fix", issueCode: "expired" }],
+  ["verified", { status: "verified" }],
+])("takes a new file for a document that is %s", (_name, change) => {
+  openDocument(change);
+
+  expect(screen.getByRole("button", { name: /^Upload new file/ })).toBeVisible();
+});
+
+it("says that an uploaded file was not sent, and removes it", async () => {
+  const file = createSentFile({ status: "uploaded" });
+  const user = openDocument({ status: "uploaded", file, history: [file] });
+  expect(screen.getByText(UPLOAD.uploadedTitle)).toBeVisible();
+
+  fetchMock.mockRejectedValueOnce(new Error("No connection"));
+  await user.click(screen.getByRole("button", { name: "Remove id.pdf" }));
+
+  expect(await screen.findByText(UPLOAD.removeFailed)).toBeVisible();
+  expect(fetchMock.mock.lastCall).toMatchObject([
+    `/api/documents/files/${file.id}`,
+    { method: "DELETE" },
+  ]);
 });

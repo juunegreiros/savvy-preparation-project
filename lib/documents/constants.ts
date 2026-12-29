@@ -64,9 +64,14 @@ export const DOCUMENT_STATUSES = ["needed", ...SAVED_DOCUMENT_STATUSES] as const
 
 export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
 
+/** A document in Document Manager. An upload that runs, or that failed, is only in the browser. */
+export type LineStatus = DocumentStatus | "uploading" | "upload_failed";
+
 /** What a person reads for each status. */
-export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, string> = {
+export const DOCUMENT_STATUS_LABELS: Record<LineStatus, string> = {
   needed: "Needed",
+  uploading: "Uploading",
+  upload_failed: "Upload failed",
   uploaded: "Uploaded",
   checking: "Validating",
   needs_fix: "Needs fix",
@@ -114,8 +119,10 @@ export type DocumentFilter = (typeof DOCUMENT_FILTERS)[number];
 /** A document is in one group, which its status decides. The order is the first order of the table. */
 export type DocumentGroup = Exclude<DocumentFilter, "all">;
 
-export const STATUS_GROUPS: Record<DocumentStatus, DocumentGroup> = {
+export const STATUS_GROUPS: Record<LineStatus, DocumentGroup> = {
   needed: "needs_action",
+  uploading: "needs_action",
+  upload_failed: "needs_action",
   uploaded: "needs_action",
   needs_fix: "needs_action",
   checking: "validating",
@@ -155,14 +162,18 @@ export const DOCUMENT_TABLE = {
   caption: "Your documents",
   filter: "Show",
   seeDetails: "See details",
+  signInTheApp: "You sign this form in the app.",
+  now: "Now",
   getActionsLabel: (name: string) => `Actions of ${name}`,
   getEarlierFilesLabel: (count: number) =>
     count === 1 ? "1 earlier file" : `${count} earlier files`,
 } as const;
 
 /** What the advisor can do about each status. A document with a problem says the problem in its place. */
-export const STATUS_HINTS: Record<DocumentStatus, string> = {
+export const STATUS_HINTS: Record<LineStatus, string> = {
   needed: "Nothing was sent yet. Upload the file.",
+  uploading: "Wait until the upload ends.",
+  upload_failed: "Check your connection and try again.",
   uploaded: "Not sent yet. Send it for validation.",
   checking: "We’re validating it. You don’t need to do anything.",
   needs_fix: "Open the details to see what to fix.",
@@ -205,16 +216,38 @@ export const EARLIER_FILE_RESULTS: Record<SavedDocumentStatus, EarlierFileResult
 export const EDIT_DETAILS = {
   title: "Edit your details",
   description:
-    "If you correct something that is in a signed form, you sign that form again. Then upload your document again, so we can validate it.",
+    "If you correct something that is in a signed form, you sign that form again. Then upload your document again, and send it for validation.",
   cancel: "Cancel",
   save: "Save",
 } as const;
 
+/** What Home says about a file that was uploaded and not sent. */
+export const NOT_SENT = { message: "Not sent yet.", fix: "Send it for validation." } as const;
+
 /** What the advisor reads about a needed document with nothing saved. */
 export const NOTHING_SAVED = "We don’t have this document yet.";
 
+/** The texts of an upload in Document Manager. */
+export const UPLOAD = {
+  drop: "Drop your PDF here",
+  dropNow: "Drop to upload",
+  rule: `PDF only, up to ${MAX_FILE_MEGABYTES} MB`,
+  chooseFile: "Choose file",
+  tryAgain: "Try again",
+  getWrongTypeTitle: (fileName: string) => `${fileName} is not a PDF.`,
+  wrongTypeFix: `Choose a PDF up to ${MAX_FILE_MEGABYTES} MB.`,
+  getProgressLabel: (fileName: string) => `Upload of ${fileName}`,
+  failedTitle: "The upload failed.",
+  failedFix: "Check your connection and try again.",
+  notUploaded: "not uploaded",
+  uploadedTitle: "Not sent yet.",
+  uploadedFix: "Check your file, then send it.",
+  removeFailed: "We couldn’t remove the file. Check your connection and try again.",
+} as const;
+
 /** Why the current file can't be removed. */
 export const REMOVE_REFUSALS = {
+  uploading: "You can remove it when the upload ends.",
   validating: "You can’t remove a file while we validate it.",
   rejected: "You can’t remove a file we already checked. Upload a new one.",
   verified: "You can’t remove a verified document.",

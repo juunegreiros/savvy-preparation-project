@@ -59,8 +59,9 @@ export function StatusCard({
   );
 }
 
-function Problem({ document: { key, name, type, status, issueCode } }: { document: DocumentState }) {
-  const { message, fix } = getDocumentProblem(type, issueCode);
+function Problem({ document }: { document: DocumentState }) {
+  const { key, name, status } = document;
+  const { message, fix } = getDocumentProblem(document);
 
   return (
     <StateMessage

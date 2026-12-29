@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { SignDrawer } from "@/components/documents/sign-drawer";
 import { FileIcon } from "@/components/icons";
+import { DOCUMENT_STATUS_LABELS } from "@/lib/documents/constants";
 import { describeDocument } from "@/lib/documents/descriptions";
 import type { DocumentLine } from "@/lib/documents/table";
 import { isForm } from "@/lib/forms/fields";
@@ -12,17 +13,19 @@ import type { OnboardingState } from "@/lib/onboarding/types";
 
 import { DocumentCard } from "./document-card";
 import { DocumentStatusBadge } from "./document-status";
+import type { Uploads } from "./use-uploads";
 
 const NAME_ID = "open-document-name";
 
 type DocumentModalProps = {
   state: OnboardingState;
   line: DocumentLine;
+  uploads: Uploads;
   onClose: () => void;
 };
 
 /** The details of one document, above the table. Its form opens in their place, and they come back when it closes. */
-export function DocumentModal({ state, line, onClose }: DocumentModalProps) {
+export function DocumentModal({ state, line, uploads, onClose }: DocumentModalProps) {
   const { document } = line;
   const [isReadingForm, setIsReadingForm] = useState(false);
 
@@ -47,7 +50,10 @@ export function DocumentModal({ state, line, onClose }: DocumentModalProps) {
                 {document.name}
               </span>
               <span role="status">
-                <DocumentStatusBadge line={line} />
+                {/* A screen reader reads each change here, so it has no percentage. */}
+                <DocumentStatusBadge
+                  line={{ status: line.status, label: DOCUMENT_STATUS_LABELS[line.status] }}
+                />
               </span>
             </span>
             <span className="text-tertiary font-normal wrap-anywhere">
@@ -57,7 +63,12 @@ export function DocumentModal({ state, line, onClose }: DocumentModalProps) {
         </span>
       }
     >
-      <DocumentCard state={state} line={line} onReadForm={() => setIsReadingForm(true)} />
+      <DocumentCard
+        state={state}
+        line={line}
+        uploads={uploads}
+        onReadForm={() => setIsReadingForm(true)}
+      />
     </Modal>
   );
 }

@@ -192,7 +192,9 @@ export const HOME = {
 export function getStatusText(status: OnboardingStatus, problemCount: number): string {
   if (status === "complete") return "All your documents are done.";
   if (status !== "action_needed") return "We are validating your documents. Nothing to do for now.";
-  return problemCount === 1 ? "1 document needs a fix." : `${problemCount} documents need a fix.`;
+  return problemCount === 1
+    ? "1 document needs your action."
+    : `${problemCount} documents need your action.`;
 }
 
 /** What happened to a document, after its name. */

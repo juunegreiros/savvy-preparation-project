@@ -51,6 +51,8 @@ export type DocumentRepository = {
   add: (document: NewDocument) => Promise<string>;
   /** The file of a document of this advisor, or null. */
   findFile: (advisorId: string, documentId: string) => Promise<DocumentFile | null>;
+  /** Deletes a file that was not sent for validation. Returns false when there is none: it can be sent a moment before. */
+  removeUnsent: (advisorId: string, documentId: string) => Promise<boolean>;
   /** Saves the answer of a check. It changes nothing when the document is no longer Checking. */
   finishCheck: (documentId: string, issueCode: FileIssueCode | null) => Promise<void>;
   /** Marks a check as started now, and returns its document. With two calls at the same time, the second one gets null. */
@@ -76,6 +78,20 @@ export const documentRepository: DocumentRepository = {
       .from(documents)
       .where(and(eq(documents.id, documentId), eq(documents.advisorId, advisorId)));
     return row ?? null;
+  },
+
+  async removeUnsent(advisorId, documentId) {
+    const removed = await getDatabase()
+      .delete(documents)
+      .where(
+        and(
+          eq(documents.id, documentId),
+          eq(documents.advisorId, advisorId),
+          eq(documents.status, "uploaded"),
+        ),
+      )
+      .returning({ id: documents.id });
+    return removed.length > 0;
   },
 
   async finishCheck(documentId, issueCode) {

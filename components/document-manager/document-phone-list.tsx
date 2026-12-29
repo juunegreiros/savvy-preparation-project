@@ -7,15 +7,17 @@ import { getDocumentUrl } from "@/lib/onboarding/constants";
 
 import { DocumentActions } from "./document-actions";
 import { DocumentStatusBadge } from "./document-status";
+import type { Uploads } from "./use-uploads";
 
 type DocumentPhoneListProps = {
   lines: DocumentLine[];
+  uploads: Uploads;
   /** What the list says when it has no line. */
   emptyText: string;
 };
 
 /** The documents on a phone: the name, the status and the three dots. A press on a line opens the document. */
-export function DocumentPhoneList({ lines, emptyText }: DocumentPhoneListProps) {
+export function DocumentPhoneList({ lines, uploads, emptyText }: DocumentPhoneListProps) {
   if (lines.length === 0) return <p className="text-secondary py-8 text-center">{emptyText}</p>;
 
   return (
@@ -30,7 +32,7 @@ export function DocumentPhoneList({ lines, emptyText }: DocumentPhoneListProps) 
             <span className="font-medium wrap-anywhere">{line.document.name}</span>
             <DocumentStatusBadge line={line} />
           </Link>
-          <DocumentActions line={line} />
+          <DocumentActions line={line} uploads={uploads} />
         </li>
       ))}
     </ul>

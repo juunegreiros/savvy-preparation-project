@@ -5,9 +5,9 @@ import type { LastUpdate } from "./types";
 
 type ProblemInput = Pick<DocumentState, "status">;
 
-/** Says if the advisor has to do something about this document. */
+/** Says if the advisor has to do something about this document after the submit: upload it, send it or fix it. */
 export function needsAction({ status }: ProblemInput): boolean {
-  return status === "needs_fix" || status === "needed";
+  return status === "needs_fix" || status === "needed" || status === "uploaded";
 }
 
 /** Returns the status of the whole onboarding. One document to fix wins over any other that is still being checked. */

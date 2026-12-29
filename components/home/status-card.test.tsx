@@ -20,7 +20,7 @@ it("shows each problem with its reason, how to fix it, and a link to fix it", ()
   render(<StatusCard state={state} submittedAt={SUBMITTED_AT} />);
 
   expect(screen.getByRole("status")).toHaveTextContent("Action needed");
-  expect(screen.getByText("1 document needs a fix.")).toBeVisible();
+  expect(screen.getByText("1 document needs your action.")).toBeVisible();
   const [problem, ...others] = screen.getAllByRole("listitem");
   expect(others).toEqual([]);
   expect(problem).toHaveTextContent(ISSUES.expired.message);
@@ -57,4 +57,19 @@ it("says that a document is being validated", () => {
 
   expect(screen.getByText(/We are validating your documents/)).toBeVisible();
   expect(screen.getByText(/Photo ID is being validated/)).toBeVisible();
+});
+
+it("asks to send a file that was uploaded and not sent", () => {
+  const documents: DocumentState[] = [
+    { ...PHOTO_ID, status: "uploaded" },
+    { ...FORM_U4, status: "needed", issueCode: "details_changed" },
+  ];
+  const state = { ...createDraft({}), status: "action_needed" as const, documents };
+  render(<StatusCard state={state} submittedAt={SUBMITTED_AT} />);
+
+  expect(screen.getByText("2 documents need your action.")).toBeVisible();
+  const [problem] = screen.getAllByRole("listitem");
+  expect(problem).toHaveTextContent("Not sent yet.");
+  expect(problem).toHaveTextContent("Send it for validation.");
+  expect(within(problem).getByRole("link", { name: "Fix Photo ID" })).toBeVisible();
 });

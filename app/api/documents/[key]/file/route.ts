@@ -13,10 +13,10 @@ async function readUploadedFile(request: Request): Promise<File | null> {
   return file instanceof File ? file : null;
 }
 
-/** Uploads a document. It becomes the current one of its type. */
-export function POST(request: Request, { params }: RouteContext<"/api/documents/[type]/file">) {
+/** Uploads a document. It becomes the current one. */
+export function POST(request: Request, { params }: RouteContext<"/api/documents/[key]/file">) {
   return answer(async () => {
-    const type = z.enum(UPLOAD_TYPES).safeParse((await params).type);
+    const type = z.enum(UPLOAD_TYPES).safeParse((await params).key);
     const advisorId = await readAdvisorId();
     if (!type.success || !advisorId) return errorResponse(API_ERROR.notFound);
 

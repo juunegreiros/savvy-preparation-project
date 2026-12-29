@@ -2,13 +2,15 @@
 
 import { StatusBadge, type StatusBadgeProps } from "@toraline.tech/ui";
 
-import type { DocumentStatus } from "@/lib/documents/constants";
+import type { LineStatus } from "@/lib/documents/constants";
 import type { DocumentLine } from "@/lib/documents/table";
 
 import { Hint } from "./hint";
 
-const STATUS_LOOKS: Record<DocumentStatus, StatusBadgeProps["variant"]> = {
+const STATUS_LOOKS: Record<LineStatus, StatusBadgeProps["variant"]> = {
   needed: "neutral",
+  uploading: "info",
+  upload_failed: "error",
   uploaded: "info",
   checking: "info",
   needs_fix: "warning",

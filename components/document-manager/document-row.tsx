@@ -15,6 +15,7 @@ import type { OnboardingDetails } from "@/lib/onboarding/types";
 import { DocumentActions } from "./document-actions";
 import { DocumentStatusWithHint } from "./document-status";
 import { Hint } from "./hint";
+import type { Uploads } from "./use-uploads";
 
 const LINK_CLASS =
   "text-primary focus-visible:outline-focus rounded-md underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -22,11 +23,12 @@ const LINK_CLASS =
 type DocumentRowProps = {
   line: DocumentLine;
   details: OnboardingDetails;
+  uploads: Uploads;
 };
 
 /** One line of the table: the document, its status, its current file and its last update. */
-export function DocumentRow({ line, details }: DocumentRowProps) {
-  const { document } = line;
+export function DocumentRow({ line, details, uploads }: DocumentRowProps) {
+  const { document, status, updatedAt } = line;
 
   return (
     <Tr hoverable className="[&:last-child>td]:border-b-0 [&>td]:border-default">
@@ -49,19 +51,26 @@ export function DocumentRow({ line, details }: DocumentRowProps) {
         <CurrentFile line={line} />
       </Td>
       <Td className="text-secondary">
-        {document.statusChangedAt && <Moment at={document.statusChangedAt} />}
+        {status === "uploading" ? DOCUMENT_TABLE.now : updatedAt && <Moment at={updatedAt} />}
       </Td>
       <Td align="right" className="pr-4!">
-        <DocumentActions line={line} />
+        <DocumentActions line={line} uploads={uploads} />
       </Td>
     </Tr>
   );
 }
 
-/** The link that downloads the current file, and how many files came before it. */
-function CurrentFile({ line: { document, file } }: { line: DocumentLine }) {
+/** The link that downloads the current file, and how many files came before it. A file that is not saved yet has no link. */
+function CurrentFile({ line: { document, file, upload } }: { line: DocumentLine }) {
+  if (upload) {
+    return (
+      <div className="flex items-center gap-1.5">
+        <span className="wrap-anywhere">{upload.file.name}</span>
+        <EarlierCount documentKey={document.key} count={document.history.length} />
+      </div>
+    );
+  }
   if (!file) return null;
-  const earlierCount = document.history.length - 1;
 
   return (
     <div className="flex items-center gap-1.5">
@@ -73,17 +82,23 @@ function CurrentFile({ line: { document, file } }: { line: DocumentLine }) {
         <DownloadIcon className="size-3.5 shrink-0" />
         <span className="wrap-anywhere">{file.fileName}</span>
       </a>
-      {earlierCount > 0 && (
-        <Hint label={DOCUMENT_TABLE.getEarlierFilesLabel(earlierCount)}>
-          <Link
-            href={getDocumentUrl(document.key)}
-            scroll={false}
-            className="bg-selected text-primary focus-visible:outline-focus rounded-full px-1.75 py-0.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            +{earlierCount}
-          </Link>
-        </Hint>
-      )}
+      <EarlierCount documentKey={document.key} count={document.history.length - 1} />
     </div>
+  );
+}
+
+function EarlierCount({ documentKey, count }: { documentKey: string; count: number }) {
+  if (count === 0) return null;
+
+  return (
+    <Hint label={DOCUMENT_TABLE.getEarlierFilesLabel(count)}>
+      <Link
+        href={getDocumentUrl(documentKey)}
+        scroll={false}
+        className="bg-selected text-primary focus-visible:outline-focus rounded-full px-1.75 py-0.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        +{count}
+      </Link>
+    </Hint>
   );
 }

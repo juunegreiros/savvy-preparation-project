@@ -29,6 +29,15 @@ export const documentRepository: DocumentRepository = {
     savedDocuments.find(({ id, advisorId: owner }) => id === documentId && owner === advisorId) ??
     null,
 
+  removeUnsent: async (advisorId, documentId) => {
+    const index = savedDocuments.findIndex(
+      ({ id, advisorId: owner, status }) =>
+        id === documentId && owner === advisorId && status === "uploaded",
+    );
+    if (index >= 0) savedDocuments.splice(index, 1);
+    return index >= 0;
+  },
+
   finishCheck: async (documentId, issueCode) => {
     const document = savedDocuments.find(({ id }) => id === documentId);
     if (document?.status !== "checking") return;

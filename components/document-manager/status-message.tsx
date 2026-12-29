@@ -19,7 +19,7 @@ export function StatusMessage({ message: { tone, title, text } }: { message: Car
       <Icon className={`mt-px size-4.5 shrink-0 ${look.title}`} />
       <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
         <p className={`font-medium ${look.title}`}>{title}</p>
-        <p className="text-secondary">{text}</p>
+        {text && <p className="text-secondary">{text}</p>}
       </div>
     </div>
   );
