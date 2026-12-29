@@ -19,16 +19,22 @@ export function useOnboarding(initialState: OnboardingState | null): OnboardingS
   return data;
 }
 
+/** Returns the function that shows a saved state in the whole app. The answer of every save is the whole new state, so there is no need to read it again. */
+export function useShowSavedState(): (state: OnboardingState) => void {
+  const queryClient = useQueryClient();
+  return (state) => queryClient.setQueryData(ONBOARDING_KEYS.all, state);
+}
+
 /** Saves a part of the onboarding. The first save creates it. */
 export function useSaveOnboarding() {
   const queryClient = useQueryClient();
+  const showSavedState = useShowSavedState();
 
   return useMutation({
     mutationFn: (input: SaveInput) => {
       const saved = queryClient.getQueryData<OnboardingState | null>(ONBOARDING_KEYS.all);
       return saved ? updateOnboarding(input) : createOnboarding(input);
     },
-    // The answer of a save is the whole new state, so there is no need to read it again.
-    onSuccess: (state) => queryClient.setQueryData(ONBOARDING_KEYS.all, state),
+    onSuccess: showSavedState,
   });
 }

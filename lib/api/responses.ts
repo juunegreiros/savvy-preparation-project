@@ -10,7 +10,7 @@ const ERRORS: Record<ApiErrorCode, { status: number; message: string }> = {
     status: 400,
     message: "Some values are not valid.",
   },
-  [API_ERROR.notFound]: { status: 404, message: "There is no onboarding." },
+  [API_ERROR.notFound]: { status: 404, message: "We couldn’t find this." },
   [API_ERROR.alreadyStarted]: {
     status: 409,
     message: "This browser already has an onboarding.",
@@ -23,6 +23,7 @@ const ERRORS: Record<ApiErrorCode, { status: number; message: string }> = {
     status: 422,
     message: "The onboarding was already submitted.",
   },
+  [API_ERROR.documentNotNeeded]: { status: 422, message: "This document is not needed." },
   [API_ERROR.unexpected]: { status: 500, message: "Something went wrong." },
 };
 

@@ -1,6 +1,6 @@
 import type { OnboardingDetails } from "@/lib/onboarding/types";
 
-import type { DocumentStatus, DocumentType } from "./constants";
+import type { DocumentType } from "./constants";
 import type { DocumentRecord } from "./repository";
 import type { DocumentState } from "./types";
 
@@ -27,16 +27,17 @@ function findCurrentDocument(
     .at(0);
 }
 
-function getStatus(current: DocumentRecord | undefined): DocumentStatus {
-  return current?.status ?? "needed";
+function toDocumentState(type: DocumentType, current: DocumentRecord | undefined): DocumentState {
+  if (!current) return { type, status: "needed", file: null };
+  const { id, fileName, status } = current;
+  return { type, status, file: { id, fileName } };
 }
 
 /** Returns every document the advisor needs now, with its status. */
 export function getDocumentStates(answers: Answers, records: DocumentRecord[]): DocumentState[] {
-  return getNeededDocuments(answers).map((type) => ({
-    type,
-    status: getStatus(findCurrentDocument(records, type)),
-  }));
+  return getNeededDocuments(answers).map((type) =>
+    toDocumentState(type, findCurrentDocument(records, type)),
+  );
 }
 
 /** Documents is complete when every needed file is uploaded and every needed form is signed. */

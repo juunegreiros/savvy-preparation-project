@@ -13,6 +13,7 @@ function createRecord(status: DocumentRecord["status"], day: number): DocumentRe
     id: crypto.randomUUID(),
     type: "photo_id",
     status,
+    fileName: "id.pdf",
     createdAt: new Date(2026, 11, day),
   };
 }
@@ -53,8 +54,8 @@ it.each<[DocumentStatus, boolean]>([
   ["needed", false],
 ])("with the last form %s, Documents is complete: %s", (status, isComplete) => {
   const documents = [
-    { type: "photo_id", status: "uploaded" },
-    { type: "form_u4", status },
+    { type: "photo_id", status: "uploaded", file: null },
+    { type: "form_u4", status, file: null },
   ] as const;
   expect(areDocumentsComplete([...documents])).toBe(isComplete);
 });

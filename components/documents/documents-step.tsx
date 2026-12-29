@@ -5,11 +5,18 @@ import { z } from "zod";
 
 import { StepForm } from "@/components/onboarding/step-form";
 import { useStepForm } from "@/components/onboarding/use-step-form";
-import { DOCUMENTS, DOCUMENTS_STEP, type DocumentAction } from "@/lib/documents/constants";
+import {
+  DOCUMENTS,
+  DOCUMENTS_STEP,
+  FORM_TYPES,
+  UPLOAD_TYPES,
+  type DocumentType,
+} from "@/lib/documents/constants";
 import type { DocumentState } from "@/lib/documents/types";
 import type { OnboardingState } from "@/lib/onboarding/types";
 
 import { DocumentCard } from "./document-card";
+import { UploadCard } from "./upload-card";
 
 /** This step has no fields: each document is saved by itself. Its buttons only save where the advisor stopped. */
 const NO_FIELDS = {
@@ -18,8 +25,8 @@ const NO_FIELDS = {
   toDetails: () => ({}),
 };
 
-function selectByAction(documents: DocumentState[], action: DocumentAction): DocumentState[] {
-  return documents.filter((document) => DOCUMENTS[document.type].action === action);
+function selectByType(documents: DocumentState[], types: readonly DocumentType[]): DocumentState[] {
+  return documents.filter((document) => types.includes(document.type));
 }
 
 /** The Documents step: the files to upload, the forms to sign, and the buttons of a step. */
@@ -29,14 +36,19 @@ export function DocumentsStep({ initialState }: { initialState: OnboardingState 
 
   return (
     <>
+      <p className="text-body text-sm">{DOCUMENTS_STEP.uploadRule}</p>
       <DocumentSection title={DOCUMENTS_STEP.uploadTitle} columns="lg:grid-cols-3">
-        {selectByAction(documents, "upload").map((document) => (
-          <DocumentCard key={document.type} document={document} />
+        {selectByType(documents, UPLOAD_TYPES).map((document) => (
+          <UploadCard key={document.type} document={document} />
         ))}
       </DocumentSection>
       <DocumentSection title={DOCUMENTS_STEP.signTitle} columns="lg:grid-cols-2">
-        {selectByAction(documents, "sign").map((document) => (
-          <DocumentCard key={document.type} document={document} />
+        {selectByType(documents, FORM_TYPES).map((document) => (
+          <DocumentCard
+            key={document.type}
+            document={document}
+            description={DOCUMENTS[document.type].description}
+          />
         ))}
       </DocumentSection>
       <StepForm control={control} />

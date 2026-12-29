@@ -11,6 +11,24 @@ export const DOCUMENT_TYPES = [
 
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
+/** The documents that the advisor brings as a file. */
+export const UPLOAD_TYPES = [
+  "photo_id",
+  "outside_activities_form",
+  "previous_firm_agreement",
+] as const satisfies DocumentType[];
+
+/** The documents that the app makes, and the advisor reads and signs. */
+export const FORM_TYPES = ["form_u4", "custodian_package"] as const satisfies DocumentType[];
+
+export const MAX_FILE_MEGABYTES = 4;
+
+/** The name of the file in the body of an upload. */
+export const UPLOAD_FIELD = "file";
+
+/** For the demo: a file with this in its name makes the upload fail. */
+export const DEMO_FAILURE_NAME = "fail";
+
 /** The statuses of a saved document. */
 export const SAVED_DOCUMENT_STATUSES = [
   "uploaded",
@@ -35,14 +53,10 @@ export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, string> = {
   signed: "Signed",
 };
 
-/** What the advisor does with a document: bring a file, or read and sign a form of the app. */
-export type DocumentAction = "upload" | "sign";
-
 type DocumentInfo = {
   name: string;
   /** The step whose details the document proves. */
   category: StepId;
-  action: DocumentAction;
   /** One line about the document. */
   description: string;
 };
@@ -51,37 +65,44 @@ export const DOCUMENTS: Record<DocumentType, DocumentInfo> = {
   photo_id: {
     name: "Photo ID",
     category: "identity",
-    action: "upload",
     description: "Your driver’s license or passport",
   },
   outside_activities_form: {
     name: "Outside business activities form",
     category: "registration",
-    action: "upload",
     description: "Your form for the activities outside Savvy",
   },
   form_u4: {
     name: "Form U4",
     category: "registration",
-    action: "sign",
     description: "Your registration form",
   },
   previous_firm_agreement: {
     name: "Agreement with previous firm",
     category: "transition",
-    action: "upload",
     description: "Your agreement with the firm you are leaving",
   },
   custodian_package: {
     name: "Custodian package",
     category: "transition",
-    action: "sign",
     description: "Forms for your clients’ accounts",
   },
 };
 
 /** The texts of the Documents step. */
 export const DOCUMENTS_STEP = {
+  uploadRule: `PDF only, up to ${MAX_FILE_MEGABYTES} MB each.`,
   uploadTitle: "Upload",
   signTitle: "Read and sign",
 } as const;
+
+/** The texts of the card of a document that the advisor uploads. */
+export const UPLOAD_CARD = {
+  chooseFile: "Choose file",
+  replace: "Replace",
+  tryAgain: "Try again",
+  failed: "Upload failed. Check your connection.",
+} as const;
+
+/** The texts of the links of a saved file. */
+export const FILE_LINKS = { view: "View", download: "Download" } as const;
