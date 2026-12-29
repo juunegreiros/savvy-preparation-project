@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { DOCUMENT_TYPES, SAVED_DOCUMENT_STATUSES } from "../documents/constants";
 import { CUSTODIAN_IDS } from "../onboarding/constants";
 import { STEP_IDS } from "../onboarding/steps";
 
@@ -23,21 +24,9 @@ export const onboardingStep = pgEnum("onboarding_step", STEP_IDS);
 
 export const custodian = pgEnum("custodian", CUSTODIAN_IDS);
 
-export const documentType = pgEnum("document_type", [
-  "photo_id",
-  "outside_activities_form",
-  "form_u4",
-  "previous_firm_agreement",
-  "custodian_package",
-]);
+export const documentType = pgEnum("document_type", DOCUMENT_TYPES);
 
-export const documentStatus = pgEnum("document_status", [
-  "uploaded",
-  "checking",
-  "needs_fix",
-  "verified",
-  "signed",
-]);
+export const documentStatus = pgEnum("document_status", SAVED_DOCUMENT_STATUSES);
 
 export const issueCode = pgEnum("issue_code", [
   "expired",

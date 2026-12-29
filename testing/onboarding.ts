@@ -34,6 +34,10 @@ export const DRAFT_STATE: OnboardingState = {
   details: EMAIL_ONLY_DETAILS,
   currentStep: "identity",
   completeSteps: [],
+  documents: [
+    { type: "photo_id", status: "needed" },
+    { type: "form_u4", status: "needed" },
+  ],
   savedAt: "2026-12-28T21:14:00.000Z",
   submittedAt: null,
 };

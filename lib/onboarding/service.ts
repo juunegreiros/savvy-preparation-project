@@ -1,6 +1,8 @@
 import "server-only";
 
 import { API_ERROR } from "@/lib/api/constants";
+import { documentRepository } from "@/lib/documents/repository";
+import { getDocumentStates } from "@/lib/documents/rules";
 
 import { EmailUsedError, onboardingRepository, type OnboardingRecord } from "./repository";
 import { getCompleteSteps } from "./rules";
@@ -30,11 +32,16 @@ const EMPTY_DETAILS = {
   custodian: null,
 } satisfies Omit<OnboardingDetails, "email">;
 
-function toState(record: OnboardingRecord): OnboardingState {
+async function readState(record: OnboardingRecord): Promise<OnboardingState> {
+  const documents = getDocumentStates(
+    record.details,
+    await documentRepository.list(record.advisorId),
+  );
   return {
     details: record.details,
     currentStep: record.currentStep,
-    completeSteps: getCompleteSteps(record.details),
+    completeSteps: getCompleteSteps(record.details, documents),
+    documents,
     savedAt: record.savedAt.toISOString(),
     submittedAt: record.submittedAt?.toISOString() ?? null,
   };
@@ -43,7 +50,7 @@ function toState(record: OnboardingRecord): OnboardingState {
 async function save(write: () => Promise<OnboardingRecord>): Promise<SaveResult> {
   try {
     const record = await write();
-    return { ok: true, advisorId: record.advisorId, state: toState(record) };
+    return { ok: true, advisorId: record.advisorId, state: await readState(record) };
   } catch (error) {
     if (error instanceof EmailUsedError) return { ok: false, error: API_ERROR.emailUsed };
     throw error;
@@ -53,7 +60,7 @@ async function save(write: () => Promise<OnboardingRecord>): Promise<SaveResult>
 /** Returns the onboarding of an advisor, or null when there is none. */
 export async function getOnboarding(advisorId: string): Promise<OnboardingState | null> {
   const record = await onboardingRepository.find(advisorId);
-  return record && toState(record);
+  return record && readState(record);
 }
 
 /** The first save: creates the advisor and their onboarding. */

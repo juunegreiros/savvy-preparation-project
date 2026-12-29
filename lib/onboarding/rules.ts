@@ -1,3 +1,6 @@
+import { areDocumentsComplete } from "@/lib/documents/rules";
+import type { DocumentState } from "@/lib/documents/types";
+
 import type { StepId } from "./steps";
 import type { OnboardingDetails } from "./types";
 
@@ -32,10 +35,14 @@ export function isTransitionComplete(details: OnboardingDetails): boolean {
 }
 
 /** Returns the steps with nothing missing. */
-export function getCompleteSteps(details: OnboardingDetails): StepId[] {
+export function getCompleteSteps(
+  details: OnboardingDetails,
+  documents: DocumentState[],
+): StepId[] {
   const completeSteps: StepId[] = [];
   if (isIdentityComplete(details)) completeSteps.push("identity");
   if (isRegistrationComplete(details)) completeSteps.push("registration");
   if (isTransitionComplete(details)) completeSteps.push("transition");
+  if (areDocumentsComplete(documents)) completeSteps.push("documents");
   return completeSteps;
 }
