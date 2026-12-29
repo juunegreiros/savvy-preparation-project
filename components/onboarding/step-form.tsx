@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { Toast } from "@/components/toast";
 import { SAVE_FAILED } from "@/lib/onboarding/constants";
-import { getNextStep } from "@/lib/onboarding/steps";
+import { getContinueTarget } from "@/lib/onboarding/steps";
 
 import { StepActions } from "./step-actions";
 import { useRegisterLeaveStep } from "./step-navigation";
@@ -19,7 +19,7 @@ type StepFormProps = {
 
 /** The form of a step: its fields in a card, its buttons, and the message when saving fails. */
 export function StepForm({ control, children }: StepFormProps) {
-  const { stepId, formRef, isSaving, hasSaveFailed, save, tryAgain, closeMessage } = control;
+  const { stepId, formRef, savingTarget, hasSaveFailed, save, tryAgain, closeMessage } = control;
   useRegisterLeaveStep(save);
 
   return (
@@ -29,7 +29,7 @@ export function StepForm({ control, children }: StepFormProps) {
       className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
-        save(getNextStep(stepId)?.id ?? stepId);
+        save(getContinueTarget(stepId));
       }}
     >
       <Card variant="strong" className="flex flex-col gap-5 p-6">
@@ -42,7 +42,7 @@ export function StepForm({ control, children }: StepFormProps) {
           description={SAVE_FAILED.description}
           onClose={closeMessage}
           action={
-            <Button loading={isSaving} onClick={tryAgain}>
+            <Button loading={savingTarget !== null} onClick={tryAgain}>
               {SAVE_FAILED.tryAgain}
             </Button>
           }

@@ -30,7 +30,8 @@ export type StepFormControl = {
   stepId: StepId;
   state: OnboardingState | null;
   formRef: RefObject<HTMLFormElement | null>;
-  isSaving: boolean;
+  /** The step that opens when the running save ends, or null when nothing is being saved. */
+  savingTarget: StepId | null;
   hasSaveFailed: boolean;
   /** Saves, and opens this step. With the id of the open step, it only saves. */
   save: (target: StepId) => void;
@@ -126,7 +127,7 @@ export function useStepForm<Values extends FormValues>({
     stepId,
     state,
     formRef,
-    isSaving: saveOnboarding.isPending,
+    savingTarget: saveOnboarding.isPending ? saveOnboarding.variables.step : null,
     hasSaveFailed: failedTarget !== null,
     save,
     tryAgain: () => save(failedTarget ?? stepId),

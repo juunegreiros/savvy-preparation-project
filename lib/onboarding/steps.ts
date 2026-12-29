@@ -51,7 +51,7 @@ export function getPreviousStep(id: StepId): Step | undefined {
   return STEPS[STEP_IDS.indexOf(id) - 1];
 }
 
-/** Returns the step after this one, or undefined for the last one. */
-export function getNextStep(id: StepId): Step | undefined {
-  return STEPS[STEP_IDS.indexOf(id) + 1];
+/** Returns the id of the step that "Save and continue" opens. The last step has no other one after it. */
+export function getContinueTarget(id: StepId): StepId {
+  return STEP_IDS[STEP_IDS.indexOf(id) + 1] ?? id;
 }
