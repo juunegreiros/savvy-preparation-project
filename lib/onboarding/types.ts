@@ -11,6 +11,10 @@ export const onboardingDetailsSchema = z.object({
   city: z.string().nullable(),
   state: z.string().nullable(),
   zipCode: z.string().nullable(),
+  crdNumber: z.string().nullable(),
+  /** Empty until the advisor answers. */
+  hasOutsideActivities: z.boolean().nullable(),
+  outsideActivities: z.string().nullable(),
 });
 
 export type OnboardingDetails = z.infer<typeof onboardingDetailsSchema>;

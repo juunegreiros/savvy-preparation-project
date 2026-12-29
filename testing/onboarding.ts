@@ -9,6 +9,9 @@ export const EMAIL_ONLY_DETAILS: OnboardingDetails = {
   city: null,
   state: null,
   zipCode: null,
+  crdNumber: null,
+  hasOutsideActivities: null,
+  outsideActivities: null,
 };
 
 /** Every detail of the Identity step. */

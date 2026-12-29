@@ -46,6 +46,9 @@ function toRecord(advisor: AdvisorRow, onboarding: OnboardingRow): OnboardingRec
       city: advisor.city,
       state: advisor.state,
       zipCode: advisor.zipCode,
+      crdNumber: advisor.crdNumber,
+      hasOutsideActivities: advisor.hasOutsideActivities,
+      outsideActivities: advisor.outsideActivities,
     },
     currentStep: onboarding.currentStep,
     savedAt: onboarding.savedAt,
@@ -53,16 +56,19 @@ function toRecord(advisor: AdvisorRow, onboarding: OnboardingRow): OnboardingRec
   };
 }
 
-function toAdvisorColumns({
-  email,
-  legalName,
-  dateOfBirth,
-  street,
-  city,
-  state,
-  zipCode,
-}: OnboardingDetails) {
-  return { email, legalName, dateOfBirth, street, city, state, zipCode };
+function toAdvisorColumns(details: OnboardingDetails) {
+  return {
+    email: details.email,
+    legalName: details.legalName,
+    dateOfBirth: details.dateOfBirth,
+    street: details.street,
+    city: details.city,
+    state: details.state,
+    zipCode: details.zipCode,
+    crdNumber: details.crdNumber,
+    hasOutsideActivities: details.hasOutsideActivities,
+    outsideActivities: details.outsideActivities,
+  } satisfies OnboardingDetails;
 }
 
 function toOnboardingColumns({ currentStep }: SavedData) {

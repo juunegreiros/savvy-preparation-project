@@ -19,9 +19,16 @@ export function isIdentityComplete(details: OnboardingDetails): boolean {
   ]);
 }
 
+/** Registration is complete when the question is answered, and described after Yes. The CRD number never blocks it. */
+export function isRegistrationComplete(details: OnboardingDetails): boolean {
+  if (details.hasOutsideActivities) return areFilledIn(details, ["outsideActivities"]);
+  return details.hasOutsideActivities === false;
+}
+
 /** Returns the steps with nothing missing. */
 export function getCompleteSteps(details: OnboardingDetails): StepId[] {
   const completeSteps: StepId[] = [];
   if (isIdentityComplete(details)) completeSteps.push("identity");
+  if (isRegistrationComplete(details)) completeSteps.push("registration");
   return completeSteps;
 }

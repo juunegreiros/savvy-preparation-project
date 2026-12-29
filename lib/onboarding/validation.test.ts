@@ -4,7 +4,7 @@ import { getFieldMessages } from "@/lib/api/field-messages";
 import { COMPLETE_IDENTITY } from "@/testing/onboarding";
 
 import { FIELD_MESSAGES } from "./constants";
-import { identitySchema } from "./validation";
+import { identitySchema, registrationSchema } from "./validation";
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(2026, 11, 28, 12) });
@@ -56,4 +56,9 @@ it.each([
   ["a ZIP code with nine digits", "zipCode", "10001-1234"],
 ])("accepts %s", (_case, field, value) => {
   expect(getMessages({ [field]: value })).toEqual({});
+});
+
+it("refuses a CRD number with letters", () => {
+  const { error } = registrationSchema.partial().safeParse({ crdNumber: "12A4" });
+  expect(error && getFieldMessages(error)).toEqual({ crdNumber: FIELD_MESSAGES.crdNumber });
 });

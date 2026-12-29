@@ -16,3 +16,17 @@ it.each(["legalName", "dateOfBirth", "street", "city", "state", "zipCode"])(
     expect(getCompleteSteps({ ...COMPLETE_DETAILS, [field]: null })).not.toContain("identity");
   },
 );
+
+it.each([
+  ["No", { hasOutsideActivities: false }],
+  ["Yes and a description", { hasOutsideActivities: true, outsideActivities: "Tax advice" }],
+])("has Registration complete with %s, and no CRD number", (_case, answers) => {
+  expect(getCompleteSteps({ ...EMAIL_ONLY_DETAILS, ...answers })).toContain("registration");
+});
+
+it.each([
+  ["no answer", {}],
+  ["Yes and no description", { hasOutsideActivities: true }],
+])("does not have Registration complete with %s", (_case, answers) => {
+  expect(getCompleteSteps({ ...EMAIL_ONLY_DETAILS, ...answers })).not.toContain("registration");
+});

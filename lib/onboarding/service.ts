@@ -21,6 +21,9 @@ const EMPTY_DETAILS = {
   city: null,
   state: null,
   zipCode: null,
+  crdNumber: null,
+  hasOutsideActivities: null,
+  outsideActivities: null,
 } satisfies Omit<OnboardingDetails, "email">;
 
 function toState(record: OnboardingRecord): OnboardingState {
@@ -59,6 +62,14 @@ export function createOnboarding({ step, details }: CreateOnboardingInput): Prom
   );
 }
 
+/** Removes the details that belong to an answer the advisor changed. */
+function removeUnusedDetails(details: OnboardingDetails): OnboardingDetails {
+  return {
+    ...details,
+    outsideActivities: details.hasOutsideActivities ? details.outsideActivities : null,
+  };
+}
+
 /** Every later save. The details that are not in it stay as they are. */
 export async function updateOnboarding(
   advisorId: string,
@@ -71,7 +82,7 @@ export async function updateOnboarding(
   return save(() =>
     onboardingRepository.update(advisorId, {
       currentStep: step,
-      details: { ...saved.details, ...details },
+      details: removeUnusedDetails({ ...saved.details, ...details }),
     }),
   );
 }

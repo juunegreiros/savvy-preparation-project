@@ -2,6 +2,7 @@
 
 import { Field, TextInput } from "@toraline.tech/ui";
 
+import { fromAnswer, toAnswer } from "@/lib/onboarding/answers";
 import { ANSWER, REGISTRATION_FORM } from "@/lib/onboarding/constants";
 import type { OnboardingState } from "@/lib/onboarding/types";
 import { registrationSchema } from "@/lib/onboarding/validation";
@@ -10,11 +11,23 @@ import { StepForm } from "./step-form";
 import { useStepForm } from "./use-step-form";
 import { YesNoQuestion } from "./yes-no-question";
 
-const toValues = () => ({
-  crdNumber: "",
-  hasOutsideActivities: "",
-  outsideActivities: "",
-});
+function toValues(state: OnboardingState | null) {
+  const details = state?.details;
+  return {
+    crdNumber: details?.crdNumber ?? "",
+    hasOutsideActivities: toAnswer(details?.hasOutsideActivities),
+    outsideActivities: details?.outsideActivities ?? "",
+  };
+}
+
+function toDetails(values: ReturnType<typeof toValues>) {
+  const hasOutsideActivities = fromAnswer(values.hasOutsideActivities);
+  return {
+    crdNumber: values.crdNumber,
+    hasOutsideActivities,
+    outsideActivities: hasOutsideActivities ? values.outsideActivities : null,
+  };
+}
 
 /** The form of the Registration and compliance step. */
 export function RegistrationForm({ initialState }: { initialState: OnboardingState | null }) {
@@ -23,7 +36,7 @@ export function RegistrationForm({ initialState }: { initialState: OnboardingSta
     initialState,
     schema: registrationSchema,
     toValues,
-    toDetails: (values) => values,
+    toDetails,
   });
 
   return (

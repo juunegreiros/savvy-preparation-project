@@ -34,6 +34,7 @@ export const ONBOARDING_KEYS = { all: ["onboarding"] } as const;
 export const LIMITS = {
   emailLength: 254,
   textLength: 200,
+  crdNumberLength: 10,
   minimumAge: 18,
   firstYear: 1900,
 } as const;
@@ -47,6 +48,7 @@ export const FIELD_MESSAGES = {
   futureDate: "The date of birth can’t be in the future",
   tooYoung: `You must be ${LIMITS.minimumAge} or older`,
   zipCode: "Enter a ZIP code like 10001 or 10001-1234",
+  crdNumber: "Enter only numbers",
 } as const;
 
 /** The texts of the stepper. */

@@ -54,7 +54,17 @@ export const identitySchema = z.object({
 });
 
 /** The rules of the Registration and compliance step. */
-export const registrationSchema = z.object({});
+export const registrationSchema = z.object({
+  crdNumber: optionalDetail(
+    z
+      .string()
+      .trim()
+      .regex(/^\d+$/, FIELD_MESSAGES.crdNumber)
+      .max(LIMITS.crdNumberLength, FIELD_MESSAGES.tooLong),
+  ),
+  hasOutsideActivities: z.boolean().nullable(),
+  outsideActivities: optionalDetail(shortText),
+});
 
 /** The rules of the Transition step. */
 export const transitionSchema = z.object({});
