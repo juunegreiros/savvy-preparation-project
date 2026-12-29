@@ -2,11 +2,12 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useShowSavedDocuments } from "@/components/onboarding/use-onboarding";
+import type { NewDocument } from "@/lib/documents/add-document";
 import { getFileMessage, type CardMessage } from "@/lib/documents/card";
-import { uploadWithProgress } from "@/lib/documents/client";
+import { addDocument, uploadWithProgress } from "@/lib/documents/client";
 import type { Upload } from "@/lib/documents/table";
 
-type SendInput = { key: string; file: File };
+type SendInput = { key: string; file: File; newDocument?: NewDocument };
 
 function removeKey<Value>(values: Record<string, Value>, key: string): Record<string, Value> {
   return Object.fromEntries(Object.entries(values).filter(([name]) => name !== key));
@@ -28,14 +29,15 @@ export function useUploads() {
   }
 
   const { mutate } = useMutation({
-    mutationFn: ({ key, file }: SendInput) =>
-      uploadWithProgress({
-        documentKey: key,
-        file,
-        onProgress: (sentPart) => change(key, { sentPart }),
-      }),
-    onMutate: ({ key, file }) => {
-      const upload = { file, startedAt: new Date().toISOString(), sentPart: 0, hasFailed: false };
+    mutationFn: ({ key, file, newDocument }: SendInput) => {
+      const onProgress = (sentPart: number) => change(key, { sentPart });
+      return newDocument
+        ? addDocument({ newDocument, file, onProgress })
+        : uploadWithProgress({ documentKey: key, file, onProgress });
+    },
+    onMutate: ({ key, file, newDocument }) => {
+      const startedAt = new Date().toISOString();
+      const upload = { file, startedAt, sentPart: 0, hasFailed: false, newDocument };
       setRunning((current) => ({ ...current, [key]: upload }));
     },
     onSuccess: async (state, { key }) => {
@@ -57,10 +59,16 @@ export function useUploads() {
         return false;
       }
       forgetProblem(key);
-      mutate({ key, file });
+      mutate({ key, file, newDocument: running[key]?.newDocument });
       return true;
     },
-    tryAgain: (key: string) => mutate({ key, file: running[key].file }),
+    /** Sends the first file of a new document. Its line shows at once, with the id as its key. */
+    add: (newDocument: NewDocument, file: File) =>
+      mutate({ key: newDocument.id, file, newDocument }),
+    tryAgain: (key: string) => {
+      const { file, newDocument } = running[key];
+      mutate({ key, file, newDocument });
+    },
     forget,
     forgetProblem,
   };

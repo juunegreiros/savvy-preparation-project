@@ -44,6 +44,14 @@ export const documentRepository: DocumentRepository = {
     return id;
   },
 
+  addWithFile: async ({ document, file, findExisting }) => {
+    const { advisorId, type, name = null } = document;
+    const existing = findExisting(await documentRepository.listAdded(advisorId));
+    if (!existing) savedAddedDocuments.push({ ...document, name, createdAt: new Date() });
+    const addedDocumentId = existing?.id ?? document.id;
+    await documentRepository.add({ ...file, advisorId, type, addedDocumentId });
+  },
+
   findFile: async (advisorId, documentId) =>
     savedDocuments.find(({ id, advisorId: owner }) => id === documentId && owner === advisorId) ??
     null,

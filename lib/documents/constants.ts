@@ -21,12 +21,18 @@ export const UPLOAD_TYPES = [
   "previous_firm_agreement",
 ] as const satisfies DocumentType[];
 
+/** The documents that the advisor can add in Document Manager. */
+export const ADDABLE_TYPES = [...UPLOAD_TYPES, "other"] as const satisfies DocumentType[];
+
 /** The documents that the app makes, and the advisor reads and signs. */
 export const FORM_TYPES = ["form_u4", "custodian_package"] as const satisfies DocumentType[];
 
 export type FormType = (typeof FORM_TYPES)[number];
 
 export const MAX_FILE_MEGABYTES = 4;
+
+/** The longest name that the advisor can give to a document. */
+export const MAX_NAME_LENGTH = 80;
 
 /** The name of the file in the body of an upload. */
 export const UPLOAD_FIELD = "file";
@@ -259,6 +265,26 @@ export const UPLOAD = {
   uploadedTitle: "Not sent yet.",
   uploadedFix: "Check your file, then send it.",
   removeFailed: "We couldn’t remove the file. Check your connection and try again.",
+} as const;
+
+/** The texts of the form that adds a document. */
+export const ADD_DOCUMENT = {
+  open: "Add document",
+  title: "Add a document",
+  type: "Type of document",
+  chooseType: "Choose a type",
+  name: "Name of the document",
+  file: "File",
+  cancel: "Cancel",
+  submit: "Add document",
+} as const;
+
+/** What the form that adds a document says under a wrong field. */
+export const ADD_DOCUMENT_MESSAGES = {
+  type: "Choose the type of the document",
+  name: "Enter the name of the document",
+  longName: `Use up to ${MAX_NAME_LENGTH} characters`,
+  file: "Choose a file",
 } as const;
 
 /** Why the current file can't be removed. */

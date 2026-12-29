@@ -1,9 +1,11 @@
 import { ISSUES } from "@/lib/verification/issues";
 
+import type { NewDocument } from "./add-document";
 import {
   DETAILS_CHANGED,
   DOCUMENT_FILTERS,
   DOCUMENT_STATUS_LABELS,
+  DOCUMENTS,
   SLOW_VALIDATION_HINT,
   STATUS_GROUPS,
   STATUS_HINTS,
@@ -21,6 +23,8 @@ export type Upload = {
   /** The part of the file that was sent, from 0 to 1. */
   sentPart: number;
   hasFailed: boolean;
+  /** The document that this upload adds. The server saves it together with the file. */
+  newDocument?: NewDocument;
 };
 
 /** One document as Document Manager shows it. */
@@ -84,6 +88,35 @@ export function getDocumentLine(document: DocumentState, upload?: Upload): Docum
     upload: null,
     updatedAt: document.statusChangedAt,
   };
+}
+
+/** An added document as the server would answer it with nothing saved. */
+function createUnsavedDocument({ id, type, name }: NewDocument): DocumentState {
+  return {
+    key: id,
+    name: name ?? DOCUMENTS[type].name,
+    type,
+    isRequired: false,
+    status: "needed",
+    file: null,
+    issueCode: null,
+    missingStep: null,
+    statusChangedAt: null,
+    canCheckAgain: false,
+    history: [],
+  };
+}
+
+/** Returns a line for each saved document, and then for each one whose first upload didn't end. */
+export function getDocumentLines(
+  saved: DocumentState[],
+  uploads: Record<string, Upload>,
+): DocumentLine[] {
+  const unsaved = Object.values(uploads)
+    .flatMap(({ newDocument }) => newDocument ?? [])
+    .filter(({ id }) => !saved.some(({ key }) => key === id))
+    .map(createUnsavedDocument);
+  return [...saved, ...unsaved].map((document) => getDocumentLine(document, uploads[document.key]));
 }
 
 function isInFilter({ status }: DocumentLine, filter: DocumentFilter): boolean {

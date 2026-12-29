@@ -8,7 +8,7 @@ import {
   type SaveInput,
 } from "@/lib/onboarding/client";
 import { ONBOARDING_KEYS } from "@/lib/onboarding/constants";
-import { replaceDocument } from "@/lib/onboarding/rules";
+import { putDocument } from "@/lib/onboarding/rules";
 import type { OnboardingState } from "@/lib/onboarding/types";
 
 const CHECK_AGAIN_MILLISECONDS = 1000;
@@ -46,7 +46,7 @@ export function useShowSavedDocuments(): (key: string, answer: OnboardingState) 
   return async (key, answer) => {
     await changeSavedState((current) => {
       const saved = answer.documents.find((document) => document.key === key);
-      return current && saved ? replaceDocument(current, saved) : answer;
+      return current && saved ? putDocument(current, saved) : answer;
     });
     // After the submit, the document also changes the status of the onboarding, which only the server works out.
     if (answer.submittedAt) queryClient.invalidateQueries({ queryKey: ONBOARDING_KEYS.all });

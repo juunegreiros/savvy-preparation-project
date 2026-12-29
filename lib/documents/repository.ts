@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
 
 import { getDatabase } from "@/lib/db/client";
-import { addedDocuments, documents } from "@/lib/db/schema";
+import { addedDocuments, advisors, documents } from "@/lib/db/schema";
 
 import type { FileIssueCode } from "./constants";
 
@@ -38,8 +38,22 @@ export type AddedDocument = Pick<
   "id" | "type" | "name" | "createdAt"
 >;
 
+const ADDED_COLUMNS = {
+  id: addedDocuments.id,
+  type: addedDocuments.type,
+  name: addedDocuments.name,
+  createdAt: addedDocuments.createdAt,
+};
+
 /** What a check needs to know about a document. */
 export type DocumentToCheck = Pick<DocumentRecord, "id" | "fileName">;
+
+type AddWithFileInput = {
+  document: Pick<typeof addedDocuments.$inferInsert, "advisorId" | "type" | "name"> & { id: string };
+  file: Omit<NewDocument, "advisorId" | "type" | "addedDocumentId">;
+  /** Reads what the advisor already added, and returns the document that takes the file. With none, the new document is saved. */
+  findExisting: (added: AddedDocument[]) => AddedDocument | undefined;
+};
 
 type RemoveAddedInput = {
   advisorId: string;
@@ -72,6 +86,8 @@ export type DocumentRepository = {
   listAdded: (advisorId: string) => Promise<AddedDocument[]>;
   /** Saves a document, and returns its id. */
   add: (document: NewDocument) => Promise<string>;
+  /** Saves an added document together with its first file, or nothing. Nobody can add another document of this advisor while it runs. */
+  addWithFile: (input: AddWithFileInput) => Promise<void>;
   /** The file of a document of this advisor, or null. */
   findFile: (advisorId: string, documentId: string) => Promise<DocumentFile | null>;
   /** Deletes a file that was not sent for validation. Returns false when there is none: it can be sent a moment before. */
@@ -93,12 +109,7 @@ export const documentRepository: DocumentRepository = {
 
   listAdded: (advisorId) =>
     getDatabase()
-      .select({
-        id: addedDocuments.id,
-        type: addedDocuments.type,
-        name: addedDocuments.name,
-        createdAt: addedDocuments.createdAt,
-      })
+      .select(ADDED_COLUMNS)
       .from(addedDocuments)
       .where(eq(addedDocuments.advisorId, advisorId)),
 
@@ -109,6 +120,25 @@ export const documentRepository: DocumentRepository = {
       .returning({ id: documents.id });
     return id;
   },
+
+  addWithFile: ({ document, file, findExisting }) =>
+    getDatabase().transaction(async (transaction) => {
+      const { advisorId, type } = document;
+      // A second document that is added at the same moment waits until this one ends.
+      await transaction
+        .select({ id: advisors.id })
+        .from(advisors)
+        .where(eq(advisors.id, advisorId))
+        .for("update");
+      const added = await transaction
+        .select(ADDED_COLUMNS)
+        .from(addedDocuments)
+        .where(eq(addedDocuments.advisorId, advisorId));
+      const existing = findExisting(added);
+      if (!existing) await transaction.insert(addedDocuments).values(document);
+      const addedDocumentId = existing?.id ?? document.id;
+      await transaction.insert(documents).values({ ...file, advisorId, type, addedDocumentId });
+    }),
 
   async findFile(advisorId, documentId) {
     const [row] = await getDatabase()

@@ -3,13 +3,8 @@ import { answer, errorResponse } from "@/lib/api/responses";
 import { UPLOAD_FIELD } from "@/lib/documents/constants";
 import { saveFile } from "@/lib/documents/service";
 import { findFileProblem } from "@/lib/documents/upload";
+import { readUploadBody } from "@/lib/documents/upload-body";
 import { readAdvisorId } from "@/lib/onboarding/session";
-
-async function readUploadedFile(request: Request): Promise<File | null> {
-  const body = await request.formData().catch(() => null);
-  const file = body?.get(UPLOAD_FIELD);
-  return file instanceof File ? file : null;
-}
 
 /** Uploads a document. It becomes the current one. */
 export function POST(request: Request, { params }: RouteContext<"/api/documents/[key]/file">) {
@@ -17,7 +12,7 @@ export function POST(request: Request, { params }: RouteContext<"/api/documents/
     const advisorId = await readAdvisorId();
     if (!advisorId) return errorResponse(API_ERROR.notFound);
 
-    const file = await readUploadedFile(request);
+    const { file } = await readUploadBody(request);
     if (!file) return errorResponse(API_ERROR.invalidBody);
     const problem = await findFileProblem(file);
     if (problem) return errorResponse(API_ERROR.invalidBody, { [UPLOAD_FIELD]: problem });

@@ -1,6 +1,7 @@
 import { RefusedValuesError, readSavedState } from "@/lib/onboarding/client";
 import type { OnboardingState } from "@/lib/onboarding/types";
 
+import type { NewDocument } from "./add-document";
 import { UPLOAD_FIELD, type DocumentType } from "./constants";
 import { findFileProblem } from "./upload";
 
@@ -31,23 +32,19 @@ export async function uploadDocument(type: DocumentType, file: File): Promise<On
   return readSavedState(response);
 }
 
-type UploadWithProgressInput = {
-  documentKey: string;
-  file: File;
+type ProgressInput = {
   /** Called with the part of the file that was sent, from 0 to 1. */
   onProgress: (sentPart: number) => void;
 };
 
-/** Sends a file and says how much was sent, which `fetch` can't do. Returns the new state of the onboarding. */
-export function uploadWithProgress({
-  documentKey,
-  file,
-  onProgress,
-}: UploadWithProgressInput): Promise<OnboardingState> {
+type SendInput = ProgressInput & { url: string; body: FormData };
+
+/** Sends a body and says how much was sent, which `fetch` can't do. */
+function sendWithProgress({ url, body, onProgress }: SendInput): Promise<OnboardingState> {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     const fail = () => reject(new Error("The upload didn't reach the server."));
-    request.open("POST", getUploadUrl(documentKey));
+    request.open("POST", url);
     request.timeout = UPLOAD_TIMEOUT_IN_MILLISECONDS;
     request.upload.onprogress = ({ loaded, total }) => onProgress(total > 0 ? loaded / total : 0);
     request.onload = () => {
@@ -57,8 +54,38 @@ export function uploadWithProgress({
     request.onerror = fail;
     request.ontimeout = fail;
     request.onabort = fail;
-    request.send(createUploadBody(file));
+    request.send(body);
   });
+}
+
+type UploadInput = ProgressInput & { documentKey: string; file: File };
+
+/** Uploads a file of a document that exists. Returns the new state of the onboarding. */
+export function uploadWithProgress({
+  documentKey,
+  file,
+  onProgress,
+}: UploadInput): Promise<OnboardingState> {
+  return sendWithProgress({
+    url: getUploadUrl(documentKey),
+    body: createUploadBody(file),
+    onProgress,
+  });
+}
+
+type AddDocumentInput = ProgressInput & { newDocument: NewDocument; file: File };
+
+/** Adds a document with its first file. Returns the new state of the onboarding. */
+export function addDocument({
+  newDocument: { id, type, name },
+  file,
+  onProgress,
+}: AddDocumentInput): Promise<OnboardingState> {
+  const body = createUploadBody(file);
+  body.set("id", id);
+  body.set("type", type);
+  if (name) body.set("name", name);
+  return sendWithProgress({ url: "/api/documents", body, onProgress });
 }
 
 /** Removes a file that was not sent for validation, and returns the new state of the onboarding. */

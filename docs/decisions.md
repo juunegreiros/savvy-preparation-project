@@ -2,6 +2,12 @@
 
 Newest first: the date, the choice, the reason, and what was not chosen.
 
+## 2026-12-29 - The browser makes the id of an added document
+
+- **Choice:** the form sends an `id` with the type, the name and the file (`lib/documents/add-document.ts`). It is optional: without it, the server makes one. The document and its first file are saved in one transaction.
+- **Reason:** the line shows in the table before the upload ends, and it keeps the same key after the save, so open details stay open. When the answer is lost on the way, Try again never adds a second document.
+- **Not chosen:** a temporary key in the browser. It must be replaced after the save, and a second try adds the document twice.
+
 ## 2026-12-29 - A document that the advisor added has its own table
 
 - **Choice:** the table `added_documents` says which documents an advisor added, and `documents.added_document_id` links each file to one of them. It is empty for a document that the onboarding asks for. The API finds a document by its `key`: the type for a required document, the id for an added one. Home and the submit ignore added documents.

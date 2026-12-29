@@ -10,6 +10,7 @@ import {
   DELETE_DOCUMENT,
   DOCUMENT_DETAILS,
   DOCUMENT_TABLE,
+  REMOVE_REFUSALS,
   SEND,
   STATUS_HINTS,
 } from "@/lib/documents/constants";
@@ -37,6 +38,12 @@ function getUploadRefusal({ document, status }: DocumentLine): string | undefine
   return status === "uploading" ? STATUS_HINTS.uploading : undefined;
 }
 
+/** Returns why a document can't be deleted now, or null when it can. */
+function getDeleteRefusalOfLine({ document, status }: DocumentLine): string | null {
+  const refusal = getDeleteRefusal(document);
+  return refusal ?? (status === "uploading" ? REMOVE_REFUSALS.uploading : null);
+}
+
 /** The three dots of a document, with everything the advisor can do with it. */
 export function DocumentActions({ line, uploads }: DocumentActionsProps) {
   const { push } = useRouter();
@@ -45,7 +52,8 @@ export function DocumentActions({ line, uploads }: DocumentActionsProps) {
   const { key, name } = line.document;
   const { send } = useSendForValidation(key, line.file?.id);
   const uploadRefusal = getUploadRefusal(line);
-  const deleteRefusal = getDeleteRefusal(line.document);
+  const deleteRefusal = getDeleteRefusalOfLine(line);
+  const isSaved = line.upload?.newDocument === undefined;
   const canSend = line.status === "uploaded";
 
   const openDetails = () => push(getDocumentUrl(key), { scroll: false });
@@ -94,7 +102,8 @@ export function DocumentActions({ line, uploads }: DocumentActionsProps) {
             icon: deleteRefusal ? TrashIcon : RedTrashIcon,
             disabled: deleteRefusal !== null,
             hint: deleteRefusal ?? undefined,
-            onSelect: () => setIsDeleting(true),
+            // The server doesn't have a document whose first upload failed, so there is nothing to confirm.
+            onSelect: () => (isSaved ? setIsDeleting(true) : uploads.forget(key)),
           },
         ]}
       />

@@ -2,7 +2,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type RefObject } from "react";
 import { z } from "zod";
 
-import { getFieldMessages } from "@/lib/api/field-messages";
+import { getFieldMessages, omitField } from "@/lib/api/field-messages";
 import type { FieldMessages } from "@/lib/api/responses";
 import { OutdatedPageError, RefusedValuesError } from "@/lib/onboarding/client";
 import { FIELD_MESSAGES } from "@/lib/onboarding/constants";
@@ -66,10 +66,6 @@ function focusFirstError(form: HTMLFormElement | null, errors: FieldMessages): v
   getControls(form)
     .find((control) => control.name in errors)
     ?.focus();
-}
-
-function omitField(messages: FieldMessages, name: string): FieldMessages {
-  return Object.fromEntries(Object.entries(messages).filter(([field]) => field !== name));
 }
 
 /** What a step with no fields saves: only where the advisor stopped. */

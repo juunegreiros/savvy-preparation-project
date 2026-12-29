@@ -7,12 +7,15 @@ import type { OnboardingState } from "@/lib/onboarding/types";
 import { getSlowCheckLimit } from "@/lib/verification/rules";
 import { startChecks } from "@/lib/verification/service";
 
+import type { NewDocument } from "./add-document";
 import { DEMO_FAILURE_NAME, UPLOAD_TYPES } from "./constants";
 import { getHistory } from "./history";
 import { documentRepository, type DocumentFile } from "./repository";
 import { getDeleteRefusal } from "./rules";
 
 type SaveFileError = typeof API_ERROR.notFound | typeof API_ERROR.documentNotNeeded;
+
+type AddDocumentError = SaveFileError | typeof API_ERROR.notSubmitted;
 
 type RemoveFileError =
   | typeof API_ERROR.notFound
@@ -50,6 +53,15 @@ async function readNewState(advisorId: string): Promise<ChangeResult<never>> {
   return state ? { ok: true, state } : { ok: false, error: API_ERROR.notFound };
 }
 
+/** Reads an uploaded file, as a file that was not sent for validation. */
+async function readNewFile(file: File) {
+  if (file.name.toLowerCase().includes(DEMO_FAILURE_NAME)) {
+    throw new Error(`Demo: a file name with "${DEMO_FAILURE_NAME}" makes the upload fail.`);
+  }
+  const content = Buffer.from(await file.arrayBuffer());
+  return { status: "uploaded", file: content, fileName: file.name } as const;
+}
+
 /** Saves an uploaded file as the current one of its document. The files before it stay. Nothing is validated until the advisor sends it. */
 export async function saveFile({
   advisorId,
@@ -63,17 +75,43 @@ export async function saveFile({
     const error = isUploadType(documentKey) ? API_ERROR.documentNotNeeded : API_ERROR.notFound;
     return { ok: false, error };
   }
-  if (file.name.toLowerCase().includes(DEMO_FAILURE_NAME)) {
-    throw new Error(`Demo: a file name with "${DEMO_FAILURE_NAME}" makes the upload fail.`);
-  }
-
   await documentRepository.add({
     advisorId,
     type: document.type,
     addedDocumentId: document.isRequired ? null : document.key,
-    status: "uploaded",
-    file: Buffer.from(await file.arrayBuffer()),
-    fileName: file.name,
+    ...(await readNewFile(file)),
+  });
+  return readNewState(advisorId);
+}
+
+type AddDocumentInput = {
+  advisorId: string;
+  newDocument: NewDocument;
+  file: File;
+};
+
+/** Adds a document with its first file. A type that the advisor already has takes the file in its own document. "Another document" is always a new one. */
+export async function addDocument({
+  advisorId,
+  newDocument: { id, type, name },
+  file,
+}: AddDocumentInput): Promise<ChangeResult<AddDocumentError>> {
+  const onboarding = await getOnboarding(advisorId);
+  if (!onboarding) return { ok: false, error: API_ERROR.notFound };
+  if (!onboarding.submittedAt) return { ok: false, error: API_ERROR.notSubmitted };
+  // The browser sends again when the answer was lost on the way. The first time was saved.
+  if (onboarding.documents.some(({ key }) => key === id)) return readNewState(advisorId);
+
+  const required = onboarding.documents.find(
+    (document) => document.isRequired && document.type === type,
+  );
+  if (required) return saveFile({ advisorId, documentKey: required.key, file });
+
+  await documentRepository.addWithFile({
+    document: { id, advisorId, type, name },
+    file: await readNewFile(file),
+    findExisting: (added) =>
+      type === "other" ? undefined : added.find((document) => document.type === type),
   });
   return readNewState(advisorId);
 }

@@ -4,7 +4,7 @@ import type { OnboardingDetails } from "@/lib/onboarding/types";
 import { COMPLETE_IDENTITY, createDraft, EMAIL_ONLY_DETAILS } from "@/testing/onboarding";
 
 import { getMissing } from "./missing";
-import { getCompleteSteps, replaceDocument } from "./rules";
+import { getCompleteSteps, putDocument } from "./rules";
 
 const getComplete = (details: OnboardingDetails) => getCompleteSteps(getMissing(details, []));
 
@@ -60,7 +60,7 @@ it.each([
 
 it("no longer has a document missing after its new version", () => {
   const draft = createDraft({ hasOutsideActivities: false, isMoving: false });
-  const state = replaceDocument(draft, { ...draft.documents[0], status: "uploaded" });
+  const state = putDocument(draft, { ...draft.documents[0], status: "uploaded" });
 
   expect(draft.missing).toContainEqual({ step: "documents", name: "photo_id" });
   expect(state.missing).not.toContainEqual({ step: "documents", name: "photo_id" });
