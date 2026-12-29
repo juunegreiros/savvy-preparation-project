@@ -6,7 +6,8 @@ import Link from "next/link";
 import { Moment } from "@/components/moment";
 import { DOCUMENT_STATUS_LABELS, DOCUMENTS } from "@/lib/documents/constants";
 import { getDocumentProblem } from "@/lib/documents/problem";
-import type { DocumentState } from "@/lib/documents/types";
+import { isRequiredDocument } from "@/lib/documents/rules";
+import type { RequiredDocument } from "@/lib/documents/types";
 import {
   DOCUMENT_UPDATES,
   getDocumentUrl,
@@ -27,7 +28,7 @@ export function StatusCard({
   state: { status, documents, lastUpdate },
   submittedAt,
 }: StatusCardProps) {
-  const problems = documents.filter(needsAction);
+  const problems = documents.filter(isRequiredDocument).filter(needsAction);
 
   return (
     <Card variant="strong" className="flex flex-col gap-4 p-6">
@@ -59,7 +60,7 @@ export function StatusCard({
   );
 }
 
-function Problem({ document }: { document: DocumentState }) {
+function Problem({ document }: { document: RequiredDocument }) {
   const { key, name, status } = document;
   const { message, fix } = getDocumentProblem(document);
 

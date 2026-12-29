@@ -1,13 +1,16 @@
 import "server-only";
 
 import { API_ERROR } from "@/lib/api/constants";
+import { isForm } from "@/lib/forms/fields";
 import { getOnboarding } from "@/lib/onboarding/service";
 import type { OnboardingState } from "@/lib/onboarding/types";
 import { getSlowCheckLimit } from "@/lib/verification/rules";
 import { startChecks } from "@/lib/verification/service";
 
-import { DEMO_FAILURE_NAME, type DocumentType } from "./constants";
+import { DEMO_FAILURE_NAME, UPLOAD_TYPES } from "./constants";
+import { getHistory } from "./history";
 import { documentRepository, type DocumentFile } from "./repository";
+import { getDeleteRefusal } from "./rules";
 
 type SaveFileError = typeof API_ERROR.notFound | typeof API_ERROR.documentNotNeeded;
 
@@ -21,6 +24,11 @@ type SendError =
   | typeof API_ERROR.notSubmitted
   | typeof API_ERROR.nothingToSend;
 
+type DeleteError =
+  | typeof API_ERROR.notFound
+  | typeof API_ERROR.notSubmitted
+  | typeof API_ERROR.documentNotDeletable;
+
 type CheckAgainError = typeof API_ERROR.notFound | typeof API_ERROR.checkRunning;
 
 /** The new state of the onboarding, or why the change was refused. */
@@ -29,9 +37,13 @@ type ChangeResult<Refusal> =
 
 type UploadInput = {
   advisorId: string;
-  type: DocumentType;
+  documentKey: string;
   file: File;
 };
+
+function isUploadType(key: string): boolean {
+  return UPLOAD_TYPES.some((type) => type === key);
+}
 
 async function readNewState(advisorId: string): Promise<ChangeResult<never>> {
   const state = await getOnboarding(advisorId);
@@ -41,13 +53,15 @@ async function readNewState(advisorId: string): Promise<ChangeResult<never>> {
 /** Saves an uploaded file as the current one of its document. The files before it stay. Nothing is validated until the advisor sends it. */
 export async function saveFile({
   advisorId,
-  type,
+  documentKey,
   file,
 }: UploadInput): Promise<ChangeResult<SaveFileError>> {
   const onboarding = await getOnboarding(advisorId);
   if (!onboarding) return { ok: false, error: API_ERROR.notFound };
-  if (!onboarding.documents.some((document) => document.type === type)) {
-    return { ok: false, error: API_ERROR.documentNotNeeded };
+  const document = onboarding.documents.find(({ key }) => key === documentKey);
+  if (!document || isForm(document.type)) {
+    const error = isUploadType(documentKey) ? API_ERROR.documentNotNeeded : API_ERROR.notFound;
+    return { ok: false, error };
   }
   if (file.name.toLowerCase().includes(DEMO_FAILURE_NAME)) {
     throw new Error(`Demo: a file name with "${DEMO_FAILURE_NAME}" makes the upload fail.`);
@@ -55,7 +69,8 @@ export async function saveFile({
 
   await documentRepository.add({
     advisorId,
-    type,
+    type: document.type,
+    addedDocumentId: document.isRequired ? null : document.key,
     status: "uploaded",
     file: Buffer.from(await file.arrayBuffer()),
     fileName: file.name,
@@ -78,6 +93,28 @@ export async function removeFile(
   const isCurrent = onboarding.documents.some(({ file }) => file?.id === fileId);
   const isRemoved = isCurrent && (await documentRepository.removeUnsent(advisorId, fileId));
   return isRemoved ? readNewState(advisorId) : { ok: false, error: API_ERROR.fileNotRemovable };
+}
+
+/** Deletes a document that the advisor added, with every file that was sent for it. */
+export async function deleteDocument(
+  advisorId: string,
+  documentKey: string,
+): Promise<ChangeResult<DeleteError>> {
+  const onboarding = await getOnboarding(advisorId);
+  const document = onboarding?.documents.find(({ key }) => key === documentKey);
+  if (!onboarding || !document) return { ok: false, error: API_ERROR.notFound };
+  if (!onboarding.submittedAt) return { ok: false, error: API_ERROR.notSubmitted };
+
+  const { type, isRequired } = document;
+  const isDeleted =
+    !isRequired &&
+    (await documentRepository.removeAdded({
+      advisorId,
+      addedDocumentId: documentKey,
+      canRemove: (files) =>
+        getDeleteRefusal({ isRequired, history: getHistory(files, type) }) === null,
+    }));
+  return isDeleted ? readNewState(advisorId) : { ok: false, error: API_ERROR.documentNotDeletable };
 }
 
 /** Sends the current file of a document for validation. Only that file is validated: a check of an earlier file that still runs changes nothing. */

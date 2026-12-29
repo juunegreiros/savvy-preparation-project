@@ -1,4 +1,4 @@
-import { DOCUMENT_TYPES, type DocumentStatus } from "../documents/constants";
+import { REQUIRED_TYPES, type DocumentStatus } from "../documents/constants";
 
 /** The texts of the initial screen. */
 export const INITIAL_SCREEN = {
@@ -119,7 +119,7 @@ export const MISSING_NAMES = [
   "previousFirm",
   "lastDay",
   "custodian",
-  ...DOCUMENT_TYPES,
+  ...REQUIRED_TYPES,
 ] as const;
 
 /** What the advisor has to do for each thing that is missing. */

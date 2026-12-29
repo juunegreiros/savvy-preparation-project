@@ -48,7 +48,7 @@ export const onboardingStateSchema = z.object({
   completeSteps: z.array(z.enum(STEP_IDS)),
   /** Everything that is missing before the submit, in the order of the steps. */
   missing: z.array(missingItemSchema),
-  /** The documents the advisor needs, with their status. */
+  /** The documents the advisor needs, and then the ones they added, with their status. */
   documents: z.array(documentStateSchema),
   savedAt: z.iso.datetime(),
   /** Empty in a draft. */

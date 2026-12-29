@@ -41,7 +41,7 @@ export function DocumentRow({ line, details, uploads }: DocumentRowProps) {
           {document.name}
         </Link>
         <p className="text-tertiary mt-0.5 text-xs wrap-anywhere">
-          {describeDocument(document.type, details)}
+          {describeDocument(document, details)}
         </p>
       </Td>
       <Td>

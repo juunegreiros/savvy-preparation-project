@@ -1,13 +1,31 @@
-import type { DocumentRecord, DocumentRepository, NewDocument } from "@/lib/documents/repository";
+import type {
+  AddedDocument,
+  DocumentRecord,
+  DocumentRepository,
+  NewDocument,
+} from "@/lib/documents/repository";
 
 type SavedDocument = NewDocument & DocumentRecord;
 
 /** The saved documents of a test, oldest first. */
 export const savedDocuments: SavedDocument[] = [];
 
+/** The documents that the advisors of a test added. */
+export const savedAddedDocuments: (AddedDocument & { advisorId: string })[] = [];
+
+/** Adds a document of type "other" for a test, with no file. Returns its id, which is also its key. */
+export function addDocumentOfAdvisor(advisorId: string, name: string): string {
+  const id = crypto.randomUUID();
+  savedAddedDocuments.push({ id, advisorId, type: "other", name, createdAt: new Date() });
+  return id;
+}
+
 /** The same promises as the real repository, with no database. */
 export const documentRepository: DocumentRepository = {
   list: async (advisorId) => savedDocuments.filter((document) => document.advisorId === advisorId),
+
+  listAdded: async (advisorId) =>
+    savedAddedDocuments.filter((document) => document.advisorId === advisorId),
 
   add: async (document) => {
     // Each one is newer than the one before, also in the same millisecond.
@@ -15,6 +33,7 @@ export const documentRepository: DocumentRepository = {
     const id = crypto.randomUUID();
     savedDocuments.push({
       signedName: null,
+      addedDocumentId: null,
       ...document,
       id,
       issueCode: null,
@@ -36,6 +55,18 @@ export const documentRepository: DocumentRepository = {
     );
     if (index >= 0) savedDocuments.splice(index, 1);
     return index >= 0;
+  },
+
+  removeAdded: async ({ advisorId, addedDocumentId, canRemove }) => {
+    const index = savedAddedDocuments.findIndex(
+      ({ id, advisorId: owner }) => id === addedDocumentId && owner === advisorId,
+    );
+    const isOfDocument = (file: DocumentRecord) => file.addedDocumentId === addedDocumentId;
+    if (index < 0 || !canRemove(savedDocuments.filter(isOfDocument))) return false;
+    savedAddedDocuments.splice(index, 1);
+    const otherFiles = savedDocuments.filter((file) => !isOfDocument(file));
+    savedDocuments.splice(0, savedDocuments.length, ...otherFiles);
+    return true;
   },
 
   startCheck: async ({ advisorId, documentId, earlierIds }) => {

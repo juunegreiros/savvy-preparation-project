@@ -73,3 +73,13 @@ it("asks to send a file that was uploaded and not sent", () => {
   expect(problem).toHaveTextContent("Send it for validation.");
   expect(within(problem).getByRole("link", { name: "Fix Photo ID" })).toBeVisible();
 });
+
+it("doesn't show or count a document that the advisor added", () => {
+  const added: DocumentState = { ...PHOTO_ID, key: "added", type: "other", isRequired: false };
+  const documents: DocumentState[] = [{ ...PHOTO_ID, status: "uploaded" }, SIGNED, added];
+  const state = { ...createDraft({}), status: "action_needed" as const, documents };
+  render(<StatusCard state={state} submittedAt={SUBMITTED_AT} />);
+
+  expect(screen.getByText("1 document needs your action.")).toBeVisible();
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+});

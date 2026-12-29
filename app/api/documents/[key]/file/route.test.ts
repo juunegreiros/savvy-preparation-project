@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import { API_ERROR } from "@/lib/api/constants";
 import { browser } from "@/testing/fake-cookies";
-import { savedDocuments } from "@/testing/fake-document-repository";
+import { addDocumentOfAdvisor, savedDocuments } from "@/testing/fake-document-repository";
 import { addOnboarding, savedOnboardings } from "@/testing/fake-onboarding-repository";
 
 import { POST } from "./route";
@@ -39,6 +39,7 @@ it("answers 201 for a PDF, and the document is Uploaded", async () => {
     key: "photo_id",
     name: "Photo ID",
     type: "photo_id",
+    isRequired: true,
     status: "uploaded",
     file: {
       id: savedDocuments[0].id,
@@ -147,3 +148,16 @@ it.each(["checking", "needs_fix", "verified"] as const)(
     expect(savedDocuments[0]).toMatchObject({ fileName: "first.pdf", status });
   },
 );
+
+it("saves a file in the document that the advisor added", async () => {
+  savedOnboardings.get(browser.advisorId!)!.submittedAt = new Date();
+  const key = addDocumentOfAdvisor(browser.advisorId!, "Proof of address");
+  const response = await upload(new File([PDF_CONTENT], "bill.pdf"), key);
+
+  expect(response.status).toBe(201);
+  expect((await response.json()).documents).toMatchObject([
+    { key: "photo_id", status: "needed" },
+    { key: "form_u4" },
+    { key, name: "Proof of address", status: "uploaded", file: { fileName: "bill.pdf" } },
+  ]);
+});

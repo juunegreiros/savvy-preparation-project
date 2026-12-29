@@ -2,15 +2,23 @@
 
 import { ActionMenu } from "@toraline.tech/ui";
 import { useRouter } from "next/navigation";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { FileInput } from "@/components/documents/file-input";
-import { EyeIcon, SendIcon, UploadIcon } from "@/components/icons";
-import { DOCUMENT_DETAILS, DOCUMENT_TABLE, SEND, STATUS_HINTS } from "@/lib/documents/constants";
+import { EyeIcon, SendIcon, TrashIcon, UploadIcon } from "@/components/icons";
+import {
+  DELETE_DOCUMENT,
+  DOCUMENT_DETAILS,
+  DOCUMENT_TABLE,
+  SEND,
+  STATUS_HINTS,
+} from "@/lib/documents/constants";
+import { getDeleteRefusal } from "@/lib/documents/rules";
 import type { DocumentLine } from "@/lib/documents/table";
 import { isForm } from "@/lib/forms/fields";
 import { getDocumentUrl } from "@/lib/onboarding/constants";
 
+import { DeleteDocument } from "./delete-document";
 import { useSendForValidation } from "./use-send-for-validation";
 import type { Uploads } from "./use-uploads";
 
@@ -18,6 +26,10 @@ type DocumentActionsProps = {
   line: DocumentLine;
   uploads: Uploads;
 };
+
+const RedTrashIcon: typeof TrashIcon = (props) => (
+  <TrashIcon {...props} className={`${props.className ?? ""} text-error!`} />
+);
 
 /** Returns why a document can't take a new file now, or undefined when it can. */
 function getUploadRefusal({ document, status }: DocumentLine): string | undefined {
@@ -28,10 +40,12 @@ function getUploadRefusal({ document, status }: DocumentLine): string | undefine
 /** The three dots of a document, with everything the advisor can do with it. */
 export function DocumentActions({ line, uploads }: DocumentActionsProps) {
   const { push } = useRouter();
+  const [isDeleting, setIsDeleting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { key, name } = line.document;
   const { send } = useSendForValidation(key, line.file?.id);
   const uploadRefusal = getUploadRefusal(line);
+  const deleteRefusal = getDeleteRefusal(line.document);
   const canSend = line.status === "uploaded";
 
   const openDetails = () => push(getDocumentUrl(key), { scroll: false });
@@ -70,8 +84,23 @@ export function DocumentActions({ line, uploads }: DocumentActionsProps) {
             // The details say that it failed.
             onSelect: () => send(openDetails),
           },
+          {
+            key: "delete",
+            label: deleteRefusal ? (
+              DELETE_DOCUMENT.label
+            ) : (
+              <span className="text-error">{DELETE_DOCUMENT.label}</span>
+            ),
+            icon: deleteRefusal ? TrashIcon : RedTrashIcon,
+            disabled: deleteRefusal !== null,
+            hint: deleteRefusal ?? undefined,
+            onSelect: () => setIsDeleting(true),
+          },
         ]}
       />
+      {isDeleting && (
+        <DeleteDocument document={line.document} onClose={() => setIsDeleting(false)} />
+      )}
       <FileInput ref={inputRef} documentName={name} onChoose={upload} />
     </>
   );

@@ -1,11 +1,16 @@
-/** The types of the documents, in the order of the database. */
-export const DOCUMENT_TYPES = [
+/** The documents that the onboarding can ask for. */
+export const REQUIRED_TYPES = [
   "photo_id",
   "outside_activities_form",
   "form_u4",
   "previous_firm_agreement",
   "custodian_package",
 ] as const;
+
+export type RequiredType = (typeof REQUIRED_TYPES)[number];
+
+/** The types of the documents, in the order of the database. "other" is a document that only the advisor knows. */
+export const DOCUMENT_TYPES = [...REQUIRED_TYPES, "other"] as const;
 
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
@@ -85,7 +90,11 @@ export const DOCUMENTS: Record<DocumentType, { name: string }> = {
   form_u4: { name: "Form U4" },
   previous_firm_agreement: { name: "Agreement with previous firm" },
   custodian_package: { name: "Custodian package" },
+  other: { name: "Another document" },
 };
+
+/** What a person reads under the name of a document that they added. */
+export const ADDED_BY_YOU = "Added by you";
 
 /** The texts of the Documents step. */
 export const DOCUMENTS_STEP = {
@@ -259,6 +268,24 @@ export const REMOVE_REFUSALS = {
   rejected: "You can’t remove a file we already checked. Upload a new one.",
   verified: "You can’t remove a verified document.",
   signed: "You can’t remove a signed form.",
+} as const;
+
+/** Why a document can't be deleted. */
+export const DELETE_REFUSALS = {
+  required: "You can’t delete a required document.",
+  validated: "You can’t delete a validated document.",
+  validating: "You can’t delete a document while we validate it.",
+} as const;
+
+/** The texts of the dialog that asks before a document is deleted. */
+export const DELETE_DOCUMENT = {
+  label: "Delete",
+  getTitle: (name: string) => `Delete ${name}?`,
+  description:
+    "This deletes the document and every file you sent for it. You can’t undo this.",
+  cancel: "Cancel",
+  close: "Close",
+  failed: "We couldn’t delete the document. Check your connection and try again.",
 } as const;
 
 /** Keeps the height of a line until the browser writes its text. */

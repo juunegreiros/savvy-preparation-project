@@ -2,6 +2,12 @@
 
 Newest first: the date, the choice, the reason, and what was not chosen.
 
+## 2026-12-29 - A document that the advisor added has its own table
+
+- **Choice:** the table `added_documents` says which documents an advisor added, and `documents.added_document_id` links each file to one of them. It is empty for a document that the onboarding asks for. The API finds a document by its `key`: the type for a required document, the id for an added one. Home and the submit ignore added documents.
+- **Reason:** two added documents can have the same type, so the type can't find them. An old file of a document that is no longer needed would also look like an added document.
+- **Not chosen:** a row for every document, also the required ones. The answers of the advisor already say which ones are required, and a second copy of that could be wrong.
+
 ## 2026-12-29 - A new file is saved first, and validated only when the advisor sends it
 
 - **Choice:** after the submit, every document that the advisor uploads takes a new file, in any status. The file is saved as Uploaded, and nothing is validated. The advisor can check it, and remove it while it was not sent. The newest file gives the document its status, so a verified document with a new file needs action again.

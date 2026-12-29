@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
 
 import { getDatabase } from "@/lib/db/client";
-import { documents } from "@/lib/db/schema";
+import { addedDocuments, documents } from "@/lib/db/schema";
 
 import type { FileIssueCode } from "./constants";
 
@@ -11,6 +11,7 @@ import type { FileIssueCode } from "./constants";
 export const LIST_COLUMNS = {
   id: documents.id,
   type: documents.type,
+  addedDocumentId: documents.addedDocumentId,
   status: documents.status,
   fileName: documents.fileName,
   issueCode: documents.issueCode,
@@ -28,11 +29,24 @@ export type DocumentRecord = Pick<
 
 export type NewDocument = Pick<
   typeof documents.$inferInsert,
-  "advisorId" | "type" | "status" | "file" | "fileName" | "signedName"
+  "advisorId" | "type" | "addedDocumentId" | "status" | "file" | "fileName" | "signedName"
+>;
+
+/** A document that the advisor added. Its files are apart, as for every other document. */
+export type AddedDocument = Pick<
+  typeof addedDocuments.$inferSelect,
+  "id" | "type" | "name" | "createdAt"
 >;
 
 /** What a check needs to know about a document. */
 export type DocumentToCheck = Pick<DocumentRecord, "id" | "fileName">;
+
+type RemoveAddedInput = {
+  advisorId: string;
+  addedDocumentId: string;
+  /** Reads the files of the document, and says if they can be deleted. */
+  canRemove: (files: DocumentRecord[]) => boolean;
+};
 
 type SendInput = {
   advisorId: string;
@@ -54,12 +68,16 @@ export type DocumentFile = Pick<typeof documents.$inferSelect, "file" | "fileNam
 export type DocumentRepository = {
   /** Every document of an advisor, also the older ones. */
   list: (advisorId: string) => Promise<DocumentRecord[]>;
+  /** Every document that an advisor added. */
+  listAdded: (advisorId: string) => Promise<AddedDocument[]>;
   /** Saves a document, and returns its id. */
   add: (document: NewDocument) => Promise<string>;
   /** The file of a document of this advisor, or null. */
   findFile: (advisorId: string, documentId: string) => Promise<DocumentFile | null>;
   /** Deletes a file that was not sent for validation. Returns false when there is none: it can be sent a moment before. */
   removeUnsent: (advisorId: string, documentId: string) => Promise<boolean>;
+  /** Deletes an added document with all its files, or nothing. Nobody can change its files while `canRemove` reads them. Returns false when nothing was deleted. */
+  removeAdded: (input: RemoveAddedInput) => Promise<boolean>;
   /** Marks a file as Checking, and stops the check of the earlier files, or changes nothing. Returns the file to check. With two calls at the same time, the second one gets null. */
   startCheck: (input: SendInput) => Promise<DocumentToCheck | null>;
   /** Saves the answer of a check. It changes nothing when the document is no longer Checking. */
@@ -72,6 +90,17 @@ export type DocumentRepository = {
 export const documentRepository: DocumentRepository = {
   list: (advisorId) =>
     getDatabase().select(LIST_COLUMNS).from(documents).where(eq(documents.advisorId, advisorId)),
+
+  listAdded: (advisorId) =>
+    getDatabase()
+      .select({
+        id: addedDocuments.id,
+        type: addedDocuments.type,
+        name: addedDocuments.name,
+        createdAt: addedDocuments.createdAt,
+      })
+      .from(addedDocuments)
+      .where(eq(addedDocuments.advisorId, advisorId)),
 
   async add(document) {
     const [{ id }] = await getDatabase()
@@ -102,6 +131,26 @@ export const documentRepository: DocumentRepository = {
       .returning({ id: documents.id });
     return removed.length > 0;
   },
+
+  removeAdded: ({ advisorId, addedDocumentId, canRemove }) =>
+    getDatabase().transaction(async (transaction) => {
+      const files = await transaction
+        .select(LIST_COLUMNS)
+        .from(documents)
+        .where(
+          and(eq(documents.addedDocumentId, addedDocumentId), eq(documents.advisorId, advisorId)),
+        )
+        // A file that is sent at the same moment waits until this ends.
+        .for("update");
+      if (!canRemove(files)) return false;
+
+      // The database deletes its files with it.
+      const removed = await transaction
+        .delete(addedDocuments)
+        .where(and(eq(addedDocuments.id, addedDocumentId), eq(addedDocuments.advisorId, advisorId)))
+        .returning({ id: addedDocuments.id });
+      return removed.length > 0;
+    }),
 
   startCheck: ({ advisorId, documentId, earlierIds }) =>
     getDatabase().transaction(async (transaction) => {

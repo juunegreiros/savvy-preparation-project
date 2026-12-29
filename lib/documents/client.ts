@@ -70,6 +70,15 @@ export async function removeFile(fileId: string): Promise<OnboardingState> {
   return readSavedState(response);
 }
 
+/** Deletes an added document with all its files, and returns the new state of the onboarding. */
+export async function deleteDocument(documentKey: string): Promise<OnboardingState> {
+  const response = await fetch(`/api/documents/${documentKey}`, {
+    method: "DELETE",
+    signal: AbortSignal.timeout(SAVE_TIMEOUT_IN_MILLISECONDS),
+  });
+  return readSavedState(response);
+}
+
 /** Sends the current file of a document for validation, and returns the new state of the onboarding. */
 export async function sendForValidation(documentKey: string): Promise<OnboardingState> {
   const response = await fetch(`/api/documents/${documentKey}/validation`, {

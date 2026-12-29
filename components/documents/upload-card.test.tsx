@@ -16,6 +16,7 @@ const UPLOADED: DocumentState = {
   key: "photo_id",
   name: "Photo ID",
   type: "photo_id",
+  isRequired: true,
   status: "uploaded",
   file: {
     id: OLD_ID,

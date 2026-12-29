@@ -7,6 +7,7 @@ function createRecord(change: Partial<DocumentRecord>): DocumentRecord {
   return {
     id: crypto.randomUUID(),
     type: "photo_id",
+    addedDocumentId: null,
     status: "verified",
     fileName: "id.pdf",
     issueCode: null,

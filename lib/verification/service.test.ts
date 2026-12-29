@@ -14,6 +14,7 @@ const DOCUMENT = {
   id: "document-1",
   advisorId: "advisor-1",
   type: "photo_id",
+  addedDocumentId: null,
   status: "checking",
   file: Buffer.from("%PDF"),
   fileName: "id.pdf",

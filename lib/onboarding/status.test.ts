@@ -1,8 +1,10 @@
 import { expect, it } from "vitest";
 
 import type { DocumentStatus } from "@/lib/documents/constants";
-import { createDraft } from "@/testing/onboarding";
+import { createDocument } from "@/testing/documents";
+import { COMPLETE_DETAILS, createDraft } from "@/testing/onboarding";
 
+import { getMissing } from "./missing";
 import { getLastUpdate, getOnboardingStatus } from "./status";
 
 const SUBMITTED_AT = new Date("2026-12-28T21:32:00.000Z");
@@ -18,7 +20,10 @@ it.each<[string, Date | null, DocumentStatus[]]>([
   ["action_needed", SUBMITTED_AT, ["uploaded", "signed"]],
   ["complete", SUBMITTED_AT, ["verified", "signed"]],
 ])("is %s, submitted at %s, with the documents %j", (status, submittedAt, statuses) => {
-  const documents = statuses.map((documentStatus) => ({ status: documentStatus }));
+  const documents = statuses.map((documentStatus) => ({
+    status: documentStatus,
+    isRequired: true,
+  }));
   expect(getOnboardingStatus(submittedAt, documents)).toBe(status);
 });
 
@@ -36,4 +41,25 @@ it("has the submit as the last update, until a document changes after it", () =>
     at: CHECKED_AT,
     document: { type: "photo_id", status: "verified" },
   });
+});
+
+it("ignores the documents that the advisor added", () => {
+  const [photoId, formU4] = createDraft({}).documents;
+  const required = [
+    { ...photoId, status: "verified" as const, statusChangedAt: CHECKED_AT },
+    { ...formU4, status: "signed" as const },
+  ];
+  const added = createDocument({
+    key: "added",
+    type: "other",
+    isRequired: false,
+    status: "needs_fix",
+    issueCode: "expired",
+    statusChangedAt: "2026-12-29T09:00:00.000Z",
+  });
+
+  expect(getOnboardingStatus(SUBMITTED_AT, [...required, added])).toBe("complete");
+  expect(getLastUpdate(SUBMITTED_AT, [...required, added])?.at).toBe(CHECKED_AT);
+  const withoutFile = { ...added, status: "needed" as const };
+  expect(getMissing(COMPLETE_DETAILS, [...required, withoutFile])).toEqual([]);
 });

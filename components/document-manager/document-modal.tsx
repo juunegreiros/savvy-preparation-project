@@ -57,7 +57,7 @@ export function DocumentModal({ state, line, uploads, onClose }: DocumentModalPr
               </span>
             </span>
             <span className="text-tertiary font-normal wrap-anywhere">
-              {describeDocument(document.type, state.details)}
+              {describeDocument(document, state.details)}
             </span>
           </span>
         </span>

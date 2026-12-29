@@ -59,6 +59,16 @@ export function useShowSavedDocument(key: string): (answer: OnboardingState) => 
   return (answer) => showSavedDocument(key, answer);
 }
 
+/** Returns the function that takes a deleted document away. Only an added document can be deleted, so the rest of the onboarding stays the same. */
+export function useHideDeletedDocument(key: string): (answer: OnboardingState) => Promise<void> {
+  const changeSavedState = useChangeSavedState();
+  return (answer) =>
+    changeSavedState((current) => {
+      if (!current) return answer;
+      return { ...current, documents: current.documents.filter((document) => document.key !== key) };
+    });
+}
+
 /** Saves a part of the onboarding. The first save creates it. The answer is the whole new state, so there is no need to read it again. */
 export function useSaveOnboarding() {
   const queryClient = useQueryClient();

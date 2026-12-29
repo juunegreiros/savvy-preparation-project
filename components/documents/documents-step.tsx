@@ -46,7 +46,7 @@ export function DocumentsStep({ initialState }: { initialState: OnboardingState 
           <UploadCard
             key={type}
             document={document}
-            description={describeDocument(type, details)}
+            description={describeDocument(document, details)}
           />
         ))}
       </DocumentSection>
@@ -55,7 +55,7 @@ export function DocumentsStep({ initialState }: { initialState: OnboardingState 
           <FormCard
             key={type}
             document={document}
-            description={describeDocument(type, details)}
+            description={describeDocument(document, details)}
             onRead={() => setOpenForm(type)}
           />
         ))}

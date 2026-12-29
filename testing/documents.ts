@@ -24,6 +24,7 @@ export function createDocument(change: Partial<DocumentState> = {}): DocumentSta
     key: type,
     name: DOCUMENTS[type].name,
     type,
+    isRequired: true,
     status,
     file: isNeeded ? null : file,
     issueCode,
