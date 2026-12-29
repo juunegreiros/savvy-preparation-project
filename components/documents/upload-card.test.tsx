@@ -39,7 +39,7 @@ function getSentFile(): FormDataEntryValue | null {
 
 it("keeps the old file when an upload fails, and Try again sends the new one", async () => {
   const user = userEvent.setup();
-  renderWithQueryClient(<UploadCard document={UPLOADED} />);
+  renderWithQueryClient(<UploadCard document={UPLOADED} description="Your ID" />);
 
   fetchMock.mockResolvedValueOnce(errorResponse(API_ERROR.unexpected));
   await user.upload(getInput(), NEW_FILE);
@@ -61,7 +61,9 @@ it("keeps the old file when an upload fails, and Try again sends the new one", a
 
 it("says what is wrong with a file that is not a PDF, and doesn't send it", async () => {
   const user = userEvent.setup({ applyAccept: false });
-  renderWithQueryClient(<UploadCard document={{ ...UPLOADED, status: "needed", file: null }} />);
+  renderWithQueryClient(
+    <UploadCard document={{ ...UPLOADED, status: "needed", file: null }} description="Your ID" />,
+  );
 
   await user.upload(getInput(), new File(["photo"], "id.jpg", { type: "image/jpeg" }));
 

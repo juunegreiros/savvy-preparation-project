@@ -57,35 +57,28 @@ type DocumentInfo = {
   name: string;
   /** The step whose details the document proves. */
   category: StepId;
-  /** One line about the document. */
-  description: string;
 };
 
 export const DOCUMENTS: Record<DocumentType, DocumentInfo> = {
   photo_id: {
     name: "Photo ID",
     category: "identity",
-    description: "Your driver’s license or passport",
   },
   outside_activities_form: {
     name: "Outside business activities form",
     category: "registration",
-    description: "Needed because you answered Yes",
   },
   form_u4: {
     name: "Form U4",
     category: "registration",
-    description: "Your registration form",
   },
   previous_firm_agreement: {
     name: "Agreement with previous firm",
     category: "transition",
-    description: "Your agreement with the firm you are leaving",
   },
   custodian_package: {
     name: "Custodian package",
     category: "transition",
-    description: "Forms for your clients’ accounts",
   },
 };
 

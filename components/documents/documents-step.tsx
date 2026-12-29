@@ -6,12 +6,12 @@ import { z } from "zod";
 import { StepForm } from "@/components/onboarding/step-form";
 import { useStepForm } from "@/components/onboarding/use-step-form";
 import {
-  DOCUMENTS,
   DOCUMENTS_STEP,
   FORM_TYPES,
   UPLOAD_TYPES,
   type DocumentType,
 } from "@/lib/documents/constants";
+import { describeDocument } from "@/lib/documents/descriptions";
 import type { DocumentState } from "@/lib/documents/types";
 import type { OnboardingState } from "@/lib/onboarding/types";
 
@@ -32,14 +32,20 @@ function selectByType(documents: DocumentState[], types: readonly DocumentType[]
 /** The Documents step: the files to upload, the forms to sign, and the buttons of a step. */
 export function DocumentsStep({ initialState }: { initialState: OnboardingState | null }) {
   const { control } = useStepForm({ stepId: "documents", initialState, ...NO_FIELDS });
-  const documents = control.state?.documents ?? [];
+  // Without an onboarding, the server opens another page.
+  if (!control.state) return null;
+  const { documents, details } = control.state;
 
   return (
     <>
       <p className="text-body text-sm">{DOCUMENTS_STEP.uploadRule}</p>
       <DocumentSection title={DOCUMENTS_STEP.uploadTitle} columns="lg:grid-cols-3">
         {selectByType(documents, UPLOAD_TYPES).map((document) => (
-          <UploadCard key={document.type} document={document} />
+          <UploadCard
+            key={document.type}
+            document={document}
+            description={describeDocument(document.type, details)}
+          />
         ))}
       </DocumentSection>
       <DocumentSection title={DOCUMENTS_STEP.signTitle} columns="lg:grid-cols-2">
@@ -47,7 +53,7 @@ export function DocumentsStep({ initialState }: { initialState: OnboardingState 
           <DocumentCard
             key={document.type}
             document={document}
-            description={DOCUMENTS[document.type].description}
+            description={describeDocument(document.type, details)}
           />
         ))}
       </DocumentSection>

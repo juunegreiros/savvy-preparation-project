@@ -31,3 +31,17 @@ it("doesn't ask for the outside business activities form after No", () => {
 
   expect(findCard(DOCUMENTS.outside_activities_form.name)).toBeUndefined();
 });
+
+it("asks for the agreement when moving, and names the previous firm", () => {
+  renderStep({ isMoving: true, previousFirm: "Example Wealth" });
+
+  expect(findCard(DOCUMENTS.previous_firm_agreement.name)).toHaveTextContent(
+    "Your agreement with Example Wealth",
+  );
+});
+
+it("doesn't ask for the agreement when not moving", () => {
+  renderStep({ isMoving: false });
+
+  expect(findCard(DOCUMENTS.previous_firm_agreement.name)).toBeUndefined();
+});

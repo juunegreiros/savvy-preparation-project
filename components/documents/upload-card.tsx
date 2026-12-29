@@ -10,10 +10,16 @@ import { DocumentCard } from "./document-card";
 import { FileLinks, TEXT_ACTION_CLASS } from "./file-links";
 import { useUpload } from "./use-upload";
 
+type UploadCardProps = {
+  document: DocumentState;
+  /** One line about the document. The name of the file replaces it after an upload. */
+  description: string;
+};
+
 /** The card of a document that the advisor uploads. When an upload fails, the file before it stays. */
-export function UploadCard({ document }: { document: DocumentState }) {
+export function UploadCard({ document, description }: UploadCardProps) {
   const { upload, isUploading, problem, tryAgain } = useUpload(document.type);
-  const { name, description } = DOCUMENTS[document.type];
+  const { name } = DOCUMENTS[document.type];
 
   return (
     <DocumentCard document={document} description={document.file?.fileName ?? description}>
